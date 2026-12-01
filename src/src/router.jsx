@@ -56,7 +56,7 @@ function Lazy({ component: Component }) {
 const STORAGE_TABS = {
   cards: () => __('Memory Cards', 'eleva-crm-for-photographers'),
   backups: () => __('Backup Locations', 'eleva-crm-for-photographers'),
-  shots: () => __('Shots History', 'eleva-crm-for-photographers'),
+  shots: () => __('Photo & Video History', 'eleva-crm-for-photographers'),
 }
 const ROUTE_TITLES = {
   'dashboard': () => __('Dashboard', 'eleva-crm-for-photographers'),

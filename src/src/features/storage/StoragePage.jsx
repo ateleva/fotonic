@@ -12,7 +12,7 @@ import { __ } from '../../utils/i18n'
 const TABS = [
   { key: 'cards',   label: () => __('Memory Cards', 'eleva-crm-for-photographers'),     Icon: MemoryStick, Panel: MemoryCardList },
   { key: 'backups', label: () => __('Backup Locations', 'eleva-crm-for-photographers'), Icon: HardDrive,  Panel: BackupLocationList },
-  { key: 'shots',   label: () => __('Shots History', 'eleva-crm-for-photographers'),    Icon: Aperture,   Panel: ShotsHistory },
+  { key: 'shots',   label: () => __('Photo & Video History', 'eleva-crm-for-photographers'),    Icon: Aperture,   Panel: ShotsHistory },
 ]
 
 export default function StoragePage() {

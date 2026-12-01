@@ -7,36 +7,36 @@ import Spinner from '../../components/Spinner'
 import Pagination from '../../components/Pagination'
 import { usePagedItems } from '../../utils/pagination'
 import { formatDate } from '../../utils/date'
+import { filterHistory, historyTotals } from '../../utils/shotsHistory'
+import FilterPills from './FilterPills'
 import { __ } from '../../utils/i18n'
 
-const fmt = (n) => (n == null ? null : Number(n).toLocaleString('it-IT'))
+const fmt = (n) => (n == null
+  ? null
+  : Number(n).toLocaleString((window.FotonicApp?.locale ?? 'en_US').replace('_', '-')))
 
 export default function ShotsHistory() {
   const [year, setYear] = useState('')
+  const [kind, setKind] = useState('all')
   const { data, isLoading } = useShotsHistory(year)
   const allRows = data?.data ?? []
-  const paged = usePagedItems(allRows)
+  const kindRows = filterHistory(allRows, kind)
+  const paged = usePagedItems(kindRows)
   const rows = paged.pageItems
   const years = data?.years ?? []
-  const totals = data?.totals ?? { works: 0, taken: 0, delivered: 0 }
+  const totals = historyTotals(kindRows)
+  const showPhoto = kind !== 'video'
+  const showVideo = kind !== 'photo'
 
   const dash = <span className="text-gray-400">-</span>
 
-  const columns = [
-    {
-      key: 'title',
-      label: __('Work', 'eleva-crm-for-photographers'),
-      render: (row) => (
-        <Link to={`/works/${row.id}`} className="font-medium text-fotonic-primary underline hover:opacity-80">
-          {row.title || __('(no title)', 'eleva-crm-for-photographers')}
-        </Link>
-      ),
-    },
-    {
-      key: 'event_date',
-      label: __('Date', 'eleva-crm-for-photographers'),
-      render: (row) => formatDate(row.event_date),
-    },
+  const filters = [
+    { key: 'all', label: __('All', 'eleva-crm-for-photographers'), count: allRows.length },
+    { key: 'photo', label: __('Photo', 'eleva-crm-for-photographers'), count: filterHistory(allRows, 'photo').length },
+    { key: 'video', label: __('Video', 'eleva-crm-for-photographers'), count: filterHistory(allRows, 'video').length },
+  ]
+
+  const photoColumns = [
     {
       key: 'shots_taken',
       label: __('Shots taken', 'eleva-crm-for-photographers'),
@@ -66,9 +66,54 @@ export default function ShotsHistory() {
     },
   ]
 
+  const videoColumns = [
+    {
+      key: 'video_gb',
+      label: __('Video (GB)', 'eleva-crm-for-photographers'),
+      render: (row) => fmt(row.video_gb) ?? dash,
+    },
+    {
+      key: 'video_minutes',
+      label: __('Video (minutes)', 'eleva-crm-for-photographers'),
+      render: (row) => fmt(row.video_minutes) ?? dash,
+    },
+  ]
+
+  const columns = [
+    {
+      key: 'title',
+      label: __('Work', 'eleva-crm-for-photographers'),
+      render: (row) => (
+        <Link to={`/works/${row.id}`} className="font-medium text-fotonic-primary underline hover:opacity-80">
+          {row.title || __('(no title)', 'eleva-crm-for-photographers')}
+        </Link>
+      ),
+    },
+    {
+      key: 'event_date',
+      label: __('Date', 'eleva-crm-for-photographers'),
+      render: (row) => formatDate(row.event_date),
+    },
+    ...(showPhoto ? photoColumns : []),
+    ...(showVideo ? videoColumns : []),
+  ]
+
+  const totalItems = [
+    { label: __('Works', 'eleva-crm-for-photographers'), value: totals.works },
+    ...(showPhoto ? [
+      { label: __('Shots taken', 'eleva-crm-for-photographers'), value: totals.taken },
+      { label: __('Photos delivered', 'eleva-crm-for-photographers'), value: totals.delivered },
+    ] : []),
+    ...(showVideo ? [
+      { label: __('Video (GB)', 'eleva-crm-for-photographers'), value: totals.gb },
+      { label: __('Video (minutes)', 'eleva-crm-for-photographers'), value: totals.minutes },
+    ] : []),
+  ]
+
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <FilterPills options={filters} value={kind} onChange={(k) => { setKind(k); paged.setPage(1) }} />
         <label className="flex items-center gap-2 text-sm text-gray-600">
           {__('Year', 'eleva-crm-for-photographers')}
           <select
@@ -83,14 +128,12 @@ export default function ShotsHistory() {
             ))}
           </select>
         </label>
-        <p className="text-sm text-gray-600">
-          {__('Works', 'eleva-crm-for-photographers')}: <strong className="text-gray-900">{fmt(totals.works)}</strong>
-          <span className="mx-2 text-gray-300" aria-hidden="true">|</span>
-          {__('Shots taken', 'eleva-crm-for-photographers')}: <strong className="text-gray-900">{fmt(totals.taken)}</strong>
-          <span className="mx-2 text-gray-300" aria-hidden="true">|</span>
-          {__('Photos delivered', 'eleva-crm-for-photographers')}: <strong className="text-gray-900">{fmt(totals.delivered)}</strong>
-        </p>
       </div>
+      <p className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-600">
+        {totalItems.map(({ label, value }) => (
+          <span key={label}>{label}: <strong className="text-gray-900">{fmt(value)}</strong></span>
+        ))}
+      </p>
 
       {isLoading ? (
         <div className="flex justify-center py-12">
@@ -100,7 +143,7 @@ export default function ShotsHistory() {
         <Table
           columns={columns}
           data={rows}
-          emptyMessage={__('No shot counts yet. Add them in the Shots section of a work.', 'eleva-crm-for-photographers')}
+          emptyMessage={__('Nothing here yet. Add the numbers in the Shots and video section of a work.', 'eleva-crm-for-photographers')}
         />
       )}
 
