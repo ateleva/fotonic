@@ -5631,3 +5631,15 @@ msgstr ""
 #: src/src/features/works/DeliveriesSection.jsx:70
 msgid "Delivery date"
 msgstr ""
+
+#: includes/class-whats-new.php:65
+msgid "Video and more than one delivery"
+msgstr ""
+
+#: includes/class-whats-new.php:66
+msgid "In a work you can now note the GB and minutes of video you shot, and add more deliveries, for example a teaser and then the full film. With the Vault on, after updating unlock it and let the short encryption finish."
+msgstr ""
+
+#: includes/class-whats-new.php:75
+msgid "The old Shots History now covers video too: choose All, Photo or Video and a year to see your totals."
+msgstr ""

@@ -58,6 +58,23 @@ class Fotonic_Whats_New {
 	private static function free_entries(): array {
 		return [
 			[
+				'id'      => '1.8.2:works-video-deliveries',
+				'plugin'  => 'free',
+				'since'   => '1.8.2',
+				'section' => 'works',
+				'title'   => __( 'Video and more than one delivery', 'eleva-crm-for-photographers' ),
+				'body'    => __( 'In a work you can now note the GB and minutes of video you shot, and add more deliveries, for example a teaser and then the full film. With the Vault on, after updating unlock it and let the short encryption finish.', 'eleva-crm-for-photographers' ),
+				'banner'  => true,
+			],
+			[
+				'id'      => '1.8.2:storage-history',
+				'plugin'  => 'free',
+				'since'   => '1.8.2',
+				'section' => 'storage',
+				'title'   => __( 'Photo & Video History', 'eleva-crm-for-photographers' ),
+				'body'    => __( 'The old Shots History now covers video too: choose All, Photo or Video and a year to see your totals.', 'eleva-crm-for-photographers' ),
+			],
+			[
 				'id'      => '1.8.1:restore-differences',
 				'plugin'  => 'free',
 				'since'   => '1.8.1',

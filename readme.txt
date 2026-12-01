@@ -28,8 +28,8 @@ You already have enough to think about on shoot day. Eleva CRM for Photographers
 * Monthly calendar: every booking as a colored pill on a real calendar. Click through to see the customer, date, and payment status.
 * Calendar colors: tag each booking with one of twelve colors, so a glance at the calendar tells you which is which.
 * Memory Cards: an inventory of your SD and CF cards, so you always know which ones are safe to format. Status moves itself: Ready, In Use, Backed Up, or Damaged, as you attach a card to a shoot and check off the backup.
-* Storage: one page for your memory cards, the backup locations where you keep your files (hard drives, NAS, cloud) and a history of the shots you took and delivered. In each work you choose where its backups are saved, and a warning appears if a location is deleted.
-* Delivery: write how you delivered the photos to the client: gallery link, transfer or USB stick, with the date the link expires and the gallery password. One button copies a ready message for your client, to paste into WhatsApp, a social app or an email.
+* Storage: one page for your memory cards, the backup locations where you keep your files (hard drives, NAS, cloud) and the Photo & Video History: shots taken and photos delivered, GB and minutes of video shot, work by work and year by year. In each work you choose where its backups are saved, and a warning appears if a location is deleted.
+* Shots, video and deliveries: in each work note how many photos you took and delivered and how much video you shot (GB and minutes), then how the files reached the client: a link, a transfer or a USB stick. Add one delivery or more (for example a teaser, then the full film), each with its date, link, expiry date and password. One button copies a ready message for your client, to paste into WhatsApp, a social app or an email.
 * Quick Notes: a short rich-text field on every booking for the one-line reminder you need at a glance, kept separate from your full notes.
 * Vault: an optional dedicated encryption layer, protected by its own password and a TOTP authenticator app, that keeps client names, contact details, addresses, notes and your service catalog unreadable in the database, and the documents attached to your bookings unreadable on the server, even to someone with direct access.
 * Fingerprint unlock: open the Vault with a touch (fingerprint, face or device PIN) on browsers that support it, with your password and code always available as the fallback.
@@ -168,11 +168,11 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 1. Photographer CRM dashboard: jobs and revenue of the year, payments still to receive, payment methods and recent works at a glance
 2. Client management: customer list with several contacts per client, quick search by name, email or phone, and full booking history
 3. Services catalog for photographers: packages and add-ons with a base price, reusable in every booking
-4. Bookings (works): list with year and payment status filters, search by title or customer, and the booking form with date, locations, services and files
+4. Bookings (works): list with year and payment status filters, search by title or customer, and the booking form with date, locations, services, files, shots and video, and deliveries
 5. Payments and installments: deposit, balance and installments per booking, each with its own payment method, date and paid or unpaid status
 6. Memory cards inventory: status Ready, In Use, Backed Up or Damaged, with each card following one work at a time
 7. Backup locations: external drives, NAS and cloud with type, capacity, status and the number of works saved in each
-8. Shot history: photos shot and delivered for every work, with a year filter and totals
+8. Photo & Video History: photos shot and delivered and video recorded for every work, with All, Photo and Video filters, a year filter and totals
 9. Photography booking calendar: every job as a colored pill on a monthly calendar, with start and end time
 10. Settings with the encrypted vault: password, authenticator app, recovery kit and fingerprint unlock for client data
 11. Encrypted vault for client data: set up with a password, an authenticator app code, a recovery phrase and a recovery code, with optional fingerprint unlock
@@ -181,6 +181,16 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 14. In-app Help: search the guides in your own words, with an answer for every section of the plugin
 
 == Changelog ==
+
+= 1.8.2 =
+* New: in a work, the Shots and video section also records the GB and the minutes of video you shot. Like the photo numbers, they are optional.
+* New: a work can have more than one delivery, for example a teaser and then the full film. Each delivery is a card with title, delivery date, notes, link, expiry date, password and its own Copy message button, and you can change their order.
+* Change: Shots History is now Photo & Video History, with the All, Photo and Video filters, a year filter and totals.
+* Change: the message for the client now speaks of your files, so it fits photos and videos. The delivery you had already written is kept and appears as the first one.
+* Security: the notes and the password of every delivery are encrypted by the Vault. After updating, unlock the Vault and let the short encryption finish.
+* Fix: if you had removed the standard payment type, a new installment did not apply the surcharge of the type it showed (with Eleva CRM Pro). Installments already saved are not changed.
+* Fix: when you restore a backup, Quick choice now shows the option you picked.
+* Compatibility: works with Eleva CRM Pro 1.8.3.
 
 = 1.8.1 =
 * New: when you restore a backup, the differences are shown in two columns, On this site and In the backup, with names, dates and amounts written in full, and what changes is highlighted.
@@ -356,6 +366,9 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 Entries for versions older than 1.4.0 were removed from this list to keep it short.
 
 == Upgrade Notice ==
+
+= 1.8.2 =
+Record the video you shot, add more than one delivery to a work, and see it all in the Photo & Video History. With the Vault on, after updating unlock it and let the short encryption finish.
 
 = 1.8.1 =
 Restoring a backup now shows clearly what changes, and Eleva CRM is ready for WordPress 7.2. Update Eleva CRM Pro to 1.8.3 together with it.
