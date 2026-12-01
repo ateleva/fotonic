@@ -22,8 +22,10 @@ export function eur(n) {
 
 export const NO_VAT = { mode: 'none', rate: 0 }
 
+// A slug that is not in the list counts as the first type: the select shows that one and the server saves it
+// (class-rest-api.php, payments).
 export function pctForType(slug, types = []) {
-  const t = (types ?? []).find((x) => x?.slug === slug)
+  const t = (types ?? []).find((x) => x?.slug === slug) ?? types?.[0]
   return Math.max(0, Math.min(100, Number(t?.surcharge_pct) || 0))
 }
 

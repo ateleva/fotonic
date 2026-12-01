@@ -25,6 +25,14 @@ for (const c of cases) {
   eq(`${c.name}: taxable flags`, e.taxables, r.rows.map((x) => x.taxable))
 }
 
+// A row whose type is not in the list (a new row on a site that removed "default", or a deleted type) counts as
+// the first type: it is the one the select shows and the one the server saves.
+const own = [{ slug: 'bonifico', surcharge_pct: 4 }, { slug: 'cash', surcharge_pct: 0 }]
+const sum = (type) => computeInstallmentRows({ rows: [{ type, base: '100' }], types: own }).total
+eq('unknown type takes the first one', 104, sum('default'))
+eq('a known type keeps its own percentage', 100, sum('cash'))
+eq('types not loaded yet: no surcharge', 100, computeInstallmentRows({ rows: [{ type: 'default', base: '100' }], types: [] }).total)
+
 // What the work asks for: services plus the supplier fees marked "added".
 eq('required: services only', 1500, requiredAmount([{ price_override: 500 }, { price_override: 1000 }]).required)
 eq('required: 10% added fee', 1650, requiredAmount([{ price_override: 1500 }], [{ id: 1, applied: 'added', fee_type: 'percentage', fee_value: 10 }]).required)
