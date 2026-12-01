@@ -66,6 +66,8 @@ class Fotonic_Vault_Fields {
 					array( 'kind' => 'rows', 'meta' => '_ftnc_work_files', 'cols' => array( 'label' => 'f1' ) ),
 					array( 'kind' => 'meta', 'meta' => '_ftnc_delivery_notes', 'format' => 'f1' ),
 					array( 'kind' => 'meta', 'meta' => '_ftnc_delivery_password', 'format' => 'f1' ),
+					// Since 1.8.2 a work has several deliveries; the two fields above stay for works not saved since.
+					array( 'kind' => 'rows', 'meta' => '_ftnc_deliveries', 'cols' => array( 'notes' => 'f1', 'password' => 'f1' ) ),
 					// The documents themselves (contents and names): after the label column above, so the file step reads
 					// the row as it was just written. Done by Fotonic_Work_Files, not by a field format.
 					array( 'kind' => 'work_files' ),

@@ -87,6 +87,7 @@ class Fotonic_Backup_Registry {
                     '_ftnc_delivery_notes',
                     '_ftnc_delivery_password',
                     '_ftnc_delivery_expires',
+                    '_ftnc_deliveries',
                     '_ftnc_gcal_sync',
                     '_ftnc_pay_model',
                     // Free never writes this (Pro's Google Calendar sync does via
@@ -125,7 +126,8 @@ class Fotonic_Backup_Registry {
                         '_ftnc_storage_locations' => [ 'ftnc_backup_loc', 'location_id' ],
                     ],
                     // An attachment id differs on every site; its label stays.
-                    'row_ignore' => [ '_ftnc_work_files' => [ 'id' ] ],
+                    // A delivery's row id only ties it to its protected texts.
+                    'row_ignore' => [ '_ftnc_work_files' => [ 'id' ], '_ftnc_deliveries' => [ 'id' ] ],
                 ],
             ],
             'ftnc_memory_card' => [

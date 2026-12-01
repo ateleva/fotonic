@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../lib/wp-bootstrap.php';
 
-// Backup locations, shots and delivery on a work (1.6.6). Drives the REST handlers in-process with the Vault
+// Backup locations and shots on a work (1.6.6). Drives the REST handlers in-process with the Vault
 // "never set up" (simulated in memory, no DB write), and removes every post it creates.
 
 $GLOBALS['ftnc_run']           = 'bl' . wp_generate_password( 6, false, false );
@@ -57,14 +57,13 @@ t_equals( 'full', $res->get_data()['status'], 'an unknown status is ignored' );
 $loc2 = t_cleanup( (int) Fotonic_Backup_Loc_REST_API::create_location( $rest( 'POST', [], [ 'title' => "Drive {$run}" ] ) )->get_data()['id'] );
 t_equals( 'active', get_post_meta( $loc2, '_ftnc_loc_status', true ) ?: 'active', 'default status reads as active' );
 
-// ----- Work: locations, shots, delivery -----
+// ----- Work: locations and shots (deliveries: test-deliveries.php) -----
 $body = [
     'title'             => "Wedding {$run}",
     'event_date'        => '2026-05-10',
     'storage_locations' => [ [ 'location_id' => $loc ], [ 'location_id' => $loc ], [ 'location_id' => $loc2 ], [ 'location_id' => 999999999 ] ],
     'shots_taken'       => '2400',
     'shots_delivered'   => 350,
-    'delivery'          => [ 'title' => "Pixieset {$run}", 'url' => 'https://example.com/g/abc', 'notes' => "Pw \\ 1 {$run}", 'password' => "Gal\\ 9 {$run}", 'expires' => '2026-06-30' ],
 ];
 $res = Fotonic_REST_API::create_work( $rest( 'POST', [], $body ) );
 t_equals( 201, $res->get_status(), 'create work is 201' );
@@ -74,22 +73,15 @@ t_equals( 2, count( $w['storage_locations'] ), 'duplicate and unknown location r
 t_equals( false, $w['storage_alert'], 'no alert while the locations exist' );
 t_equals( 2400, $w['shots_taken'], 'shots taken is an int' );
 t_equals( 350, $w['shots_delivered'], 'shots delivered is an int' );
-t_equals( 'https://example.com/g/abc', $w['delivery']['url'], 'delivery url is stored' );
-t_equals( '2026-06-30', $w['delivery']['expires'], 'delivery expiry is a date' );
-t_equals( "Pw \\ 1 {$run}", $w['delivery']['notes'], 'delivery notes round trip' );
-t_equals( "Gal\\ 9 {$run}", $w['delivery']['password'], 'gallery password round trip' );
-t_equals( "Gal\\ 9 {$run}", Fotonic_Field_Crypt::read( (string) get_post_meta( $wid, '_ftnc_delivery_password', true ), null ) ?? "Gal\\ 9 {$run}", 'and it is stored without being altered' );
 
-$res = Fotonic_REST_API::update_work( $rest( 'PUT', [ 'id' => $wid ], [ 'delivery' => [ 'url' => 'javascript:alert(1)', 'expires' => '2026-02-31' ], 'shots_taken' => '' ] ) );
+$res = Fotonic_REST_API::update_work( $rest( 'PUT', [ 'id' => $wid ], [ 'shots_taken' => '' ] ) );
 $w   = $res->get_data();
-t_equals( '', $w['delivery']['url'], 'a javascript: link is refused' );
 foreach ( [ 'apple.com' => 'https://apple.com', 'www.example.co.uk/g/1' => 'https://www.example.co.uk/g/1', 'http://example.ch' => 'http://example.ch', 'https://swisstransfer.com/d/abc' => 'https://swisstransfer.com/d/abc' ] as $in => $out ) {
     t_equals( $out, Fotonic_REST_API::normalize_link( $in ), "link '{$in}' is accepted" );
 }
 foreach ( [ 'apple', 'apple.', 'a b.com', 'javascript:alert(1)', 'mailto:a@b.it', 'ftp://example.com', 'http://localhost', 'example.c' ] as $bad ) {
     t_equals( '', Fotonic_REST_API::normalize_link( $bad ), "link '{$bad}' is refused" );
 }
-t_equals( '', $w['delivery']['expires'], 'an impossible date is refused' );
 t_equals( null, $w['shots_taken'], 'an empty shot count reads back as null' );
 t_equals( 350, $w['shots_delivered'], 'a field left out of the body is untouched' );
 

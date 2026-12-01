@@ -73,6 +73,7 @@ $ftnc_meta_prefixes = array(
 	'_ftnc_delivery_notes',
 	'_ftnc_delivery_password',
 	'_ftnc_delivery_expires',
+	'_ftnc_deliveries',
 	'_ftnc_loc_type',
 	'_ftnc_loc_capacity',
 	'_ftnc_loc_status',

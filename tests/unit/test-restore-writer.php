@@ -1058,5 +1058,14 @@ t_equals( array(), $repo->meta_generated, 'no preview image here either' );
 $GLOBALS['t_vault_setup'] = true;
 $GLOBALS['t_site_mk']     = $site_key;
 
+// ---------------------------------------------------------------------------
+echo "a backup from before 1.8.2 over a work with the new deliveries\n";
+// ---------------------------------------------------------------------------
+$GLOBALS['t_posts'][9001] = array( 'post_type' => 'ftnc_work', 'post_status' => 'publish', 'post_title' => 'W', 'post_content' => '', 'post_name' => '', 'meta' => array( '_ftnc_deliveries' => json_encode( array( array( 'id' => 1, 'title' => 'New' ) ) ) ), 'terms' => array() );
+$old_rec = array( 'ID' => 21, 'post_status' => 'publish', 'post_title' => 'W', 'post_content' => '', 'meta' => array( '_ftnc_delivery_title' => 'Old gallery', '_ftnc_delivery_url' => 'https://example.com/old' ), 'terms' => array() );
+$res     = $W::write_record( 'ftnc_work', $old_rec, array( 'action' => 'overwrite', 'site_id' => 9001, 'scenario' => 'C', 'old_mk' => $mk, 'batch' => 'b2', 'idmap' => new Fotonic_Restore_Idmap(), 'user_id' => 5 ) );
+t_true( ! is_wp_error( $res ), 'the record is written' );
+t_true( ! isset( $GLOBALS['t_posts'][9001]['meta']['_ftnc_deliveries'] ), 'the new deliveries meta is removed' );
+t_equals( 'Old gallery', $GLOBALS['t_posts'][9001]['meta']['_ftnc_delivery_title'] ?? null, 'and the old delivery is back' );
 
 t_done();

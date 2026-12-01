@@ -2031,8 +2031,7 @@ class Fotonic_REST_API {
 			|| ( isset( $body['memory_cards'] ) && is_array( $body['memory_cards'] ) && self::rows_have_plain_text( $body['memory_cards'], [ 'notes' ] ) )
 			|| ( isset( $body['services'] ) && is_array( $body['services'] ) && self::rows_have_plain_text( $body['services'], [ 'notes_override' ] ) )
 			|| ( isset( $body['files'] ) && is_array( $body['files'] ) && self::rows_have_plain_text( $body['files'], [ 'label' ] ) )
-			|| ( isset( $body['delivery']['notes'] ) && is_string( $body['delivery']['notes'] ) && '' !== $body['delivery']['notes'] )
-			|| ( isset( $body['delivery']['password'] ) && is_string( $body['delivery']['password'] ) && '' !== $body['delivery']['password'] )
+			|| ( isset( $body['deliveries'] ) && is_array( $body['deliveries'] ) && self::rows_have_plain_text( $body['deliveries'], [ 'notes', 'password' ] ) )
 			// The detail of a customer's lead source (who recommended, which supplier) is protected text; the slug itself is not.
 			|| ( isset( $body['lead_source_detail'] ) && is_string( $body['lead_source_detail'] ) && '' !== trim( $body['lead_source_detail'] ) );
 		return self::locked_response_if( $plain );
@@ -3087,6 +3086,98 @@ class Fotonic_REST_API {
 		return esc_url_raw( $raw, [ 'http', 'https' ] );
 	}
 
+	/** The single delivery a work had before 1.8.2: row key => meta key. Read as the first row until the work is saved. */
+	const LEGACY_DELIVERY_META = [
+		'title'    => '_ftnc_delivery_title',
+		'url'      => '_ftnc_delivery_url',
+		'expires'  => '_ftnc_delivery_expires',
+		'notes'    => '_ftnc_delivery_notes',
+		'password' => '_ftnc_delivery_password',
+	];
+
+	/**
+	 * The deliveries of a work as stored: `notes` and `password` stay as they are in the database (maybe encrypted).
+	 *
+	 * @return array<int, array{id:int,title:string,url:string,expires:string,notes:string,password:string}>
+	 */
+	private static function delivery_rows( int $post_id ): array {
+		$stored = (string) get_post_meta( $post_id, '_ftnc_deliveries', true );
+		if ( '' === $stored ) {
+			$old = [];
+			foreach ( self::LEGACY_DELIVERY_META as $col => $meta_key ) {
+				$old[ $col ] = (string) get_post_meta( $post_id, $meta_key, true );
+			}
+			$decoded = '' === implode( '', $old ) ? [] : [ [ 'id' => 1 ] + $old ];
+		} else {
+			$decoded = json_decode( $stored, true );
+		}
+		$rows = [];
+		foreach ( is_array( $decoded ) ? $decoded : [] as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$clean = [ 'id' => (int) ( $row['id'] ?? 0 ) ];
+			foreach ( array_keys( self::LEGACY_DELIVERY_META ) as $col ) {
+				$clean[ $col ] = (string) ( $row[ $col ] ?? '' );
+			}
+			$rows[] = $clean;
+		}
+		return $rows;
+	}
+
+	/**
+	 * Replace the deliveries of a work. A row keeps its protected texts through its `id`: null in `notes` or
+	 * `password` means the screen could not read the stored one, which then stays as it is.
+	 */
+	private static function save_deliveries( int $post_id, array $incoming, ?string $vault_key ): void {
+		$stored = array_column( self::delivery_rows( $post_id ), null, 'id' );
+		// Never the id of a stored row for a new one, or it would take over that row's protected texts.
+		$next = $stored ? max( array_keys( $stored ) ) : 0;
+		$used = [];
+		$rows = [];
+		foreach ( $incoming as $in ) {
+			if ( ! is_array( $in ) ) {
+				continue;
+			}
+			$id      = (int) ( $in['id'] ?? 0 );
+			$old     = isset( $stored[ $id ] ) && ! isset( $used[ $id ] ) ? $stored[ $id ] : null;
+			$expires = sanitize_text_field( (string) ( $in['expires'] ?? '' ) );
+			$valid   = preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $expires, $dm ) && checkdate( (int) $dm[2], (int) $dm[3], (int) $dm[1] );
+			$row     = [
+				'id'      => 0,
+				'title'   => mb_substr( sanitize_text_field( (string) ( $in['title'] ?? '' ) ), 0, 200 ),
+				'url'     => self::normalize_link( (string) ( $in['url'] ?? '' ) ),
+				'expires' => $valid ? $expires : '',
+			];
+			foreach ( [ 'notes' => 'sanitize_textarea_field', 'password' => 'sanitize_text_field' ] as $col => $sanitize ) {
+				$new         = array_key_exists( $col, $in ) && null === $in[ $col ] ? null : $sanitize( (string) ( $in[ $col ] ?? '' ) );
+				$row[ $col ] = self::field_to_store( $new, (string) ( $old[ $col ] ?? '' ), $vault_key );
+			}
+			if ( '' === $row['title'] . $row['url'] . $row['expires'] . $row['notes'] . $row['password'] ) {
+				continue;
+			}
+			if ( null !== $old ) {
+				$row['id']   = $id;
+				$used[ $id ] = true;
+			} else {
+				$row['id'] = ++$next;
+			}
+			$rows[] = $row;
+		}
+		if ( $rows ) {
+			update_post_meta( $post_id, '_ftnc_deliveries', wp_slash( wp_json_encode( $rows ) ) );
+			// The old single delivery goes only once the new value is really there.
+			if ( '' === (string) get_post_meta( $post_id, '_ftnc_deliveries', true ) ) {
+				return;
+			}
+		} else {
+			delete_post_meta( $post_id, '_ftnc_deliveries' );
+		}
+		foreach ( self::LEGACY_DELIVERY_META as $meta_key ) {
+			delete_post_meta( $post_id, $meta_key );
+		}
+	}
+
 	/** Store a meta value, or remove the meta when the value is empty (keeps "never filled in" distinct from ''). */
 	private static function set_or_delete_meta( int $post_id, string $key, string $value ): void {
 		if ( '' === $value ) {
@@ -3350,33 +3441,9 @@ class Fotonic_REST_API {
 			}
 		}
 
-		// Delivery of the photos: one title / link / notes / link expiry per work, all optional.
-		if ( isset( $body['delivery'] ) && is_array( $body['delivery'] ) ) {
-			$delivery = $body['delivery'];
-			if ( array_key_exists( 'title', $delivery ) ) {
-				self::set_or_delete_meta( $post_id, '_ftnc_delivery_title', wp_slash( mb_substr( sanitize_text_field( (string) $delivery['title'] ), 0, 200 ) ) );
-			}
-			if ( array_key_exists( 'url', $delivery ) ) {
-				$url = self::normalize_link( (string) $delivery['url'] );
-				self::set_or_delete_meta( $post_id, '_ftnc_delivery_url', $url );
-			}
-			if ( array_key_exists( 'expires', $delivery ) ) {
-				$expires = sanitize_text_field( (string) $delivery['expires'] );
-				$valid   = preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $expires, $dm ) && checkdate( (int) $dm[2], (int) $dm[3], (int) $dm[1] );
-				self::set_or_delete_meta( $post_id, '_ftnc_delivery_expires', $valid ? $expires : '' );
-			}
-			if ( array_key_exists( 'notes', $delivery ) ) {
-				// null = the screen could not read the stored note: it stays as it is.
-				$new_notes    = null === $delivery['notes'] ? null : sanitize_textarea_field( (string) $delivery['notes'] );
-				$stored_notes = self::field_to_store( $new_notes, (string) get_post_meta( $post_id, '_ftnc_delivery_notes', true ), $vault_key );
-				update_post_meta( $post_id, '_ftnc_delivery_notes', wp_slash( $stored_notes ) );
-			}
-			if ( array_key_exists( 'password', $delivery ) ) {
-				// Same rule as the notes: null leaves the stored password alone, and it is stored encrypted.
-				$new_password    = null === $delivery['password'] ? null : sanitize_text_field( (string) $delivery['password'] );
-				$stored_password = self::field_to_store( $new_password, (string) get_post_meta( $post_id, '_ftnc_delivery_password', true ), $vault_key );
-				update_post_meta( $post_id, '_ftnc_delivery_password', wp_slash( $stored_password ) );
-			}
+		// Deliveries of photos and videos. The old single `delivery` key (a tab opened before the update) is ignored.
+		if ( isset( $body['deliveries'] ) && is_array( $body['deliveries'] ) ) {
+			self::save_deliveries( $post_id, $body['deliveries'], $vault_key );
 		}
 
 		// Backup / formatting / ready-for-next flags.
@@ -3755,13 +3822,11 @@ class Fotonic_REST_API {
 			'shots_delivered'   => Fotonic_Backup_Loc_REST_API::shots_value( get_post_meta( $post->ID, '_ftnc_shots_delivered', true ) ),
 			'video_gb'          => Fotonic_Backup_Loc_REST_API::decimal_value( get_post_meta( $post->ID, '_ftnc_video_gb', true ) ),
 			'video_minutes'     => Fotonic_Backup_Loc_REST_API::shots_value( get_post_meta( $post->ID, '_ftnc_video_minutes', true ) ),
-			'delivery'          => [
-				'title'   => (string) get_post_meta( $post->ID, '_ftnc_delivery_title', true ),
-				'url'     => (string) get_post_meta( $post->ID, '_ftnc_delivery_url', true ),
-				'expires' => (string) get_post_meta( $post->ID, '_ftnc_delivery_expires', true ),
-				'notes'   => self::field_for_screen( (string) get_post_meta( $post->ID, '_ftnc_delivery_notes', true ), $field_key ),
-				'password' => self::field_for_screen( (string) get_post_meta( $post->ID, '_ftnc_delivery_password', true ), $field_key ),
-			],
+			'deliveries'        => array_map( static function ( array $row ) use ( $field_key ) {
+				$row['notes']    = self::field_for_screen( $row['notes'], $field_key );
+				$row['password'] = self::field_for_screen( $row['password'], $field_key );
+				return $row;
+			}, self::delivery_rows( $post->ID ) ),
 			'backup_done'     => (bool) get_post_meta( $post->ID, '_ftnc_backup_done', true ),
 			'formatting_done' => (bool) get_post_meta( $post->ID, '_ftnc_formatting_done', true ),
 			// Guarded by $include_reminders: format_work() runs in a loop from
