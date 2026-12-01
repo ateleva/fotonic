@@ -3331,6 +3331,25 @@ class Fotonic_REST_API {
 			}
 		}
 
+		// Video recorded: GB with decimals, whole minutes, empty = never filled in.
+		if ( array_key_exists( 'video_gb', $body ) ) {
+			$gb = is_numeric( $body['video_gb'] ) ? Fotonic_Backup_Loc_REST_API::decimal_value( $body['video_gb'] ) : null;
+			if ( null === $gb ) {
+				delete_post_meta( $post_id, '_ftnc_video_gb' );
+			} else {
+				// number_format, not a string cast: PHP 7.4 writes a decimal comma under some locales.
+				update_post_meta( $post_id, '_ftnc_video_gb', rtrim( rtrim( number_format( $gb, 2, '.', '' ), '0' ), '.' ) );
+			}
+		}
+		if ( array_key_exists( 'video_minutes', $body ) ) {
+			$minutes = $body['video_minutes'];
+			if ( ! is_numeric( $minutes ) ) {
+				delete_post_meta( $post_id, '_ftnc_video_minutes' );
+			} else {
+				update_post_meta( $post_id, '_ftnc_video_minutes', (string) max( 0, (int) $minutes ) );
+			}
+		}
+
 		// Delivery of the photos: one title / link / notes / link expiry per work, all optional.
 		if ( isset( $body['delivery'] ) && is_array( $body['delivery'] ) ) {
 			$delivery = $body['delivery'];
@@ -3734,6 +3753,8 @@ class Fotonic_REST_API {
 			'storage_alert'     => $storage_alert,
 			'shots_taken'       => Fotonic_Backup_Loc_REST_API::shots_value( get_post_meta( $post->ID, '_ftnc_shots_taken', true ) ),
 			'shots_delivered'   => Fotonic_Backup_Loc_REST_API::shots_value( get_post_meta( $post->ID, '_ftnc_shots_delivered', true ) ),
+			'video_gb'          => Fotonic_Backup_Loc_REST_API::decimal_value( get_post_meta( $post->ID, '_ftnc_video_gb', true ) ),
+			'video_minutes'     => Fotonic_Backup_Loc_REST_API::shots_value( get_post_meta( $post->ID, '_ftnc_video_minutes', true ) ),
 			'delivery'          => [
 				'title'   => (string) get_post_meta( $post->ID, '_ftnc_delivery_title', true ),
 				'url'     => (string) get_post_meta( $post->ID, '_ftnc_delivery_url', true ),

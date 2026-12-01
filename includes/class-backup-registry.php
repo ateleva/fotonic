@@ -80,6 +80,8 @@ class Fotonic_Backup_Registry {
                     '_ftnc_storage_locations',
                     '_ftnc_shots_taken',
                     '_ftnc_shots_delivered',
+                    '_ftnc_video_gb',
+                    '_ftnc_video_minutes',
                     '_ftnc_delivery_title',
                     '_ftnc_delivery_url',
                     '_ftnc_delivery_notes',

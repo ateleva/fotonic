@@ -100,6 +100,33 @@ t_true( in_array( $wid, $ids, true ), 'the work shows in the shots history of it
 $res = Fotonic_Backup_Loc_REST_API::get_shots( $rest( 'GET', [ 'year' => '1999' ] ) );
 t_true( ! in_array( $wid, array_column( $res->get_data()['data'], 'id' ), true ), 'and not in another year' );
 
+// ----- Video numbers -----
+$put = function ( array $body ) use ( $rest, $wid ) {
+    return Fotonic_REST_API::update_work( $rest( 'PUT', [ 'id' => $wid ], $body ) )->get_data();
+};
+$w = $put( [ 'video_gb' => '12.5', 'video_minutes' => '90' ] );
+t_equals( 12.5, $w['video_gb'], 'video GB keeps decimals' );
+t_equals( 90, $w['video_minutes'], 'video minutes is an int' );
+t_equals( '12.5', get_post_meta( $wid, '_ftnc_video_gb', true ), 'GB is stored with a dot and no trailing zeros' );
+$w = $put( [ 'video_gb' => '100' ] );
+t_equals( '100', get_post_meta( $wid, '_ftnc_video_gb', true ), 'a round GB figure keeps its zeros' );
+t_equals( 90, $w['video_minutes'], 'a video field left out of the body is untouched' );
+$w = $put( [ 'video_gb' => -3, 'video_minutes' => -3 ] );
+t_equals( 0.0, $w['video_gb'], 'negative GB reads 0' );
+t_equals( 0, $w['video_minutes'], 'negative minutes read 0' );
+$w = $put( [ 'video_gb' => '', 'video_minutes' => '' ] );
+t_equals( null, $w['video_gb'], 'empty GB reads back as null' );
+t_equals( null, $w['video_minutes'], 'empty minutes read back as null' );
+
+$vid = t_cleanup( (int) Fotonic_REST_API::create_work( $rest( 'POST', [], [ 'title' => "Video {$run}", 'event_date' => '2026-07-01', 'video_gb' => '1.25' ] ) )->get_data()['id'] );
+$hist = Fotonic_Backup_Loc_REST_API::get_shots( $rest( 'GET', [ 'year' => '2026' ] ) )->get_data();
+$row  = array_values( array_filter( $hist['data'], static function ( $r ) use ( $vid ) { return $r['id'] === $vid; } ) )[0] ?? [];
+t_equals( 1.25, $row['video_gb'] ?? null, 'a video-only work shows in the history' );
+t_true( isset( $hist['totals']['video_gb'], $hist['totals']['video_minutes'] ), 'the totals carry the video figures' );
+foreach ( [ '_ftnc_video_gb', '_ftnc_video_minutes' ] as $mk ) {
+    t_true( in_array( $mk, Fotonic_Backup_Registry::datasets()['ftnc_work']['meta_keys'], true ), "the backup registry knows {$mk}" );
+}
+
 // ----- Location detail lists the work -----
 $res = Fotonic_Backup_Loc_REST_API::get_location( $rest( 'GET', [ 'id' => $loc ] ) );
 t_equals( [ $wid ], array_column( $res->get_data()['works'], 'id' ), 'the location lists the work that uses it' );

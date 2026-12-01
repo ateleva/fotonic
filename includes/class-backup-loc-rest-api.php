@@ -195,7 +195,9 @@ class Fotonic_Backup_Loc_REST_API {
 		foreach ( $works as $work ) {
 			$taken     = self::shots_value( get_post_meta( $work->ID, '_ftnc_shots_taken', true ) );
 			$delivered = self::shots_value( get_post_meta( $work->ID, '_ftnc_shots_delivered', true ) );
-			if ( null === $taken && null === $delivered ) {
+			$video_gb      = self::decimal_value( get_post_meta( $work->ID, '_ftnc_video_gb', true ) );
+			$video_minutes = self::shots_value( get_post_meta( $work->ID, '_ftnc_video_minutes', true ) );
+			if ( null === $taken && null === $delivered && null === $video_gb && null === $video_minutes ) {
 				continue;
 			}
 			$date = (string) get_post_meta( $work->ID, '_ftnc_event_date', true );
@@ -212,6 +214,8 @@ class Fotonic_Backup_Loc_REST_API {
 				'event_date'       => $date,
 				'shots_taken'      => $taken,
 				'shots_delivered'  => $delivered,
+				'video_gb'         => $video_gb,
+				'video_minutes'    => $video_minutes,
 			];
 		}
 
@@ -228,6 +232,8 @@ class Fotonic_Backup_Loc_REST_API {
 				'works'     => count( $rows ),
 				'taken'     => array_sum( array_map( static function ( $r ) { return (int) $r['shots_taken']; }, $rows ) ),
 				'delivered' => array_sum( array_map( static function ( $r ) { return (int) $r['shots_delivered']; }, $rows ) ),
+				'video_gb'      => round( (float) array_sum( array_map( static function ( $r ) { return (float) $r['video_gb']; }, $rows ) ), 2 ),
+				'video_minutes' => array_sum( array_map( static function ( $r ) { return (int) $r['video_minutes']; }, $rows ) ),
 			],
 		], 200 );
 	}
@@ -235,6 +241,11 @@ class Fotonic_Backup_Loc_REST_API {
 	/** @param mixed $raw Stored meta. @return int|null null = never filled in. */
 	public static function shots_value( $raw ): ?int {
 		return ( '' === $raw || null === $raw || false === $raw ) ? null : max( 0, (int) $raw );
+	}
+
+	/** @param mixed $raw Stored meta or typed value. @return float|null null = never filled in; 2 decimals, never negative. */
+	public static function decimal_value( $raw ): ?float {
+		return ( '' === $raw || null === $raw || false === $raw ) ? null : round( max( 0.0, (float) $raw ), 2 );
 	}
 
 	// ---------------------------------------------------------------------------
