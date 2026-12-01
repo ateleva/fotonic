@@ -108,6 +108,15 @@ t_equals( $c_pass, $raw( $locked )[0]['password'] ?? null, 'locked: and nothing 
 remove_filter( $setup_hook, '__return_true' );
 add_filter( $setup_hook, '__return_zero' );
 
+// ----- The encrypt-existing walker reaches each row (this record only, no job and no Vault option) -----
+$plain = $new_work( [ 'deliveries' => [ [ 'id' => null, 'title' => 'T', 'notes' => 'plain note', 'password' => 'plain pass' ] ] ] );
+Fotonic_Vault_Fields::process_record( $plain, Fotonic_Vault_Fields::groups()['works'], $key, true );
+wp_cache_delete( $plain, 'post_meta' );
+$row = $raw( $plain )[0];
+t_equals( [ 'plain note', 'plain pass' ], [ Fotonic_Field_Crypt::read( $row['notes'], $key ), Fotonic_Field_Crypt::read( $row['password'], $key ) ], 'walker: both texts open with the key' );
+t_true( Fotonic_Field_Crypt::is_encrypted( $row['notes'] ) && Fotonic_Field_Crypt::is_encrypted( $row['password'] ), 'walker: and both are stored encrypted' );
+t_equals( 'T', $row['title'], 'walker: the title stays as it is' );
+
 // ----- Declared for backup, restore and the Vault -----
 $ds = Fotonic_Backup_Registry::datasets()['ftnc_work'];
 t_true( in_array( '_ftnc_deliveries', $ds['meta_keys'], true ), 'the backup registry knows the deliveries' );
