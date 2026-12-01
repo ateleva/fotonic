@@ -1,4 +1,4 @@
-import { __, sprintf } from '../../utils/i18n'
+import { __, sprintf } from '../../utils/i18n.js'
 
 // The choices of the "conflicts" step, kept apart from the screen so the rules are in one place.
 //
@@ -59,6 +59,12 @@ export function resolveBulk(item, bulk) {
   if (item.status === 'different') return bulk
   const first = item.candidates[0]
   return first ? `${bulk}:${first.id}` : 'import'
+}
+
+// What the "do this for all" select shows: the bulk choice every record of the group has, or '' when they differ.
+export function bulkValue(items, choices, options) {
+  const match = options.find((o) => items.every((item) => (choices[itemKey(item)] ?? defaultChoice(item)) === resolveBulk(item, o.value)))
+  return match?.value ?? ''
 }
 
 function toDecision(choice) {

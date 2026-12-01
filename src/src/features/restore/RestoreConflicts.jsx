@@ -5,7 +5,7 @@ import { tint } from './tint'
 import Button from '../../components/Button'
 import { __, sprintf } from '../../utils/i18n'
 import { datasetLabel } from './restoreUtils'
-import {
+import { bulkValue,
   PAGE_SIZE, itemKey, groupItems, defaultChoice, optionsFor, resolveBulk, countMissing,
 } from './restoreChoices'
 
@@ -95,7 +95,7 @@ function Section({ title, items, choices, onChoice, onBulk, bulkOptions, bulkLab
             {' '}{bulkLabel}
           </label>
           <select
-            value=""
+            value={bulkValue(items, choices, bulkOptions)}
             onChange={(e) => { if (e.target.value) onBulk(e.target.value) }}
             className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm"
           >
