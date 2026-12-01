@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "plugin": "free",
-  "plugin_version": "1.8.0",
+  "plugin_version": "1.8.2",
   "locale": "en_US",
-  "generated_at": "2026-11-21T16:38:07.994Z",
+  "generated_at": "2026-12-01T17:33:24.037Z",
   "_note": "Generated from Notion. Do not edit by hand.",
   "sections": {
     "first-steps": "First steps",
@@ -204,12 +204,14 @@
       "order": 50,
       "first_steps": false,
       "requires": "",
-      "question": "How do I record shots taken and photos delivered in a work?",
-      "answer": "In every work, in the **Shots** section, you can enter the **Shots taken** (how many you made) and the **Photos delivered** (how many you gave the client).\n\nThese numbers are optional: if you leave them empty no number is saved and the work does not appear in the [Shots History](app:storage/shots).\n\nCheck the numbers: the photos delivered cannot be more than the shots taken.",
+      "question": "Can I keep track of the photos and videos made for each work?",
+      "answer": "Yes, in every work, in the **Shots and video** section, you can enter:\n\n- **Shots taken**: how many photos you shot.\n- **Photos delivered**: how many you delivered to the client.\n- **Video recorded (GB)**: how many GB the footage takes.\n- **Video recorded (minutes)**: how much footage you have, in whole minutes.\n\nThey are all optional: an empty field is not saved, and a work with no numbers at all does not appear in the [Photo & Video History](app:storage/shots).\n\nIf the photos delivered are more than the shots taken, a yellow notice appears: it is usually a typing mistake, so check the two numbers. It is only a notice and you can still save.",
       "keywords": [
         "how many shots did I take",
         "number of delivered photos",
-        "shots fields in a work",
+        "gb of video recorded",
+        "minutes of video recorded",
+        "shots and video in a work",
         "you delivered more photos than you took",
         "yellow message in the work",
         "leave shots empty"
@@ -221,17 +223,17 @@
       "order": 60,
       "first_steps": false,
       "requires": "",
-      "question": "How do I keep track of photo delivery in a work?",
-      "answer": "In the work you find the **Delivery** section, where you can note how you delivered the work to the client (a gallery link, a transfer, a USB stick).\n\n- **Delivery title**: a name to recognise it, for example the name of the Pixieset gallery.\n- **Link**: the gallery address. You must enter a valid URL: if the system does not detect a real web address, it warns you before saving.\n- **Link expiry date**: the date until which the link works. It is a note for you and goes into the message for the client: the gestionale **does not alert you** and does not switch the link off, so renew the gallery in time. Leave the field empty if there is no expiry.\n- **Gallery password** and **Delivery notes**: the gallery password, if any, and whatever you want to remember. With the Vault they are protected like the other private texts: you read and edit them only while the gestionale is unlocked.\n\nWhen you have checked all the details, click **Copy message** and paste it into WhatsApp, email or social media to give the client access to the gallery.",
+      "question": "How do I keep track of photo and video deliveries in a work?",
+      "answer": "In the work you find the **Delivery** section, where you note how you delivered photos and videos to the client (a link, a transfer, a USB stick). Press **Add delivery** for each one, for example first the teaser and then the full video.\n\n- **Delivery title**: a name to recognise it, for example the name of the Pixieset gallery or of the Drive folder.\n- **Delivery date**: the day you delivered.\n- **Delivery notes**: whatever you want to remember.\n- **Link**: the web address where the client downloads or watches the files. If it is not a real web address, the gestionale warns you and does not save until you fix it.\n- **Link expiry date**: the date until which the link works. It is a note for you and goes into the message for the client: the gestionale **does not alert you** and does not switch the link off, so renew it in time. Leave the field empty if there is no expiry.\n- **Password**: the password of the link, folder or gallery, if any.\n\nWhen there are two or more deliveries you can change their order with the arrows.\nThe bin icon removes that delivery, and the change applies when you save the work. A delivery left empty is not saved.\n\nIf you have set up the Vault, notes and passwords are protected like the other private texts: you can read and edit them only while the gestionale is unlocked.",
       "keywords": [
         "photo delivery",
+        "video delivery",
+        "more than one delivery in a work",
         "gallery link",
         "gallery password",
         "link expiry date",
-        "alert when link expires",
-        "usb stick",
-        "gallery password vault protected",
-        "delivery notes"
+        "delivery date",
+        "usb stick"
       ]
     },
     {
@@ -240,14 +242,15 @@
       "order": 70,
       "first_steps": false,
       "requires": "",
-      "question": "How do I prepare the message with the link for the client?",
-      "answer": "In the **Delivery** section of the work press **Copy message**: the text is copied and you paste it wherever you like (WhatsApp, email, social).\n\n- The message says *Hi*, followed by the first name of the main contact of the customer, and contains the link.\n- If you wrote the password and the expiry date, it adds them.\n- The button stays off until you write a link: with a USB stick there is nothing to send.\n- With the Vault locked the password cannot be read, so it does not go into the message: remember to unlock the Vault before copying.",
+      "question": "Can I generate the delivery message with the link to send to the client?",
+      "answer": "In the **Delivery** section of the work, every delivery has its own **Copy message** button: the text is copied and you paste it wherever you like (WhatsApp, email, social).\n\n- The message says *Hi*, followed by the first name of the main contact of the customer, and that the files are at the link of that delivery.\n- If you wrote the password and the expiry date, it adds them. The delivery date and the notes do not go into the message: they stay information for you.\n- The button turns on only when the delivery has a valid web link: with a USB stick there is nothing to send as a message or as a link to access the files.",
       "keywords": [
         "copy message",
         "message for the client with the gallery",
         "send the link on whatsapp",
         "copy message button off",
         "password in the message",
+        "message for the video",
         "vault locked delivery"
       ]
     },
@@ -364,6 +367,25 @@
       ]
     },
     {
+      "id": "storage-shots-history",
+      "section": "storage",
+      "order": 40,
+      "first_steps": false,
+      "requires": "",
+      "question": "How does the Photo & Video History work?",
+      "answer": "In [Storage](app:storage/shots), in the **Photo & Video History** tab, you see work by work how many photos you shot and delivered and how much video you recorded: useful to understand the ratio between photos shot and delivered, and the amount of files you record to deliver a work. You write the numbers yourself in each work, in the **Shots and video** section.\n\nIn the list you find every work where you entered shots and recorded video. Click the name of the work to check its data.\n\nThe list of works can be filtered by year, so you see the full history or one year at a time.\nFilter by 'Photo' or 'Video' to see the history of one type of service, or leave 'All' to see the total numbers.\n\nIf you see a small yellow triangle next to a work, it means that for that work you entered more photos delivered than shots taken: it is usually a typing mistake, but it is only a notice and blocks nothing.",
+      "keywords": [
+        "photo and video history",
+        "how many shots did I take",
+        "how much video did I record",
+        "photo and video filter",
+        "year filter",
+        "yellow triangle shots",
+        "work missing from history",
+        "yearly totals"
+      ]
+    },
+    {
       "id": "storage-cards-in-work",
       "section": "storage",
       "order": 40,
@@ -380,25 +402,6 @@
         "reorder cards",
         "remove card from work",
         "delete a work and its cards"
-      ]
-    },
-    {
-      "id": "storage-shots-history",
-      "section": "storage",
-      "order": 40,
-      "first_steps": false,
-      "requires": "",
-      "question": "How does the Shots History work?",
-      "answer": "In [Storage](app:storage/backups), in the **Shots History** tab, you see how many shots you took and how many photos you delivered, work by work: useful to understand how the year went. Each row shows **Work** (the title opens the work), **Date**, **Shots taken** and **Photos delivered**. You write the numbers yourself inside each work.\n\n- **Year**: above the table choose the year (or **All years**). The year of the work date counts and only years that have counts are offered.\n- **Totals**: on the right you read **Works**, **Shots taken** and **Photos delivered** of what you are looking at. A missing number counts as zero.\n- **Yellow triangle**: for that work you wrote more photos delivered than shots, usually it is a typing mistake. Open the work and check: it is only a hint, it blocks nothing.\n- **Missing work or empty history**: only works with at least one of the two numbers appear (otherwise you read *No shot counts yet*), so to see a work fill in its numbers in the **Shots** section. A work without a valid date appears only under **All years**.",
-      "keywords": [
-        "shots history",
-        "how many shots did I take",
-        "how many photos delivered this year",
-        "year filter shots",
-        "yellow triangle shots",
-        "shots history empty",
-        "work missing from history",
-        "shots totals"
       ]
     },
     {

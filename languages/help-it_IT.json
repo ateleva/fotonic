@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "plugin": "free",
-  "plugin_version": "1.8.0",
+  "plugin_version": "1.8.2",
   "locale": "it_IT",
-  "generated_at": "2026-11-21T16:38:07.994Z",
+  "generated_at": "2026-12-01T17:33:24.037Z",
   "_note": "Generated from Notion. Do not edit by hand.",
   "sections": {
     "first-steps": "Primi passi",
@@ -204,12 +204,14 @@
       "order": 50,
       "first_steps": false,
       "requires": "",
-      "question": "Come registro scatti realizzati e foto consegnate in un lavoro?",
-      "answer": "In ogni lavoro, nella sezione **Scatti**, puoi segnare gli **Scatti realizzati** (quanti ne hai fatti) e le **Foto consegnate** (quante ne hai date al cliente).\n\nQuesti numeri sono facoltativi: se li lasci vuoti nessun numero viene salvato e il lavoro non compare nello [Storico scatti](app:storage/shots).\n\nControlla i dati: le foto consegnate non possono essere più degli scatti realizzati.",
+      "question": "Posso tenere traccia di foto e video realizzati per ogni lavoro?",
+      "answer": "Sì, in ogni lavoro, nella sezione **Scatti e Video**, puoi segnare:\n\n- **Scatti realizzati**: quante foto hai scattato.\n- **Foto consegnate**: quante ne hai consegnate al cliente.\n- **GB di video girati**: quanti GB occupa il girato.\n- **Minuti di video girati**: quanto girato hai, in minuti interi.\n\nSono tutti facoltativi: un campo lasciato vuoto non viene salvato, e un lavoro senza nessun numero non compare nello [Storico Foto e Video](app:storage/shots).\n\nSe le foto consegnate sono più degli scatti realizzati compare un avviso giallo: di solito è un errore di battitura, controlla i due numeri. È solo un avviso e puoi salvare lo stesso.",
       "keywords": [
         "quanti scatti ho fatto",
         "numero foto consegnate",
-        "campi scatti del lavoro",
+        "gb di video girati",
+        "minuti di video girati",
+        "scatti e video nel lavoro",
         "hai consegnato più foto di quelle scattate",
         "messaggio giallo nel lavoro",
         "lasciare vuoti gli scatti"
@@ -221,17 +223,17 @@
       "order": 60,
       "first_steps": false,
       "requires": "",
-      "question": "Come tengo traccia della consegna delle foto in un lavoro?",
-      "answer": "Nel lavoro trovi la sezione **Consegna**, in cui puoi annotare come hai consegnato il lavoro al cliente (un link a una galleria, un trasferimento, una chiavetta USB).\n\n- **Titolo consegna**: un nome per riconoscerla, per esempio il nome della galleria di Pixieset.\n- **Link**: l'indirizzo della galleria. Devi inserire un URL valido: se il sistema non rileva un vero indirizzo web, ti avvisa prima di salvare.\n- **Scadenza link**: la data fino a cui il link funziona. È una nota per te e finisce nel messaggio per il cliente: il gestionale **non ti avvisa** e non spegne il link, quindi rinnova tu la galleria in tempo. Non compilare il campo se non c'è nessuna scadenza.\n- **Password galleria** e **Note consegna**: la password della galleria, se c'è, e ciò che vuoi ricordare. Con il Vault sono protette come gli altri testi riservati: le leggi e le modifichi solo con il gestionale sbloccato.\n\nQuando hai controllato tutti i dati, clicca **Copia messaggio** e incollalo su WhatsApp, email o social per dare al cliente l'accesso alla galleria.",
+      "question": "Come tengo traccia delle consegne di foto e video in un lavoro?",
+      "answer": "Nel lavoro trovi la sezione **Consegna**, in cui annoti come hai consegnato foto e video al cliente (un link, un trasferimento, una chiavetta USB). Premi **Aggiungi consegna** per ognuna, per esempio prima il teaser e poi il video completo.\n\n- **Titolo consegna**: un nome per riconoscerla, per esempio il nome della galleria di Pixieset o della cartella Drive.\n- **Data consegna**: il giorno in cui hai consegnato.\n- **Note consegna**: ciò che vuoi ricordare.\n- **Link**: l'indirizzo web da cui il cliente scarica o guarda i file. Se non è un vero indirizzo web, il gestionale ti avvisa e non salva finché non lo correggi.\n- **Scadenza link**: la data fino a cui il link funziona. È una nota per te e finisce nel messaggio per il cliente: il gestionale **non ti avvisa** e non spegne il link, quindi rinnovalo tu in tempo. Lascia il campo vuoto se non c'è scadenza.\n- **Password**: la password del link/cartella/galleria, se c'è.\n\nQuando ci sono due o più consegne puoi cambiarne l'ordine con le frecce.\nIl cestino elimina quella consegna e la modifica vale quando salvi il lavoro. Una consegna lasciata vuota non viene salvata.\n\nSe hai configurato il Vault, note e password sono protette come gli altri testi riservati: li puoi leggere e modificare solo con il gestionale sbloccato.",
       "keywords": [
         "consegna delle foto",
+        "consegna del video",
+        "più consegne nello stesso lavoro",
         "link galleria",
         "password della galleria",
-        "scadenza link galleria",
-        "avviso quando scade il link",
-        "chiavetta usb",
-        "password galleria protetta vault",
-        "note consegna"
+        "scadenza link",
+        "data consegna",
+        "chiavetta usb"
       ]
     },
     {
@@ -240,14 +242,15 @@
       "order": 70,
       "first_steps": false,
       "requires": "",
-      "question": "Come preparo il messaggio con il link da mandare al cliente?",
-      "answer": "Nella sezione **Consegna** del lavoro premi **Copia messaggio**: il testo si copia negli appunti e lo incolli dove vuoi (WhatsApp, email, social).\n\n- Il messaggio dice *Ciao*, seguito dal nome del contatto principale del cliente, e contiene il link.\n- Se hai scritto password e scadenza, le aggiunge.\n- Il pulsante resta spento finché non scrivi un link: con una chiavetta USB non c'è nulla da inviare.\n- Con il Vault bloccato la password non è leggibile, quindi non finisce nel messaggio: ricordati di sbloccare il Vault prima di copiare.",
+      "question": "Posso generare il messaggio della consegna con il link da mandare al cliente?",
+      "answer": "Nella sezione **Consegna** del lavoro, ogni consegna ha il suo pulsante **Copia messaggio**: il testo si copia negli appunti e lo incolli dove vuoi (WhatsApp, email, social).\n\n- Il messaggio dice *Ciao*, seguito dal nome del contatto principale del cliente, e che trova i suoi file al link di quella consegna.\n- Se hai scritto password e scadenza, le aggiunge. La data della consegna e le note non entrano nel messaggio, rimangono informazioni per te.\n- Il pulsante si attiva solo quando la consegna ha un link web valido: con una chiavetta USB non c'è nulla da inviare come messaggio o come link per l'accesso ai file.",
       "keywords": [
         "copia messaggio",
         "messaggio per il cliente con la galleria",
         "mandare il link su whatsapp",
         "pulsante copia messaggio spento",
         "password nel messaggio",
+        "messaggio per il video",
         "vault bloccato consegna"
       ]
     },
@@ -364,6 +367,25 @@
       ]
     },
     {
+      "id": "storage-shots-history",
+      "section": "storage",
+      "order": 40,
+      "first_steps": false,
+      "requires": "",
+      "question": "Come funziona lo Storico Foto e Video?",
+      "answer": "In [Archiviazione](app:storage/shots), nella scheda **Storico Foto e Video**, vedi lavoro per lavoro quante foto hai scattato e consegnato e quanti video hai girato: utile per comprendere il rapporto tra foto scattate/consegnate e la mole di file che registri per consegnare un lavoro. I numeri li scrivi tu in ogni lavoro, nella sezione **Scatti e Video**.\n\nNella lista trovi ogni lavoro in cui hai segnato scatti e video registrati. Clicca sul nome del Lavoro per controllarne i dati.\n\nLa lista dei lavori può essere filtrata per anno in modo da vedere lo storico completo oppure anno per anno.\nFiltra per 'Foto' e 'Video' per vedere lo storico di una tipologia di servizio, oppure lascia 'Tutti' per vedere i numeri totali.\n\nSe vedi un piccolo triangolo giallo di fianco a un Lavoro, significa che per quel lavoro hai segnato più foto consegnate che scatti realizzati, di solito è un errore di battitura, ma è solo un avviso, non blocca nulla.",
+      "keywords": [
+        "storico foto e video",
+        "quanti scatti ho fatto",
+        "quanto video ho girato",
+        "filtro foto e video",
+        "filtro anno",
+        "triangolo giallo scatti",
+        "lavoro mancante nello storico",
+        "totali dell'anno"
+      ]
+    },
+    {
       "id": "storage-cards-in-work",
       "section": "storage",
       "order": 40,
@@ -380,25 +402,6 @@
         "riordinare le schede",
         "togliere scheda dal lavoro",
         "eliminare un lavoro e le schede"
-      ]
-    },
-    {
-      "id": "storage-shots-history",
-      "section": "storage",
-      "order": 40,
-      "first_steps": false,
-      "requires": "",
-      "question": "Come funziona lo Storico scatti?",
-      "answer": "In [Archiviazione](app:storage/backups), nella scheda **Storico scatti**, vedi quanti scatti hai fatto e quante foto hai consegnato, lavoro per lavoro: utile per capire com'è andato l'anno. Ogni riga mostra **Lavoro** (il titolo apre il lavoro), **Data**, **Scatti realizzati** e **Foto consegnate**. I numeri li scrivi tu dentro ogni lavoro.\n\n- **Anno**: sopra la tabella scegli l'anno (o **Tutti gli anni**). Conta l'anno della data del lavoro e compaiono solo gli anni che hanno dei conteggi.\n- **Totali**: a destra leggi **Lavori**, **Scatti realizzati** e **Foto consegnate** di ciò che stai guardando. Un numero mancante vale zero.\n- **Triangolo giallo**: per quel lavoro hai scritto più foto consegnate che scatti, di solito è un errore di battitura. Apri il lavoro e controlla: è solo un avviso, non blocca nulla.\n- **Lavoro mancante o storico vuoto**: compaiono solo i lavori con almeno uno dei due numeri (altrimenti leggi *Ancora nessun conteggio di scatti*), quindi per vedere un lavoro compilane i numeri nella sezione **Scatti**. Un lavoro senza data valida appare solo in **Tutti gli anni**.",
-      "keywords": [
-        "storico scatti",
-        "quanti scatti ho fatto",
-        "quante foto ho consegnato quest'anno",
-        "filtro anno scatti",
-        "triangolo giallo scatti",
-        "storico scatti vuoto",
-        "lavoro mancante nello storico",
-        "totali scatti"
       ]
     },
     {

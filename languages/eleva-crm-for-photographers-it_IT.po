@@ -4525,7 +4525,7 @@ msgid "When you restore a backup, you see side by side what you have on this sit
 msgstr "Quando ripristini un backup, vedi affiancato ciò che hai su questo sito e ciò che c'è nel backup. Quello che cambia è evidenziato, e ogni scelta spiega cosa succederà."
 
 msgid "Shots and video"
-msgstr "Scatti e video"
+msgstr "Scatti e Video"
 
 msgid "Video recorded (GB)"
 msgstr "GB di video girati"
@@ -4576,7 +4576,7 @@ msgid "Video (minutes)"
 msgstr "Video (minuti)"
 
 msgid "Nothing here yet. Add the numbers in the Shots and video section of a work."
-msgstr "Ancora niente. Aggiungi i numeri nella sezione Scatti e video di un lavoro."
+msgstr "Ancora niente. Aggiungi i numeri nella sezione Scatti e Video di un lavoro."
 
 msgid "Delivery date"
 msgstr "Data consegna"
