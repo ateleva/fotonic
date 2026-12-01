@@ -648,6 +648,7 @@ export default function WorkForm() {
                 value={field.value}
                 onChange={field.onChange}
                 showErrors={!!fieldState.error}
+                inputRef={field.ref}
                 clientName={mainContactName(deliveryCustomer)}
               />
             )}

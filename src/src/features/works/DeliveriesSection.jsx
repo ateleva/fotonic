@@ -12,10 +12,12 @@ const INPUT = 'rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline
 
 /**
  * value = rows made by `deliveryRow`; onChange = (value) => void. `clientName` greets the client in the copied
- * message, `showErrors` marks the bad links after a refused save.
+ * message, `showErrors` marks the bad links after a refused save and `inputRef` (the form's) goes to the first of
+ * them, so the refused save scrolls there.
  */
-export default function DeliveriesSection({ value = [], onChange, clientName, showErrors }) {
+export default function DeliveriesSection({ value = [], onChange, clientName, showErrors, inputRef }) {
   const rows = value ?? []
+  const firstBad = rows.findIndex((row) => isBadLink(row.url))
 
   function update(idx, col, val) {
     onChange(rows.map((row, i) => (i === idx ? { ...row, [col]: val } : row)))
@@ -82,7 +84,7 @@ export default function DeliveriesSection({ value = [], onChange, clientName, sh
                     ? __('This does not look like a web address. Use something like gallery.example.com', 'eleva-crm-for-photographers')
                     : undefined}
                 >
-                  {input('url', { type: 'text', inputMode: 'url', placeholder: 'https://' })}
+                  {input('url', { type: 'text', inputMode: 'url', placeholder: 'https://', ref: idx === firstBad ? inputRef : undefined })}
                 </FormField>
               </div>
               <div className="w-44 shrink-0">
