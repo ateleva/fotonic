@@ -50,7 +50,7 @@ export default function ServicesRepeater({ value = [], onChange, services = [] }
     <div className="space-y-3">
       {value.length > 0 && (
         <div className="ftnc-table-scroll">
-          <table className="min-w-full divide-y divide-gray-200 bg-white text-sm">
+          <table className="ftnc-rows-table min-w-full divide-y divide-gray-200 bg-white text-sm">
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase">{__('Service', 'eleva-crm-for-photographers')}</th>
@@ -63,6 +63,7 @@ export default function ServicesRepeater({ value = [], onChange, services = [] }
               {value.map((row, index) => (
                 <tr key={index}>
                   <td className="px-3 py-2">
+                    <span className="ftnc-cell-label">{__('Service', 'eleva-crm-for-photographers')}</span>
                     <SearchSelect
                       value={row.service_id}
                       onChange={(val) => updateRow(index, 'service_id', val)}
@@ -73,6 +74,7 @@ export default function ServicesRepeater({ value = [], onChange, services = [] }
                     />
                   </td>
                   <td className="px-3 py-2">
+                    <span className="ftnc-cell-label">{__('Price (€)', 'eleva-crm-for-photographers')}</span>
                     <input
                       type="number"
                       min="0"
@@ -84,6 +86,7 @@ export default function ServicesRepeater({ value = [], onChange, services = [] }
                     />
                   </td>
                   <td className="px-3 py-2">
+                    <span className="ftnc-cell-label">{__('Notes', 'eleva-crm-for-photographers')}</span>
                     <input
                       type="text"
                       value={row.notes_override}
@@ -93,7 +96,7 @@ export default function ServicesRepeater({ value = [], onChange, services = [] }
                     />
                   </td>
                   <td className="px-3 py-2">
-                    <div className="flex items-center gap-1 whitespace-nowrap">
+                    <div className="ftnc-row-actions flex items-center gap-1 whitespace-nowrap">
                       <RowReorder index={index} count={value.length} onMove={moveRowBy} disabled={moveLocked} />
                       <Button type="button" variant="danger" size="sm" onClick={() => removeRow(index)} aria-label={__('Remove service', 'eleva-crm-for-photographers')}>
                         <Trash2 size={14} />

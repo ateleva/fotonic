@@ -573,6 +573,19 @@
   #fotonic-app-root .ftnc-cardrow-actions { margin-left: auto; }
 }
 
+/* Rows of a repeater table (services of a work): on a narrow pane each row is a card with a label over every field. */
+#fotonic-app-root .ftnc-cell-label { display: none; }
+@container ftnc-pane (max-width: 640px) {
+  #fotonic-app-root .ftnc-rows-table,
+  #fotonic-app-root .ftnc-rows-table tbody,
+  #fotonic-app-root .ftnc-rows-table tr,
+  #fotonic-app-root .ftnc-rows-table td { display: block; width: 100%; box-sizing: border-box; }
+  #fotonic-app-root .ftnc-rows-table thead { display: none; }
+  #fotonic-app-root .ftnc-rows-table.ftnc-rows-table tbody tr:not([hidden]) { border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 0.25rem 0; margin: 0 0 0.75rem; }
+  #fotonic-app-root .ftnc-rows-table .ftnc-cell-label { display: block; margin-bottom: 0.25rem; font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase; }
+  #fotonic-app-root .ftnc-rows-table .ftnc-row-actions { justify-content: flex-end; gap: 0.5rem; }
+}
+
 /* People repeater: compact auto-fill grid (about the same density as the Pro quote form), so
    fields no longer stretch to half the screen. `.ftnc-span-2` is the wide field (Address). */
 #fotonic-app-root .ftnc-grid-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--ftnc-field-gap); }
