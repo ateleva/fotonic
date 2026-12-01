@@ -63,7 +63,7 @@ class Fotonic_Whats_New {
 				'since'   => '1.8.2',
 				'section' => 'works',
 				'title'   => __( 'Video history and more than one delivery in a work', 'eleva-crm-for-photographers' ),
-				'body'    => __( 'In a work you can now note the GB and minutes of video you shot, and add more deliveries, for example a teaser and then the full film. Update the app and run the encryption process to add the new fields and protect the ones already entered.', 'eleva-crm-for-photographers' ),
+				'body'    => __( 'In a work you can now note the GB and minutes of video you shot, and add more deliveries, for example a teaser and then the full film. If you use the Vault, update the app and run the encryption process to add the new fields and protect the ones already entered.', 'eleva-crm-for-photographers' ),
 				'banner'  => true,
 			],
 			[
