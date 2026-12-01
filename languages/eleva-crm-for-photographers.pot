@@ -5627,3 +5627,7 @@ msgstr ""
 #: src/src/utils/deliveryMessage.js:26
 msgid "To access them use this password: %s"
 msgstr ""
+
+#: src/src/features/works/DeliveriesSection.jsx:70
+msgid "Delivery date"
+msgstr ""

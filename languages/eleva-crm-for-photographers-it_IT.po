@@ -4577,3 +4577,6 @@ msgstr "Video (minuti)"
 
 msgid "Nothing here yet. Add the numbers in the Shots and video section of a work."
 msgstr "Ancora niente. Aggiungi i numeri nella sezione Scatti e video di un lavoro."
+
+msgid "Delivery date"
+msgstr "Data consegna"
