@@ -8,11 +8,12 @@ let lastKey = 0
  */
 export function deliveryRow(saved) {
   lastKey += 1
-  if (!saved) return { _key: lastKey, id: null, title: '', url: '', expires: '', notes: '', password: '' }
+  if (!saved) return { _key: lastKey, id: null, title: '', date: '', url: '', expires: '', notes: '', password: '' }
   return {
     _key: lastKey,
     id: saved.id,
     title: saved.title ?? '',
+    date: saved.date ?? '',
     url: saved.url ?? '',
     expires: saved.expires ?? '',
     notes: saved.notes ?? null,

@@ -333,6 +333,7 @@ export default function WorkForm() {
       deliveries: (data.deliveries ?? []).map((d) => ({
         id: d.id,
         title: d.title ?? '',
+        date: d.date ?? '',
         url: normalizeLink(d.url) ?? '',
         expires: d.expires ?? '',
         notes: d.notes,

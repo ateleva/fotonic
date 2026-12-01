@@ -38,14 +38,13 @@ export default function DeliveriesSection({ value = [], onChange, clientName, sh
           />
         )
         return (
-          <div key={row._key} className={`ftnc-fields${idx > 0 ? ' border-0 border-t border-solid border-gray-200 pt-4' : ''}`}>
-            <div className="flex items-center gap-2">
-              {rows.length > 1 && (
-                <span className="flex-1 text-sm font-semibold text-gray-700">
-                  {sprintf(__('Delivery %d', 'eleva-crm-for-photographers'), idx + 1)}
-                </span>
-              )}
-              <span className="ml-auto flex items-center">
+          // One card per delivery, the same look as an installment card, so one is told from the next.
+          <div key={row._key} className="rounded-lg border border-gray-200 bg-white p-4 ftnc-fields">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-gray-700">
+                {sprintf(__('Delivery %d', 'eleva-crm-for-photographers'), idx + 1)}
+              </span>
+              <span className="flex items-center">
                 <RowReorder index={idx} count={rows.length} onMove={(i, dir) => onChange(moveRow(rows, i, dir))} />
                 <Button
                   type="button"
@@ -60,11 +59,16 @@ export default function DeliveriesSection({ value = [], onChange, clientName, sh
               </span>
             </div>
 
-            {/* Row 1: title (40%) and notes (60%) side by side. */}
+            {/* Row 1: title (40%), delivery date and notes (60%). */}
             <div className="flex flex-wrap gap-4">
               <div className="min-w-[12rem]" style={{ flex: '2 1 0' }}>
                 <FormField label={__('Delivery title', 'eleva-crm-for-photographers')} htmlFor={id('title')}>
                   {input('title', { type: 'text', placeholder: __('e.g. Photo gallery, video teaser', 'eleva-crm-for-photographers') })}
+                </FormField>
+              </div>
+              <div className="w-44 shrink-0">
+                <FormField label={__('Delivery date', 'eleva-crm-for-photographers')} htmlFor={id('date')}>
+                  {input('date', { type: 'date' })}
                 </FormField>
               </div>
               <div className="min-w-[14rem]" style={{ flex: '3 1 0' }}>

@@ -84,6 +84,7 @@ function freeFields() {
       name: ['title'],
       columns: {
         title: f(__('Delivery title', 'eleva-crm-for-photographers')),
+        date: f(__('Delivery date', 'eleva-crm-for-photographers'), 'date'),
         url: f(__('Link', 'eleva-crm-for-photographers')),
         expires: f(__('Delivery link expiry', 'eleva-crm-for-photographers'), 'date'),
         notes: f(__('Delivery notes', 'eleva-crm-for-photographers')),

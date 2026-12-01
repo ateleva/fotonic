@@ -3095,10 +3095,13 @@ class Fotonic_REST_API {
 		'password' => '_ftnc_delivery_password',
 	];
 
+	/** The columns of a delivery row besides its id. `date` (the day it was made) never existed before 1.8.2. */
+	const DELIVERY_COLS = [ 'title', 'date', 'url', 'expires', 'notes', 'password' ];
+
 	/**
 	 * The deliveries of a work as stored: `notes` and `password` stay as they are in the database (maybe encrypted).
 	 *
-	 * @return array<int, array{id:int,title:string,url:string,expires:string,notes:string,password:string}>
+	 * @return array<int, array{id:int,title:string,date:string,url:string,expires:string,notes:string,password:string}>
 	 */
 	private static function delivery_rows( int $post_id ): array {
 		$stored = (string) get_post_meta( $post_id, '_ftnc_deliveries', true );
@@ -3117,7 +3120,7 @@ class Fotonic_REST_API {
 				continue;
 			}
 			$clean = [ 'id' => (int) ( $row['id'] ?? 0 ) ];
-			foreach ( array_keys( self::LEGACY_DELIVERY_META ) as $col ) {
+			foreach ( self::DELIVERY_COLS as $col ) {
 				$clean[ $col ] = (string) ( $row[ $col ] ?? '' );
 			}
 			$rows[] = $clean;
@@ -3139,21 +3142,20 @@ class Fotonic_REST_API {
 			if ( ! is_array( $in ) ) {
 				continue;
 			}
-			$id      = (int) ( $in['id'] ?? 0 );
-			$old     = isset( $stored[ $id ] ) && ! isset( $used[ $id ] ) ? $stored[ $id ] : null;
-			$expires = sanitize_text_field( (string) ( $in['expires'] ?? '' ) );
-			$valid   = preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $expires, $dm ) && checkdate( (int) $dm[2], (int) $dm[3], (int) $dm[1] );
-			$row     = [
+			$id  = (int) ( $in['id'] ?? 0 );
+			$old = isset( $stored[ $id ] ) && ! isset( $used[ $id ] ) ? $stored[ $id ] : null;
+			$row = [
 				'id'      => 0,
 				'title'   => mb_substr( sanitize_text_field( (string) ( $in['title'] ?? '' ) ), 0, 200 ),
+				'date'    => self::real_date( (string) ( $in['date'] ?? '' ) ),
 				'url'     => self::normalize_link( (string) ( $in['url'] ?? '' ) ),
-				'expires' => $valid ? $expires : '',
+				'expires' => self::real_date( (string) ( $in['expires'] ?? '' ) ),
 			];
 			foreach ( [ 'notes' => 'sanitize_textarea_field', 'password' => 'sanitize_text_field' ] as $col => $sanitize ) {
 				$new         = array_key_exists( $col, $in ) && null === $in[ $col ] ? null : $sanitize( (string) ( $in[ $col ] ?? '' ) );
 				$row[ $col ] = self::field_to_store( $new, (string) ( $old[ $col ] ?? '' ), $vault_key );
 			}
-			if ( '' === $row['title'] . $row['url'] . $row['expires'] . $row['notes'] . $row['password'] ) {
+			if ( '' === $row['title'] . $row['date'] . $row['url'] . $row['expires'] . $row['notes'] . $row['password'] ) {
 				continue;
 			}
 			if ( null !== $old ) {
@@ -3176,6 +3178,13 @@ class Fotonic_REST_API {
 		foreach ( self::LEGACY_DELIVERY_META as $meta_key ) {
 			delete_post_meta( $post_id, $meta_key );
 		}
+	}
+
+	/** A `Y-m-d` date that exists on the calendar, or ''. */
+	private static function real_date( string $raw ): string {
+		$date  = sanitize_text_field( $raw );
+		$valid = preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $date, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] );
+		return $valid ? $date : '';
 	}
 
 	/** Store a meta value, or remove the meta when the value is empty (keeps "never filled in" distinct from ''). */

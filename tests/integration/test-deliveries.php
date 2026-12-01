@@ -40,8 +40,8 @@ $old  = [ '_ftnc_delivery_title', '_ftnc_delivery_url', '_ftnc_delivery_notes', 
 
 // ----- Round trip -----
 $two = [
-    [ 'id' => null, 'title' => "Teaser \\ {$run}", 'url' => 'vimeo.com/1', 'expires' => '2026-06-30', 'notes' => "N \\ 1", 'password' => "P\\ 1" ],
-    [ 'id' => null, 'title' => 'Final film', 'url' => 'javascript:alert(1)', 'expires' => '2026-02-31', 'notes' => '', 'password' => '' ],
+    [ 'id' => null, 'title' => "Teaser \\ {$run}", 'date' => '2026-06-01', 'url' => 'vimeo.com/1', 'expires' => '2026-06-30', 'notes' => "N \\ 1", 'password' => "P\\ 1" ],
+    [ 'id' => null, 'title' => 'Final film', 'date' => '2026-13-01', 'url' => 'javascript:alert(1)', 'expires' => '2026-02-31', 'notes' => '', 'password' => '' ],
     [ 'id' => null, 'title' => '', 'url' => '', 'expires' => '', 'notes' => '', 'password' => '' ],
 ];
 $wid  = $new_work( [ 'deliveries' => $two ] );
@@ -51,6 +51,9 @@ t_equals( [ 1, 2 ], array_column( (array) $rows, 'id' ), 'rows get their ids' );
 t_equals( "Teaser \\ {$run}", $rows[0]['title'] ?? null, 'title keeps the backslash' );
 t_equals( 'https://vimeo.com/1', $rows[0]['url'] ?? null, 'the link is completed' );
 t_equals( "N \\ 1", $rows[0]['notes'] ?? null, 'notes round trip' );
+t_equals( [ '2026-06-01', '' ], [ $rows[0]['date'] ?? null, $rows[1]['date'] ?? null ], 'the delivery date is kept, an impossible one is refused' );
+$dated = $new_work( [ 'deliveries' => [ [ 'id' => null, 'date' => '2026-07-02' ] ] ] );
+t_equals( '2026-07-02', $read( $dated )[0]['date'] ?? null, 'a row with only a date is kept' );
 t_equals( "P\\ 1", $rows[0]['password'] ?? null, 'password round trip' );
 t_equals( [ '', '' ], [ $rows[1]['url'] ?? null, $rows[1]['expires'] ?? null ], 'a bad link and an impossible date are refused' );
 
@@ -74,7 +77,7 @@ update_post_meta( $legacy, '_ftnc_delivery_title', 'Old gallery' );
 update_post_meta( $legacy, '_ftnc_delivery_url', 'https://example.com/old' );
 update_post_meta( $legacy, '_ftnc_delivery_password', wp_slash( 'old\\pw' ) );
 $rows = $read( $legacy );
-t_equals( [ [ 'id' => 1, 'title' => 'Old gallery', 'url' => 'https://example.com/old', 'expires' => '', 'notes' => '', 'password' => 'old\\pw' ] ], $rows, 'the old delivery reads as the first row' );
+t_equals( [ [ 'id' => 1, 'title' => 'Old gallery', 'date' => '', 'url' => 'https://example.com/old', 'expires' => '', 'notes' => '', 'password' => 'old\\pw' ] ], $rows, 'the old delivery reads as the first row' );
 $put( $legacy, [ 'deliveries' => $rows ] );
 t_equals( $rows, $read( $legacy ), 'saving keeps it' );
 t_equals( [], array_values( array_filter( $old, static function ( $k ) use ( $legacy ) { return metadata_exists( 'post', $legacy, $k ); } ) ), 'the old meta are gone' );
