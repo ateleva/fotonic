@@ -5,12 +5,12 @@ let fail = 0
 const eq = (a, b, label) => { const ok = JSON.stringify(a) === JSON.stringify(b); if (!ok) { fail++; console.log('FAIL', label, JSON.stringify(a), '!=', JSON.stringify(b)) } else console.log('  ok  ', label) }
 
 const full = buildDeliveryMessage({ name: 'Anna', url: 'gallery.example.com/x', password: 'abc123', expires: '2026-06-30' })
-eq(full, 'Hi Anna, you can find the gallery at this link: https://gallery.example.com/x\n\nTo unlock the gallery use this password: abc123\n\nThe link expires on 30/06/2026.', 'link, password and expiry: three paragraphs, link gets https://')
-eq(buildDeliveryMessage({ name: 'Anna', url: 'https://a.it/g', password: '', expires: '' }), 'Hi Anna, you can find the gallery at this link: https://a.it/g', 'no password and no expiry: only the link line')
+eq(full, 'Hi Anna, you can find your files at this link: https://gallery.example.com/x\n\nTo access them use this password: abc123\n\nThe link expires on 30/06/2026.', 'link, password and expiry: three paragraphs, link gets https://')
+eq(buildDeliveryMessage({ name: 'Anna', url: 'https://a.it/g', password: '', expires: '' }), 'Hi Anna, you can find your files at this link: https://a.it/g', 'no password and no expiry: only the link line')
 eq(buildDeliveryMessage({ name: 'Anna', url: 'https://a.it/g', password: '   ', expires: '2026-06-30' }).includes('password'), false, 'a blank password is left out')
 eq(buildDeliveryMessage({ name: 'Anna', url: 'https://a.it/g', password: 'pw', expires: '' }).includes('expires'), false, 'no expiry date: no expiry line')
 eq(buildDeliveryMessage({ name: 'Anna', url: 'https://a.it/g', password: '', expires: '2026-06-30' }).includes('password'), false, 'expiry without password: no password line')
-eq(buildDeliveryMessage({ name: '', url: 'https://a.it/g' }), 'Hi, you can find the gallery at this link: https://a.it/g', 'no contact name: a plain greeting')
+eq(buildDeliveryMessage({ name: '', url: 'https://a.it/g' }), 'Hi, you can find your files at this link: https://a.it/g', 'no contact name: a plain greeting')
 eq(buildDeliveryMessage({ name: 'Anna', url: '' }), '', 'no link: nothing to copy (a USB stick)')
 eq(buildDeliveryMessage({ name: 'Anna', url: 'apple' }), '', 'a link that is not a web address: nothing to copy')
 

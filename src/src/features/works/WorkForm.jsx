@@ -24,8 +24,9 @@ import MemoryCardsSection from './MemoryCardsSection'
 import StorageLocationsSection from './StorageLocationsSection'
 import WpEditor from '../../components/WpEditor'
 import { normalizeLink } from '../../utils/link'
-import { buildDeliveryMessage, mainContactName } from '../../utils/deliveryMessage'
-import CopyButton from '../../components/CopyButton'
+import { mainContactName } from '../../utils/deliveryMessage'
+import DeliveriesSection from './DeliveriesSection'
+import { deliveryRow, isBadLink } from './deliveryRows'
 import { __ } from '../../utils/i18n'
 import { NO_VAT, computeInstallmentRows, leftToAssign, requiredAmount } from '../../utils/installments'
 import { usePaymentTypes } from '../../api/paymentTypes'
@@ -111,7 +112,9 @@ const defaultValues = {
   storage_locations: [],
   shots_taken: '',
   shots_delivered: '',
-  delivery: { title: '', url: '', password: '', notes: '', expires: '' },
+  video_gb: '',
+  video_minutes: '',
+  deliveries: [],
   reminders: [],
 }
 
@@ -170,7 +173,7 @@ export default function WorkForm() {
     formState: { errors, isSubmitting, isDirty },
   } = useForm({ defaultValues })
 
-  const [ownerType, ownerId, eventDate, watchedServices, watchedSuppliers, watchedInstallments, shotsTaken, shotsDelivered, watchedCustomerId, deliveryUrl, deliveryPassword, deliveryExpires] = watch([
+  const [ownerType, ownerId, eventDate, watchedServices, watchedSuppliers, watchedInstallments, shotsTaken, shotsDelivered, watchedCustomerId] = watch([
     'owner_type',
     'owner_id',
     'event_date',
@@ -180,26 +183,16 @@ export default function WorkForm() {
     'shots_taken',
     'shots_delivered',
     'customer_id',
-    'delivery.url',
-    'delivery.password',
-    'delivery.expires',
   ])
 
   const deliveredOverTaken = shotsTaken !== '' && shotsDelivered !== ''
     && shotsTaken != null && shotsDelivered != null && Number(shotsDelivered) > Number(shotsTaken)
 
-  // The message for the client: the main contact of the work's customer, the link, the password and the expiry.
+  // The main contact of the work's customer greets the client in the delivery messages.
   const { data: deliveryCustomer } = useCustomer(watchedCustomerId)
   // The customer this work was saved with is in the Bin (or no longer exists): '' = nothing to say, 'trash' or 'missing'.
   // Only while that customer is still the one chosen in the field.
   const customerWarn = work?.customer_state && work?.customer_id && String(watchedCustomerId) === String(work.customer_id) ? work.customer_state : ''
-  const deliveryMessage = buildDeliveryMessage({
-    name: mainContactName(deliveryCustomer),
-    url: deliveryUrl,
-    password: deliveryPassword,
-    expires: deliveryExpires,
-  })
-
   // Leaving with changes that are not saved asks first (bar at the top); never after a save or a delete.
   const guard = useLeaveGuard(isDirty)
 
@@ -238,14 +231,10 @@ export default function WorkForm() {
         })),
         shots_taken: work.shots_taken ?? '',
         shots_delivered: work.shots_delivered ?? '',
-        // notes stays null when the Vault cannot read them: saving then leaves the stored note alone.
-        delivery: {
-          title: work.delivery?.title ?? '',
-          url: work.delivery?.url ?? '',
-          password: work.delivery?.password ?? null,
-          notes: work.delivery?.notes ?? null,
-          expires: work.delivery?.expires ?? '',
-        },
+        video_gb: work.video_gb ?? '',
+        video_minutes: work.video_minutes ?? '',
+        // notes and password stay null when the Vault cannot read them: saving then leaves the stored text alone.
+        deliveries: (work.deliveries ?? []).map(deliveryRow),
         reminders: work.reminders ?? [],
       })
     }
@@ -339,13 +328,16 @@ export default function WorkForm() {
         .map((l) => ({ location_id: Number(l.location_id) })),
       shots_taken: data.shots_taken === '' || data.shots_taken == null ? null : Number(data.shots_taken),
       shots_delivered: data.shots_delivered === '' || data.shots_delivered == null ? null : Number(data.shots_delivered),
-      delivery: {
-        title: data.delivery?.title ?? '',
-        url: normalizeLink(data.delivery?.url) ?? '',
-        password: data.delivery?.password ?? null,
-        notes: data.delivery?.notes ?? null,
-        expires: data.delivery?.expires ?? '',
-      },
+      video_gb: data.video_gb === '' || data.video_gb == null ? null : Number(data.video_gb),
+      video_minutes: data.video_minutes === '' || data.video_minutes == null ? null : Number(data.video_minutes),
+      deliveries: (data.deliveries ?? []).map((d) => ({
+        id: d.id,
+        title: d.title ?? '',
+        url: normalizeLink(d.url) ?? '',
+        expires: d.expires ?? '',
+        notes: d.notes,
+        password: d.password,
+      })),
     }
 
     try {
@@ -608,35 +600,31 @@ export default function WorkForm() {
           />
         </section>
 
-        {/* Section 9c: Shots */}
+        {/* Section 9c: Shots and video */}
         <section>
           <SectionHeading description={__('Used for your yearly statistics.', 'eleva-crm-for-photographers')}>
-            {__('Shots', 'eleva-crm-for-photographers')}
+            {__('Shots and video', 'eleva-crm-for-photographers')}
           </SectionHeading>
           <div className="ftnc-fields">
-            <div className="ftnc-grid-3">
-              <FormField label={__('Shots taken', 'eleva-crm-for-photographers')} htmlFor="shots_taken">
-                <input
-                  id="shots_taken"
-                  type="number"
-                  step="1"
-                  min="0"
-                  inputMode="numeric"
-                  className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                  {...register('shots_taken')}
-                />
-              </FormField>
-              <FormField label={__('Photos delivered', 'eleva-crm-for-photographers')} htmlFor="shots_delivered">
-                <input
-                  id="shots_delivered"
-                  type="number"
-                  step="1"
-                  min="0"
-                  inputMode="numeric"
-                  className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                  {...register('shots_delivered')}
-                />
-              </FormField>
+            <div className="ftnc-grid-4">
+              {[
+                { name: 'shots_taken', label: __('Shots taken', 'eleva-crm-for-photographers') },
+                { name: 'shots_delivered', label: __('Photos delivered', 'eleva-crm-for-photographers') },
+                { name: 'video_gb', label: __('Video recorded (GB)', 'eleva-crm-for-photographers'), step: '0.01' },
+                { name: 'video_minutes', label: __('Video recorded (minutes)', 'eleva-crm-for-photographers') },
+              ].map(({ name, label, step = '1' }) => (
+                <FormField key={name} label={label} htmlFor={name}>
+                  <input
+                    id={name}
+                    type="number"
+                    step={step}
+                    min="0"
+                    inputMode={step === '1' ? 'numeric' : 'decimal'}
+                    className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
+                    {...register(name)}
+                  />
+                </FormField>
+              ))}
             </div>
             {deliveredOverTaken && (
               <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
@@ -648,104 +636,22 @@ export default function WorkForm() {
 
         {/* Section 9d: Delivery */}
         <section>
-          <SectionHeading description={__('How the photos reached the client: a gallery link, a transfer, a USB stick…', 'eleva-crm-for-photographers')}>
+          <SectionHeading description={__('How photos and videos reached the client: a link, a transfer, a USB stick…', 'eleva-crm-for-photographers')}>
             {__('Delivery', 'eleva-crm-for-photographers')}
           </SectionHeading>
-          <div className="ftnc-fields">
-            {/* Row 1: title (40%) and notes (60%) side by side. */}
-            <div className="flex flex-wrap gap-4">
-              <div className="min-w-[12rem]" style={{ flex: '2 1 0' }}>
-                <FormField label={__('Delivery title', 'eleva-crm-for-photographers')} htmlFor="delivery_title">
-                  <input
-                    id="delivery_title"
-                    type="text"
-                    placeholder={__('e.g. Pixieset gallery', 'eleva-crm-for-photographers')}
-                    className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                    {...register('delivery.title')}
-                  />
-                </FormField>
-              </div>
-              <div className="min-w-[14rem]" style={{ flex: '3 1 0' }}>
-                <FormField label={__('Delivery notes', 'eleva-crm-for-photographers')} htmlFor="delivery_notes">
-                  <Controller
-                    name="delivery.notes"
-                    control={control}
-                    render={({ field }) => (
-                      <input
-                        id="delivery_notes"
-                        type="text"
-                        value={field.value ?? ''}
-                        onChange={(e) => field.onChange(e.target.value)}
-                        onBlur={field.onBlur}
-                        className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                      />
-                    )}
-                  />
-                </FormField>
-              </div>
-            </div>
-
-            {/* Row 2: link, expiry date (the smallest) and gallery password, with the copy button on the right. */}
-            <div className="flex flex-wrap items-end gap-4">
-              <div className="min-w-[14rem]" style={{ flex: '2 1 0' }}>
-                <FormField label={__('Link', 'eleva-crm-for-photographers')} htmlFor="delivery_url" error={errors.delivery?.url?.message}>
-                  <input
-                    id="delivery_url"
-                    type="text"
-                    inputMode="url"
-                    placeholder="https://"
-                    className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                    {...register('delivery.url', {
-                      validate: (v) => !v?.trim() || normalizeLink(v) !== null
-                        || __('This does not look like a web address. Use something like gallery.example.com', 'eleva-crm-for-photographers'),
-                    })}
-                  />
-                </FormField>
-              </div>
-              <div className="w-44 shrink-0">
-                <FormField label={__('Link expiry date', 'eleva-crm-for-photographers')} htmlFor="delivery_expires">
-                  <input
-                    id="delivery_expires"
-                    type="date"
-                    className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                    {...register('delivery.expires')}
-                  />
-                </FormField>
-              </div>
-              <div className="min-w-[11rem]" style={{ flex: '1 1 0' }}>
-                <FormField label={__('Gallery password', 'eleva-crm-for-photographers')} htmlFor="delivery_password">
-                  <Controller
-                    name="delivery.password"
-                    control={control}
-                    render={({ field }) => (
-                      <input
-                        id="delivery_password"
-                        type="text"
-                        autoComplete="off"
-                        value={field.value ?? ''}
-                        onChange={(e) => field.onChange(e.target.value)}
-                        onBlur={field.onBlur}
-                        className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                      />
-                    )}
-                  />
-                </FormField>
-              </div>
-              <div className="ml-auto shrink-0">
-                {deliveryMessage ? (
-                  <CopyButton text={deliveryMessage} label={__('Copy message', 'eleva-crm-for-photographers')} buttonVariant="primary" className="" />
-                ) : (
-                  <Button
-                    type="button"
-                    disabled
-                    title={__('Add a link to prepare the message for your client.', 'eleva-crm-for-photographers')}
-                  >
-                    {__('Copy message', 'eleva-crm-for-photographers')}
-                  </Button>
-                )}
-              </div>
-            </div>
-          </div>
+          <Controller
+            name="deliveries"
+            control={control}
+            rules={{ validate: (rows) => (rows ?? []).every((row) => !isBadLink(row.url)) }}
+            render={({ field, fieldState }) => (
+              <DeliveriesSection
+                value={field.value}
+                onChange={field.onChange}
+                showErrors={!!fieldState.error}
+                clientName={mainContactName(deliveryCustomer)}
+              />
+            )}
+          />
         </section>
 
         {/* Section 10: Notes */}
