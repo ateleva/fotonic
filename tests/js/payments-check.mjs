@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { computeInstallmentRows, requiredAmount, leftToAssign } from '../../src/src/utils/installments.js'
+import { computeInstallmentRows, requiredAmount, leftToAssign, newInstallment } from '../../src/src/utils/installments.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const cases = JSON.parse(readFileSync(join(here, '../fixtures/payments-cases.json'), 'utf8'))
@@ -25,13 +25,11 @@ for (const c of cases) {
   eq(`${c.name}: taxable flags`, e.taxables, r.rows.map((x) => x.taxable))
 }
 
-// A row whose type is not in the list (a new row on a site that removed "default", or a deleted type) counts as
-// the first type: it is the one the select shows and the one the server saves.
+// A new row takes a type that exists, so its surcharge shows as soon as an amount is typed.
 const own = [{ slug: 'bonifico', surcharge_pct: 4 }, { slug: 'cash', surcharge_pct: 0 }]
-const sum = (type) => computeInstallmentRows({ rows: [{ type, base: '100' }], types: own }).total
-eq('unknown type takes the first one', 104, sum('default'))
-eq('a known type keeps its own percentage', 100, sum('cash'))
-eq('types not loaded yet: no surcharge', 100, computeInstallmentRows({ rows: [{ type: 'default', base: '100' }], types: [] }).total)
+eq('new row: the first type of the site', 'bonifico', newInstallment(own).type)
+eq('new row: its surcharge applies at once', 104, computeInstallmentRows({ rows: [{ ...newInstallment(own), base: '100' }], types: own }).total)
+eq('new row: types not loaded yet', 'default', newInstallment([]).type)
 
 // What the work asks for: services plus the supplier fees marked "added".
 eq('required: services only', 1500, requiredAmount([{ price_override: 500 }, { price_override: 1000 }]).required)

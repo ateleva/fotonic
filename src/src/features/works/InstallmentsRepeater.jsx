@@ -6,18 +6,9 @@ import RowReorder from '../../components/RowReorder'
 import { moveRow } from '../../utils/moveRow'
 import Switch from '../../components/Switch'
 import { usePaymentTypes } from '../../api/paymentTypes'
-import { computeInstallmentRows, eur, leftToAssign, pctForType, NO_VAT } from '../../utils/installments'
+import { computeInstallmentRows, eur, leftToAssign, newInstallment, pctForType, NO_VAT } from '../../utils/installments'
 
 const CARD_GAP = 16
-
-const emptyInstallment = () => ({
-  title: '',
-  base: '',
-  taxable: false,
-  status: 'unpaid',
-  type: 'default',
-  date: '',
-})
 
 // `required` is what the rows must add up to (services plus supplier fees marked "added"); `vat` is the VAT
 // setting of the work (Pro). The admin types only the share of the services price each row covers; the
@@ -69,7 +60,7 @@ export default function InstallmentsRepeater({ value = [], onChange, required = 
 
   function addRow() {
     wantEnd.current = true
-    onChange([...value, emptyInstallment()])
+    onChange([...value, newInstallment(paymentTypes)])
   }
 
   function moveRowBy(index, dir) {

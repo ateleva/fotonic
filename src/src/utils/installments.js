@@ -20,12 +20,15 @@ export function eur(n) {
   return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(Number(n) || 0)
 }
 
+// A new row takes the first type of the site, the one the select shows: "default" may not exist any more.
+export function newInstallment(types = []) {
+  return { title: '', base: '', taxable: false, status: 'unpaid', type: types?.[0]?.slug ?? 'default', date: '' }
+}
+
 export const NO_VAT = { mode: 'none', rate: 0 }
 
-// A slug that is not in the list counts as the first type: the select shows that one and the server saves it
-// (class-rest-api.php, payments).
 export function pctForType(slug, types = []) {
-  const t = (types ?? []).find((x) => x?.slug === slug) ?? types?.[0]
+  const t = (types ?? []).find((x) => x?.slug === slug)
   return Math.max(0, Math.min(100, Number(t?.surcharge_pct) || 0))
 }
 
