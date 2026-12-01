@@ -190,6 +190,7 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 * Security: the notes and the password of every delivery are encrypted by the Vault. Update the app and run the encryption process to add the new fields and protect the ones already entered.
 * Fix: if you had removed the standard payment type, a new installment did not apply the surcharge of the type it showed (with Eleva CRM Pro). Installments already saved are not changed.
 * Fix: when you restore a backup, Quick choice now shows the option you picked.
+* Fix: on a phone, the memory cards inside a work showed names, notes and status cut off. Each card now sits on its own lines.
 * Compatibility: works with Eleva CRM Pro 1.8.3.
 
 = 1.8.1 =
