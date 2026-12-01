@@ -4581,11 +4581,11 @@ msgstr "Ancora niente. Aggiungi i numeri nella sezione Scatti e video di un lavo
 msgid "Delivery date"
 msgstr "Data consegna"
 
-msgid "Video and more than one delivery"
-msgstr "Video e più consegne"
+msgid "Video history and more than one delivery in a work"
+msgstr "Storico Video e possibilità di segnare più consegne nel lavoro"
 
-msgid "In a work you can now note the GB and minutes of video you shot, and add more deliveries, for example a teaser and then the full film. With the Vault on, after updating unlock it and let the short encryption finish."
-msgstr "In un lavoro ora puoi segnare i GB e i minuti di video girati e aggiungere più consegne, per esempio un teaser e poi il film completo. Con il Vault attivo, dopo l'aggiornamento sbloccalo e lascia finire la breve cifratura."
+msgid "In a work you can now note the GB and minutes of video you shot, and add more deliveries, for example a teaser and then the full film. Update the app and run the encryption process to add the new fields and protect the ones already entered."
+msgstr "In un lavoro ora puoi segnare i GB e i minuti di video girati e aggiungere più consegne, per esempio un teaser e poi il film completo. Aggiorna il gestionale ed esegui il processo di cifratura per integrare i nuovi campi e proteggere quelli già inseriti."
 
-msgid "The old Shots History now covers video too: choose All, Photo or Video and a year to see your totals."
-msgstr "Il vecchio Storico scatti ora comprende anche i video: scegli Tutti, Foto o Video e un anno per vedere i tuoi totali."
+msgid "The old Shots History now also includes the history of the video you recorded. You can now filter the list by year and by type of history: all, photo only or video only."
+msgstr "Il vecchio Storico scatti ora comprende anche lo storico dei video girati. Ora puoi filtrare la lista per anno e per tipologia di storico: tutti, solo foto o solo video."

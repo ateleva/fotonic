@@ -185,9 +185,9 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 = 1.8.2 =
 * New: in a work, the Shots and video section also records the GB and the minutes of video you shot. Like the photo numbers, they are optional.
 * New: a work can have more than one delivery, for example a teaser and then the full film. Each delivery is a card with title, delivery date, notes, link, expiry date, password and its own Copy message button, and you can change their order.
-* Change: Shots History is now Photo & Video History, with the All, Photo and Video filters, a year filter and totals.
+* Change: Shots History is now Photo & Video History and also includes the history of the video you recorded. You can filter the list by year and by type of history: all, photo only or video only, and see the totals.
 * Change: the message for the client now speaks of your files, so it fits photos and videos. The delivery you had already written is kept and appears as the first one.
-* Security: the notes and the password of every delivery are encrypted by the Vault. After updating, unlock the Vault and let the short encryption finish.
+* Security: the notes and the password of every delivery are encrypted by the Vault. Update the app and run the encryption process to add the new fields and protect the ones already entered.
 * Fix: if you had removed the standard payment type, a new installment did not apply the surcharge of the type it showed (with Eleva CRM Pro). Installments already saved are not changed.
 * Fix: when you restore a backup, Quick choice now shows the option you picked.
 * Compatibility: works with Eleva CRM Pro 1.8.3.
@@ -368,7 +368,7 @@ Entries for versions older than 1.4.0 were removed from this list to keep it sho
 == Upgrade Notice ==
 
 = 1.8.2 =
-Record the video you shot, add more than one delivery to a work, and see it all in the Photo & Video History. With the Vault on, after updating unlock it and let the short encryption finish.
+Record the video you shot, add more than one delivery to a work, and see it all in the Photo & Video History. With the Vault on, update and run the encryption process to protect the new fields.
 
 = 1.8.1 =
 Restoring a backup now shows clearly what changes, and Eleva CRM is ready for WordPress 7.2. Update Eleva CRM Pro to 1.8.3 together with it.

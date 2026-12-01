@@ -5643,3 +5643,15 @@ msgstr ""
 #: includes/class-whats-new.php:75
 msgid "The old Shots History now covers video too: choose All, Photo or Video and a year to see your totals."
 msgstr ""
+
+#: includes/class-whats-new.php:65
+msgid "Video history and more than one delivery in a work"
+msgstr ""
+
+#: includes/class-whats-new.php:66
+msgid "In a work you can now note the GB and minutes of video you shot, and add more deliveries, for example a teaser and then the full film. Update the app and run the encryption process to add the new fields and protect the ones already entered."
+msgstr ""
+
+#: includes/class-whats-new.php:75
+msgid "The old Shots History now also includes the history of the video you recorded. You can now filter the list by year and by type of history: all, photo only or video only."
+msgstr ""

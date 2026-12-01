@@ -62,8 +62,8 @@ class Fotonic_Whats_New {
 				'plugin'  => 'free',
 				'since'   => '1.8.2',
 				'section' => 'works',
-				'title'   => __( 'Video and more than one delivery', 'eleva-crm-for-photographers' ),
-				'body'    => __( 'In a work you can now note the GB and minutes of video you shot, and add more deliveries, for example a teaser and then the full film. With the Vault on, after updating unlock it and let the short encryption finish.', 'eleva-crm-for-photographers' ),
+				'title'   => __( 'Video history and more than one delivery in a work', 'eleva-crm-for-photographers' ),
+				'body'    => __( 'In a work you can now note the GB and minutes of video you shot, and add more deliveries, for example a teaser and then the full film. Update the app and run the encryption process to add the new fields and protect the ones already entered.', 'eleva-crm-for-photographers' ),
 				'banner'  => true,
 			],
 			[
@@ -72,7 +72,7 @@ class Fotonic_Whats_New {
 				'since'   => '1.8.2',
 				'section' => 'storage',
 				'title'   => __( 'Photo & Video History', 'eleva-crm-for-photographers' ),
-				'body'    => __( 'The old Shots History now covers video too: choose All, Photo or Video and a year to see your totals.', 'eleva-crm-for-photographers' ),
+				'body'    => __( 'The old Shots History now also includes the history of the video you recorded. You can now filter the list by year and by type of history: all, photo only or video only.', 'eleva-crm-for-photographers' ),
 			],
 			[
 				'id'      => '1.8.1:restore-differences',
