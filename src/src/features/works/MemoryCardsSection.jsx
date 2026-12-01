@@ -106,9 +106,9 @@ export default function MemoryCardsSection({ value = {}, onChange }) {
             const opts = optionsForRow(row.card_id ? Number(row.card_id) : null)
             const selectedCard = allCards.find((c) => c.id === Number(row.card_id))
             return (
-              <div key={idx} className="flex items-center gap-2">
+              <div key={idx} className="ftnc-cardrow">
                 <SearchSelect
-                  className="flex-none w-72 max-w-[50%]"
+                  className="ftnc-cardrow-select flex-none w-72 max-w-[50%]"
                   value={row.card_id ?? ''}
                   onChange={(val) => updateRow(idx, 'card_id', val ? Number(val) : '')}
                   options={[
@@ -137,10 +137,12 @@ export default function MemoryCardsSection({ value = {}, onChange }) {
                     {selectedCard.status_changed ? ` · ${changedAt(selectedCard.status_changed)}` : ''}
                   </span>
                 ) : null}
-                <RowReorder index={idx} count={cards.length} onMove={moveRowBy} disabled={moveLocked} />
-                <Button type="button" variant="danger" size="sm" onClick={() => removeRow(idx)} aria-label={__('Remove', 'eleva-crm-for-photographers')}>
-                  <Trash2 size={14} />
-                </Button>
+                <span className="ftnc-cardrow-actions">
+                  <RowReorder index={idx} count={cards.length} onMove={moveRowBy} disabled={moveLocked} />
+                  <Button type="button" variant="danger" size="sm" onClick={() => removeRow(idx)} aria-label={__('Remove', 'eleva-crm-for-photographers')}>
+                    <Trash2 size={14} />
+                  </Button>
+                </span>
               </div>
             )
           })}
