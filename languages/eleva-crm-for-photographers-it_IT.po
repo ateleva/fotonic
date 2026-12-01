@@ -4523,3 +4523,57 @@ msgstr "Un ripristino del backup più chiaro"
 
 msgid "When you restore a backup, you see side by side what you have on this site and what is in the backup. What changes is highlighted, and each choice says what will happen."
 msgstr "Quando ripristini un backup, vedi affiancato ciò che hai su questo sito e ciò che c'è nel backup. Quello che cambia è evidenziato, e ogni scelta spiega cosa succederà."
+
+msgid "Shots and video"
+msgstr "Scatti e video"
+
+msgid "Video recorded (GB)"
+msgstr "GB di video girati"
+
+msgid "Video recorded (minutes)"
+msgstr "Minuti di video girati"
+
+msgid "How photos and videos reached the client: a link, a transfer, a USB stick…"
+msgstr "Come foto e video sono arrivati al cliente: un link, un trasferimento, una chiavetta USB…"
+
+msgid "e.g. Photo gallery, video teaser"
+msgstr "es. Galleria foto, video teaser"
+
+msgid "Add delivery"
+msgstr "Aggiungi consegna"
+
+msgid "Remove delivery"
+msgstr "Rimuovi consegna"
+
+msgid "Delivery %d"
+msgstr "Consegna %d"
+
+msgid "Deliveries"
+msgstr "Consegne"
+
+msgid "Hi %1$s, you can find your files at this link: %2$s"
+msgstr "Ciao %1$s, trovi i tuoi file a questo link: %2$s"
+
+msgid "Hi, you can find your files at this link: %s"
+msgstr "Ciao, trovi i tuoi file a questo link: %s"
+
+msgid "To access them use this password: %s"
+msgstr "Per accedere usa questa password: %s"
+
+msgid "Photo & Video History"
+msgstr "Storico Foto e Video"
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Video (GB)"
+msgstr "Video (GB)"
+
+msgid "Video (minutes)"
+msgstr "Video (minuti)"
+
+msgid "Nothing here yet. Add the numbers in the Shots and video section of a work."
+msgstr "Ancora niente. Aggiungi i numeri nella sezione Scatti e video di un lavoro."

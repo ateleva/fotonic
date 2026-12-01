@@ -5555,3 +5555,75 @@ msgstr ""
 #: includes/class-whats-new.php:66
 msgid "When you restore a backup, you see side by side what you have on this site and what is in the backup. What changes is highlighted, and each choice says what will happen."
 msgstr ""
+
+#: src/src/router.jsx:59
+msgid "Photo & Video History"
+msgstr ""
+
+#: src/src/features/storage/ShotsHistory.jsx:35
+msgid "Photo"
+msgstr ""
+
+#: src/src/features/storage/ShotsHistory.jsx:36
+msgid "Video"
+msgstr ""
+
+#: src/src/features/storage/ShotsHistory.jsx:72
+msgid "Video (GB)"
+msgstr ""
+
+#: src/src/features/storage/ShotsHistory.jsx:77
+msgid "Video (minutes)"
+msgstr ""
+
+#: src/src/features/storage/ShotsHistory.jsx:146
+msgid "Nothing here yet. Add the numbers in the Shots and video section of a work."
+msgstr ""
+
+#: src/src/features/works/WorkForm.jsx:606
+msgid "Shots and video"
+msgstr ""
+
+#: src/src/features/works/WorkForm.jsx:613
+msgid "Video recorded (GB)"
+msgstr ""
+
+#: src/src/features/works/WorkForm.jsx:614
+msgid "Video recorded (minutes)"
+msgstr ""
+
+#: src/src/features/works/WorkForm.jsx:639
+msgid "How photos and videos reached the client: a link, a transfer, a USB stick…"
+msgstr ""
+
+#: src/src/features/works/DeliveriesSection.jsx:43
+msgid "Delivery %d"
+msgstr ""
+
+#: src/src/features/works/DeliveriesSection.jsx:53
+msgid "Remove delivery"
+msgstr ""
+
+#: src/src/features/works/DeliveriesSection.jsx:65
+msgid "e.g. Photo gallery, video teaser"
+msgstr ""
+
+#: src/src/features/works/DeliveriesSection.jsx:119
+msgid "Add delivery"
+msgstr ""
+
+#: src/src/features/restore/restoreDiff.js:83
+msgid "Deliveries"
+msgstr ""
+
+#: src/src/utils/deliveryMessage.js:21
+msgid "Hi %1$s, you can find your files at this link: %2$s"
+msgstr ""
+
+#: src/src/utils/deliveryMessage.js:22
+msgid "Hi, you can find your files at this link: %s"
+msgstr ""
+
+#: src/src/utils/deliveryMessage.js:26
+msgid "To access them use this password: %s"
+msgstr ""
