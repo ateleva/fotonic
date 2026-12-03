@@ -18,3 +18,27 @@ export function pickDefaultYear(years, currentYear) {
   }
   return best
 }
+
+/**
+ * The year the list shows: the person's choice ('' = every year), otherwise the default one. While the years are
+ * still loading the current year is assumed, so the works can be asked for at once.
+ */
+export function listYear(choice, years, currentYear) {
+  if (choice !== null) return choice
+  return years ? pickDefaultYear(years, currentYear) : String(currentYear)
+}
+
+/** The years of the menu, newest first. The one on screen is always among them. */
+export function yearOptions(years, shown) {
+  const list = years ?? []
+  return shown && !list.includes(shown) ? [...list, shown].sort().reverse() : list
+}
+
+/**
+ * An empty result that may still be replaced: the year is a guess and the years are not here yet, or the rows on
+ * screen belong to the previous request. The list keeps loading instead of saying there are no works.
+ */
+export function waitingForRows({ choice, years, yearsFailed, total, stale }) {
+  if (total !== 0) return false
+  return stale || (choice === null && !years && !yearsFailed)
+}

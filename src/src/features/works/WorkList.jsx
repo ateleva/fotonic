@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Pencil, PlusCircle, Settings2, AlertTriangle } from 'lucide-react'
 import { useWorks, useWorkYears } from '../../api/works'
-import { pickDefaultYear } from '../../utils/years'
+import { listYear, yearOptions, waitingForRows } from '../../utils/years'
 import { formatDate } from '../../utils/date'
 import PageHeader from '../../components/PageHeader'
 import Button from '../../components/Button'
@@ -52,10 +52,10 @@ export default function WorkList() {
 
   const { data: yearsData, isError: yearsFailed } = useWorkYears()
   const years = yearsData?.years
-  // Still null while the years are loading: the first request of the list waits for it, so it never flashes every year.
-  // If the years cannot be read (an older free plugin, a network error) the list still opens, on the current year.
-  const year = yearChoice ?? (years ? pickDefaultYear(years, new Date().getFullYear()) : yearsFailed ? String(new Date().getFullYear()) : null)
-  const yearOptions = years ? (year && !years.includes(year) ? [...years, year].sort().reverse() : years) : []
+  // The works are asked for at once, without waiting for the years: until they arrive the current year is assumed.
+  // If it turns out to have no works, the list moves to the nearest year that has some.
+  const year = listYear(yearChoice, years, new Date().getFullYear())
+  const menuYears = yearOptions(years, year)
 
   const params = {}
   if (search) params.search = search
@@ -65,7 +65,8 @@ export default function WorkList() {
 
   // The server sorts (newest event first) and cuts the pages: the browser only ever holds one page.
   const alertParams = { ...params, page, per_page: WORKS_PAGE_SIZE, order: 'desc', ...(alertFilter ? { storage_alert: true } : {}) }
-  const { data, isLoading } = useWorks(alertParams, { enabled: year !== null })
+  const { data, isLoading, isPlaceholderData } = useWorks(alertParams)
+  const waiting = waitingForRows({ choice: yearChoice, years, yearsFailed, total: data?.total, stale: isPlaceholderData })
   // Every work with a warning, whatever the other filters. The button stays while the filter is on, even at 0,
   // so the person can switch it off.
   const alertCount = data?.alert_count
@@ -213,14 +214,14 @@ export default function WorkList() {
           className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-64"
         />
         <select
-          value={year ?? ''}
+          value={year}
           onChange={(e) => { setYearChoice(e.target.value); setPage(1) }}
           aria-label={__('Year', 'eleva-crm-for-photographers')}
           className="rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           style={{ width: 'auto', minWidth: 'max-content', paddingRight: '2rem' }}
         >
           <option value="">{__('All years', 'eleva-crm-for-photographers')}</option>
-          {yearOptions.map((y) => <option key={y} value={y}>{y}</option>)}
+          {menuYears.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
         {WorkOwnerFilter && <WorkOwnerFilter value={owner} onChange={(v) => { setOwner(v); setPage(1) }} />}
         <select
@@ -257,7 +258,7 @@ export default function WorkList() {
         )}
       </div>
 
-      {isLoading || year === null ? (
+      {isLoading || waiting ? (
         <div className="flex justify-center py-12">
           <Spinner />
         </div>
