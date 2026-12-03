@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
-// Rows per page in every list. The Works list shows more because a photographer has many of them.
+// Rows per page in every list. Works has its own constant, so it can be tuned apart from the others.
 export const PAGE_SIZE = 24
-export const WORKS_PAGE_SIZE = 48
+export const WORKS_PAGE_SIZE = 24
 
 /**
  * Paging for a list that is already in the browser (the small catalogs: services, cards, locations...).
