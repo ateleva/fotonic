@@ -9,6 +9,7 @@ $GLOBALS['t_cap']      = true;
 $GLOBALS['t_nonce']    = 'good';
 $GLOBALS['t_filters']  = array();
 $GLOBALS['t_routes']   = array();
+$GLOBALS['t_sites']    = array();
 $GLOBALS['t_setup']    = true;
 $GLOBALS['t_unlocked'] = true;
 
@@ -21,6 +22,8 @@ function apply_filters( $tag, $value, ...$args ) {
 	return isset( $GLOBALS['t_filters'][ $tag ] ) ? call_user_func_array( $GLOBALS['t_filters'][ $tag ], array_merge( array( $value ), $args ) ) : $value;
 }
 function register_rest_route( $ns, $route, $args ) {
+	$from = debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 1 )[0];
+	$GLOBALS['t_sites'][ basename( $from['file'] ) ][ $from['line'] ] = true;
 	$list = isset( $args['permission_callback'] ) || isset( $args['methods'] ) ? array( $args ) : $args;
 	foreach ( $list as $k => $endpoint ) {
 		if ( is_int( $k ) ) {
@@ -61,6 +64,18 @@ foreach ( $classes as $class ) {
 }
 
 t_true( count( $GLOBALS['t_routes'] ) > 60, 'the routes were captured (' . count( $GLOBALS['t_routes'] ) . ')' );
+
+// Every route written in the plugin was registered above: one added outside these classes is noticed.
+$written = array();
+$ran     = array();
+foreach ( array_merge( glob( $root . 'includes/*.php' ), array( $root . 'fotonic.php' ) ) as $file ) {
+	$n = preg_match_all( '/\bregister_rest_route\s*\(/', (string) file_get_contents( $file ) );
+	if ( $n ) {
+		$written[ basename( $file ) ] = $n;
+		$ran[ basename( $file ) ]     = count( $GLOBALS['t_sites'][ basename( $file ) ] ?? array() );
+	}
+}
+t_equals( $written, $ran, 'every register_rest_route() call of the plugin ran' );
 
 $gated = array(
 	'Fotonic_REST_API::admin_permission',
@@ -108,6 +123,19 @@ t_equals( array(), $failing( function ( $r ) { return true === $r; } ), 'filter 
 $GLOBALS['t_cap'] = false;
 t_equals( array(), $failing( function ( $r ) { return false === $r; } ), 'filter true without the capability: every route refuses' );
 $GLOBALS['t_cap'] = true;
+
+// The capability is read after the filter: an add-on can set the current user inside it.
+$GLOBALS['t_filters']['ftnc_rest_authenticate'] = function () { $GLOBALS['t_cap'] = true; return true; };
+$late = array();
+foreach ( $GLOBALS['t_routes'] as list( $path, $cb ) ) {
+	$GLOBALS['t_cap'] = false;
+	if ( true !== call_user_func( $cb, new WP_REST_Request() ) ) {
+		$late[] = $path;
+	}
+}
+t_equals( array(), $late, 'filter that grants the capability while authenticating: every route allows' );
+$GLOBALS['t_cap'] = true;
+$filter( true );
 
 // 3. The download still needs the Vault.
 $req = new WP_REST_Request();
