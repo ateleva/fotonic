@@ -4,8 +4,9 @@
 // This does not use apiFetch: apiFetch replaces its whole header set when a call passes its own headers, which would
 // drop the nonce, and a piece is raw bytes, not JSON.
 
+import { authHeaders } from './authHeaders'
+
 const BASE = window.FotonicApp?.restUrl ?? '/wp-json/fotonic/v1/'
-const NONCE = window.FotonicApp?.nonce ?? ''
 const RETRIES = 3
 const DEFAULT_CHUNK = 2 * 1024 * 1024 // what the server uses; only a fallback for a resume without the value
 
@@ -14,7 +15,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 async function call(path, options = {}) {
   const res = await fetch(BASE + path, {
     ...options,
-    headers: { 'X-WP-Nonce': NONCE, ...(options.headers ?? {}) },
+    headers: { ...authHeaders(), ...(options.headers ?? {}) },
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) {
