@@ -52,6 +52,7 @@ require __DIR__ . '/../../includes/class-field-crypt.php';
 require __DIR__ . '/../../includes/class-vault-fields.php';
 require __DIR__ . '/../../includes/class-vault-encrypt-existing.php';
 require __DIR__ . '/../../includes/class-vault.php';
+require __DIR__ . '/../../includes/class-rest-access.php';
 require __DIR__ . '/../../includes/class-rest-api.php';
 
 // 1. Fresh site: never asked.

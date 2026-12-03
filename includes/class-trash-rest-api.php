@@ -45,7 +45,10 @@ class Fotonic_Trash_REST_API {
 	}
 
 	/** Capability AND nonce, like the other routes of the plugin. */
-	public static function admin_permission(): bool {
+	public static function admin_permission( $request = null ): bool {
+		if ( false === Fotonic_Rest_Access::decide( $request ) ) {
+			return false;
+		}
 		return current_user_can( 'manage_options' );
 	}
 

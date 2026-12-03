@@ -110,6 +110,7 @@ require __DIR__ . '/../../includes/class-titles.php';
 require __DIR__ . '/../../includes/class-vault-attempts.php';
 require __DIR__ . '/../../includes/class-backup-keys.php';
 require __DIR__ . '/../../includes/class-vault.php';
+require __DIR__ . '/../../includes/class-rest-access.php';
 require __DIR__ . '/../../includes/class-rest-api.php';
 require __DIR__ . '/../../includes/class-vault-fields.php';
 require __DIR__ . '/../../includes/class-work-files.php';

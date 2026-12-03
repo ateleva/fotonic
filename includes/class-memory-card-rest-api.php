@@ -49,7 +49,10 @@ class Fotonic_Memory_Card_REST_API {
 		] );
 	}
 
-	public static function admin_permission(): bool {
+	public static function admin_permission( $request = null ): bool {
+		if ( false === Fotonic_Rest_Access::decide( $request ) ) {
+			return false;
+		}
 		return current_user_can( 'manage_options' );
 	}
 

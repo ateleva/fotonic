@@ -46,6 +46,7 @@ require_once FOTONIC_DIR . 'includes/class-vault-mailer.php';
 require_once FOTONIC_DIR . 'includes/class-backup-keys.php';
 require_once FOTONIC_DIR . 'includes/class-backup-cipher.php';
 require_once FOTONIC_DIR . 'includes/class-backup-archive.php';
+require_once FOTONIC_DIR . 'includes/class-rest-access.php';
 require_once FOTONIC_DIR . 'includes/class-restore-splitter.php';
 require_once FOTONIC_DIR . 'includes/class-restore-upload.php';
 require_once FOTONIC_DIR . 'includes/class-restore-reader.php';

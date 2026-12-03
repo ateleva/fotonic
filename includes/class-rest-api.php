@@ -449,7 +449,11 @@ class Fotonic_REST_API {
 	// Permission callbacks
 	// ---------------------------------------------------------------------------
 
-	public static function admin_permission(): bool {
+	public static function admin_permission( $request = null ): bool {
+		$decision = Fotonic_Rest_Access::decide( $request );
+		if ( null !== $decision ) {
+			return $decision && current_user_can( 'manage_options' );
+		}
 		return current_user_can( 'manage_options' ) &&
 			(bool) wp_verify_nonce(
 				sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_WP_NONCE'] ?? '' ) ),
@@ -463,13 +467,19 @@ class Fotonic_REST_API {
 	 *                        what a second browser tab hits after the Vault was locked elsewhere.
 	 */
 	public static function vault_download_permission( \WP_REST_Request $request ) {
-		// Verify REST nonce from X-WP-Nonce header or _wpnonce query param.
-		$nonce = $request->get_header( 'x_wp_nonce' );
-		if ( empty( $nonce ) ) {
-			$nonce = $request->get_param( '_wpnonce' );
-		}
-		if ( empty( $nonce ) || ! wp_verify_nonce( sanitize_text_field( (string) $nonce ), 'wp_rest' ) ) {
+		$decision = Fotonic_Rest_Access::decide( $request );
+		if ( false === $decision ) {
 			return false;
+		}
+		if ( null === $decision ) {
+			// Verify REST nonce from X-WP-Nonce header or _wpnonce query param.
+			$nonce = $request->get_header( 'x_wp_nonce' );
+			if ( empty( $nonce ) ) {
+				$nonce = $request->get_param( '_wpnonce' );
+			}
+			if ( empty( $nonce ) || ! wp_verify_nonce( sanitize_text_field( (string) $nonce ), 'wp_rest' ) ) {
+				return false;
+			}
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return false;
@@ -495,8 +505,8 @@ class Fotonic_REST_API {
 	 *
 	 * @return bool
 	 */
-	public static function data_permission(): bool {
-		return self::admin_permission();
+	public static function data_permission( $request = null ): bool {
+		return self::admin_permission( $request );
 	}
 
 	// ---------------------------------------------------------------------------
