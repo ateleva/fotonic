@@ -16,6 +16,7 @@ function set_transient( $n, $v, $e = 0 ) { $GLOBALS['t_transients'][ $n ] = $v; 
 function delete_transient( $n ) { unset( $GLOBALS['t_transients'][ $n ] ); return true; }
 function sanitize_text_field( $v ) { return trim( strip_tags( (string) $v ) ); }
 
+if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $tag, $value ) { return $value; } }
 require __DIR__ . '/../../includes/class-crypto.php';
 require __DIR__ . '/../../includes/class-vault-fingerprint.php';
 

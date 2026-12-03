@@ -24,6 +24,7 @@ function wp_unslash( $v ) { return $v; }
 function sanitize_text_field( $v ) { return $v; }
 function is_ssl() { return false; }
 
+if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $tag, $value ) { return $value; } }
 require __DIR__ . '/../../includes/class-crypto.php';
 class Fotonic_Backup_Keys { public static function setup( $mk ) { return true; } }
 require __DIR__ . '/../../includes/class-vault.php';

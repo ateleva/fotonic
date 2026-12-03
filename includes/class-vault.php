@@ -416,7 +416,6 @@ class Fotonic_Vault {
 	 */
 	public static function lock(): void {
 		self::send_cookie( '', time() - 3600 );
-		unset( $_COOKIE[ self::COOKIE_NAME ] );
 	}
 
 	/**
@@ -830,11 +829,12 @@ class Fotonic_Vault {
 	 * @return string|null Raw binary MK, or null.
 	 */
 	public static function get_session_key(): ?string {
-		if ( empty( $_COOKIE[ self::COOKIE_NAME ] ) ) {
+		$name = self::cookie_name();
+		if ( empty( $_COOKIE[ $name ] ) ) {
 			return null;
 		}
 
-		$blob = base64_decode( sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE_NAME ] ) ), true );
+		$blob = base64_decode( sanitize_text_field( wp_unslash( $_COOKIE[ $name ] ) ), true );
 
 		// 12-byte nonce + 16-byte GCM tag + 88-byte plaintext (MK[32] || binding[32] || epoch[16] || issued-at[8]).
 		// A cookie from before the epoch existed (64-byte plaintext) is shorter: it counts as locked.
@@ -1038,12 +1038,37 @@ class Fotonic_Vault {
 	 * previous login (or a different user) no longer matches and is rejected by
 	 * get_session_key() — forcing a re-unlock per WP login session.
 	 *
+	 * An add-on with its own sessions can change what is bound through ftnc_vault_session_context.
+	 *
 	 * @return string 32 raw bytes.
 	 */
 	private static function session_binding(): string {
 		$uid   = get_current_user_id();
 		$token = function_exists( 'wp_get_session_token' ) ? wp_get_session_token() : '';
-		return hash( 'sha256', $uid . '|' . $token, true );
+		/**
+		 * Filters the string a Vault session cookie is bound to. A cookie opens only while this
+		 * string is the one it was written with. An empty or non-text value opens nothing.
+		 *
+		 * @param string $context User id and WordPress session token.
+		 */
+		$context = apply_filters( 'ftnc_vault_session_context', $uid . '|' . $token );
+		if ( ! is_string( $context ) || '' === $context ) {
+			// Random on every call: it matches no cookie, not even one written in this same state.
+			return random_bytes( 32 );
+		}
+		return hash( 'sha256', $context, true );
+	}
+
+	/** Name of the Vault session cookie in use for this request. */
+	private static function cookie_name(): string {
+		/**
+		 * Filters the name of the Vault session cookie (letters, digits, dash and underscore;
+		 * anything else is ignored, PHP would rename it in $_COOKIE).
+		 *
+		 * @param string $name Default name.
+		 */
+		$name = apply_filters( 'ftnc_vault_cookie_name', self::COOKIE_NAME );
+		return is_string( $name ) && preg_match( '/^[A-Za-z0-9_-]+$/D', $name ) ? $name : self::COOKIE_NAME;
 	}
 
 	/**
@@ -1054,8 +1079,9 @@ class Fotonic_Vault {
 	 * @return void
 	 */
 	private static function send_cookie( string $value, int $expiry ): void {
+		$name = self::cookie_name();
 		setcookie(
-			self::COOKIE_NAME,
+			$name,
 			$value,
 			array(
 				'expires'  => $expiry,
@@ -1067,9 +1093,9 @@ class Fotonic_Vault {
 			)
 		);
 		if ( '' === $value ) {
-			unset( $_COOKIE[ self::COOKIE_NAME ] );
+			unset( $_COOKIE[ $name ] );
 		} else {
-			$_COOKIE[ self::COOKIE_NAME ] = $value;
+			$_COOKIE[ $name ] = $value;
 		}
 	}
 
