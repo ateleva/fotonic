@@ -42,4 +42,25 @@ t_true( ! Fotonic_Trash::needs_word( false, 1 ), 'one record: no word' );
 t_true( Fotonic_Trash::needs_word( false, 2 ), 'two records: the word' );
 t_true( Fotonic_Trash::needs_word( true, 0 ), 'all: the word' );
 
+echo "type names\n";
+// The filter of the Bin page needs a name for every record type, also the ones with nothing in the Bin:
+// the page can be opened on a type (?type=) that is empty.
+class Fotonic_Restore_Writer {
+	public static function post_types(): array {
+		return array( 'ftnc_work', 'ftnc_customer', 'ftnc_gone' );
+	}
+}
+function post_type_exists( $t ) { return 'ftnc_gone' !== $t; }
+function get_post_type_object( $t ) {
+	$names = array( 'ftnc_work' => 'Lavori', 'ftnc_customer' => 'Clienti' );
+	return (object) array( 'labels' => (object) array( 'name' => $names[ $t ] ) );
+}
+function apply_filters( $tag, $value ) { return $value; }
+$GLOBALS['wpdb'] = new class {
+	public $posts = 'wp_posts';
+	public function prepare( $q, $v ) { return "'" . $v . "'"; }
+	public function get_results( $q ) { return array(); }
+};
+t_equals( array( 'ftnc_work' => 'Lavori', 'ftnc_customer' => 'Clienti' ), Fotonic_Trash::type_names(), 'every registered record type has its name, with an empty Bin too' );
+
 exit( t_done() );

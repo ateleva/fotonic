@@ -209,10 +209,13 @@ class Fotonic_Trash {
 		return $obj && isset( $obj->labels->singular_name ) ? (string) $obj->labels->singular_name : $type;
 	}
 
-	/** [ post type => plural name ] of the types that have something in the Bin (for the filter of the Bin page). */
+	/**
+	 * [ post type => plural name ] of every record type of the Bin, with something in it or not: the Bin page can be
+	 * opened on a type that is empty (or that has just been emptied) and must still name it.
+	 */
 	public static function type_names(): array {
 		$out = array();
-		foreach ( array_keys( self::by_type() ) as $type ) {
+		foreach ( self::types() as $type ) {
 			$obj          = get_post_type_object( $type );
 			$out[ $type ] = $obj && isset( $obj->labels->name ) ? (string) $obj->labels->name : $type;
 		}
