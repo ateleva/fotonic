@@ -3,7 +3,7 @@
  * Plugin Name:       Eleva CRM for Photographers
  * Plugin URI:        https://eleva.alessandrobonacina.com/progetto/eleva-crm-per-fotografi/
  * Description:       CRM and workflow manager for photographers: clients, services, works, payments, encrypted vault for PII, and calendar view.
- * Version:           1.8.3
+ * Version:           1.8.4
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Alessandro Bonacina
@@ -16,11 +16,12 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'FOTONIC_VERSION', '1.8.3' );
+define( 'FOTONIC_VERSION', '1.8.4' );
 define( 'FOTONIC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FOTONIC_URL', plugin_dir_url( __FILE__ ) );
 
 require_once FOTONIC_DIR . 'includes/class-i18n.php';
+require_once FOTONIC_DIR . 'includes/class-html-cleaner.php';
 require_once FOTONIC_DIR . 'includes/class-activator.php';
 require_once FOTONIC_DIR . 'includes/class-cpt-registry.php';
 require_once FOTONIC_DIR . 'includes/class-memory-card-cpt.php';

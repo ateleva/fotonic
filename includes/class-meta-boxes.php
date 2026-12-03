@@ -848,7 +848,7 @@ class Fotonic_Meta_Boxes {
 		}
 
 		if ( isset( $_POST['ftnc_notes'] ) ) {
-			update_post_meta( $post_id, '_ftnc_notes', wp_slash( wp_kses_post( wp_unslash( $_POST['ftnc_notes'] ) ) ) );
+			update_post_meta( $post_id, '_ftnc_notes', wp_slash( Fotonic_Html_Cleaner::clean( (string) wp_unslash( $_POST['ftnc_notes'] ) ) ) );
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	}
@@ -1026,7 +1026,7 @@ class Fotonic_Meta_Boxes {
 
 		// Quick Notes (rendered via edit_form_after_title, saved here).
 		if ( isset( $_POST['ftnc_quick_notes'] ) ) {
-			update_post_meta( $post_id, '_ftnc_quick_notes', wp_slash( wp_kses_post( wp_unslash( $_POST['ftnc_quick_notes'] ) ) ) );
+			update_post_meta( $post_id, '_ftnc_quick_notes', wp_slash( Fotonic_Html_Cleaner::clean( (string) wp_unslash( $_POST['ftnc_quick_notes'] ) ) ) );
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	}

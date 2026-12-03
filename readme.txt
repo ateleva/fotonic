@@ -4,7 +4,7 @@ Tags: crm, photographer, photography, gestionale, wedding
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.3
+Stable tag: 1.8.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -181,6 +181,11 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 14. In-app Help: search the guides in your own words, with an answer for every section of the plugin
 
 == Changelog ==
+
+= 1.8.4 =
+* Fix: text pasted from websites and documents into the notes of a work no longer brings along their colours, fonts and sizes. Bold, italic, underline, lists, links and tables stay.
+* Security: when you save formatted text, anything that could be harmful and the styles coming from elsewhere are removed.
+* Compatibility: works with Eleva CRM Pro 1.8.4.
 
 = 1.8.3 =
 * Change: the Works list now shows 24 works per page, like the other lists, with Previous and Next to move through them.
@@ -373,6 +378,9 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 Entries for versions older than 1.4.0 were removed from this list to keep it short.
 
 == Upgrade Notice ==
+
+= 1.8.4 =
+Text pasted into the notes of a work arrives clean, and formatted text is cleaned when you save.
 
 = 1.8.3 =
 The Works list opens a little sooner and shows 24 works per page, and the Bin filter always shows readable names.

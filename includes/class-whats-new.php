@@ -58,6 +58,14 @@ class Fotonic_Whats_New {
 	private static function free_entries(): array {
 		return [
 			[
+				'id'      => '1.8.4:works-pasted-text',
+				'plugin'  => 'free',
+				'since'   => '1.8.4',
+				'section' => 'works',
+				'title'   => __( 'Cleaner pasted text', 'eleva-crm-for-photographers' ),
+				'body'    => __( 'Text you paste into the notes of a work no longer brings the colours and fonts of the page it comes from. Bold, underline, lists, links and tables stay.', 'eleva-crm-for-photographers' ),
+			],
+			[
 				'id'      => '1.8.3:works-list',
 				'plugin'  => 'free',
 				'since'   => '1.8.3',

@@ -2555,7 +2555,7 @@ class Fotonic_REST_API {
 		$post_id = Fotonic_Titles::insert( [
 			'post_type'    => 'ftnc_work',
 			'post_status'  => 'publish',
-			'post_content' => self::field_to_store( isset( $body['notes'] ) ? wp_kses_post( $body['notes'] ) : '', '', Fotonic_Vault::get_session_key() ),
+			'post_content' => self::field_to_store( isset( $body['notes'] ) ? Fotonic_Html_Cleaner::clean( (string) $body['notes'] ) : '', '', Fotonic_Vault::get_session_key() ),
 		], $title, Fotonic_Vault::get_session_key() );
 
 		if ( is_wp_error( $post_id ) ) {
@@ -2618,7 +2618,7 @@ class Fotonic_REST_API {
 			}
 		}
 		if ( isset( $body['notes'] ) ) {
-			$update['post_content'] = self::field_to_store( wp_kses_post( $body['notes'] ), (string) $post->post_content, Fotonic_Vault::get_session_key() );
+			$update['post_content'] = self::field_to_store( Fotonic_Html_Cleaner::clean( (string) $body['notes'] ), (string) $post->post_content, Fotonic_Vault::get_session_key() );
 		}
 		if ( count( $update ) > 1 ) {
 			wp_update_post( wp_slash( $update ) );
@@ -2916,7 +2916,7 @@ class Fotonic_REST_API {
 			update_post_meta( $post_id, '_ftnc_base_price', self::field_to_store( (string) ( $price >= 0 ? $price : 0 ), (string) get_post_meta( $post_id, '_ftnc_base_price', true ), $key ) );
 		}
 		if ( isset( $body['notes'] ) ) {
-			update_post_meta( $post_id, '_ftnc_notes', wp_slash( self::field_to_store( wp_kses_post( $body['notes'] ), (string) get_post_meta( $post_id, '_ftnc_notes', true ), $key ) ) );
+			update_post_meta( $post_id, '_ftnc_notes', wp_slash( self::field_to_store( Fotonic_Html_Cleaner::clean( (string) $body['notes'] ), (string) get_post_meta( $post_id, '_ftnc_notes', true ), $key ) ) );
 		}
 
 		// Pro stores its own service fields (the surcharge switch) from the same request body.
@@ -3378,7 +3378,7 @@ class Fotonic_REST_API {
 
 		// Quick notes.
 		if ( isset( $body['quick_notes'] ) ) {
-			update_post_meta( $post_id, '_ftnc_quick_notes', wp_slash( wp_kses_post( $body['quick_notes'] ) ) );
+			update_post_meta( $post_id, '_ftnc_quick_notes', wp_slash( Fotonic_Html_Cleaner::clean( (string) $body['quick_notes'] ) ) );
 		}
 
 		// Memory cards.

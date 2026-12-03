@@ -4595,3 +4595,9 @@ msgstr "Una lista Lavori più veloce"
 
 msgid "The Works list now opens a little sooner and shows 24 works per page, like the other lists. Use Previous and Next to move through them."
 msgstr "Ora la lista Lavori si apre un po' prima e mostra 24 lavori per pagina, come gli altri elenchi. Usa Precedente e Avanti per scorrerli."
+
+msgid "Cleaner pasted text"
+msgstr "Testo incollato più pulito"
+
+msgid "Text you paste into the notes of a work no longer brings the colours and fonts of the page it comes from. Bold, underline, lists, links and tables stay."
+msgstr "Il testo che incolli nelle note di un lavoro non porta più i colori e i caratteri della pagina di origine. Restano grassetto, sottolineato, elenchi, link e tabelle."
