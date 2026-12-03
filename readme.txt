@@ -4,7 +4,7 @@ Tags: crm, photographer, photography, gestionale, wedding
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -181,6 +181,12 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 14. In-app Help: search the guides in your own words, with an answer for every section of the plugin
 
 == Changelog ==
+
+= 1.8.3 =
+* Change: the Works list now shows 24 works per page, like the other lists, with Previous and Next to move through them.
+* Change: the Works list opens a little sooner.
+* Fix: in the Bin, the filter now always shows the name of the kind of item, also when nothing of that kind is left.
+* Compatibility: works with Eleva CRM Pro 1.8.3.
 
 = 1.8.2 =
 * New: in a work, the Shots and video section also records the GB and the minutes of video you shot. Like the photo numbers, they are optional.
@@ -367,6 +373,9 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 Entries for versions older than 1.4.0 were removed from this list to keep it short.
 
 == Upgrade Notice ==
+
+= 1.8.3 =
+The Works list opens a little sooner and shows 24 works per page, and the Bin filter always shows readable names.
 
 = 1.8.2 =
 Record the video you shot, add more than one delivery to a work, and see it all in the Photo & Video History. With the Vault on, update and run the encryption process to protect the new fields.

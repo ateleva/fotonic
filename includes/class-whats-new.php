@@ -58,6 +58,14 @@ class Fotonic_Whats_New {
 	private static function free_entries(): array {
 		return [
 			[
+				'id'      => '1.8.3:works-list',
+				'plugin'  => 'free',
+				'since'   => '1.8.3',
+				'section' => 'works',
+				'title'   => __( 'A quicker Works list', 'eleva-crm-for-photographers' ),
+				'body'    => __( 'The Works list now opens a little sooner and shows 24 works per page, like the other lists. Use Previous and Next to move through them.', 'eleva-crm-for-photographers' ),
+			],
+			[
 				'id'      => '1.8.2:works-video-deliveries',
 				'plugin'  => 'free',
 				'since'   => '1.8.2',
