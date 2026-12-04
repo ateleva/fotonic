@@ -52,6 +52,7 @@ export function VaultProvider({ children }) {
   }, [])
 
   const lockRef = useRef(null)
+  const lockSeqRef = useRef(0) // Moves when a lock starts and ends: a status asked before it is out of date.
 
   const startIdleTimer = useCallback(() => {
     stopIdleTimer()
@@ -84,9 +85,11 @@ export function VaultProvider({ children }) {
 
   // `scope` is 'device' only from the idle timer; a click handler passes an event, which means "everywhere".
   const lock = useCallback(async (scope) => {
+    lockSeqRef.current += 1
     stopIdleTimer()
     try { await vaultLock(scope === 'device' ? 'device' : undefined) } catch { /* ignore network errors on lock */ }
     await markStatusLocked(queryClient)
+    lockSeqRef.current += 1
     setIsUnlocked(false)
     setIdleWarning(false)
     queryClient.invalidateQueries({ queryKey: ['vault-status'] })
@@ -165,8 +168,10 @@ export function VaultProvider({ children }) {
     const check = async () => {
       if (busy) return
       busy = true
+      const seq = lockSeqRef.current
       try {
         const data = await fetchVaultStatus()
+        if (seq !== lockSeqRef.current) return
         // Fresh server truth goes into the status query too: VaultGate re-opens the gate from that
         // cache (markUnlocked) and would undo the lock below with a stale "unlocked".
         queryClient.setQueryData(['vault-status'], data)
