@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useQueryClient } from '@tanstack/react-query'
 import { fetchVaultStatus, vaultUnlock, vaultLock } from '../api/vault'
 import { noteUnlockedHere } from '../features/vault/vaultSession'
+import { isEnabled, clearCachedData, lockReason, showLockedStatus, createEndSession } from '../utils/appPrivacy'
 
 // A real default (not null) so any render that happens outside VaultProvider,
 // or in the brief window before it commits, degrades to "vault appears
@@ -76,6 +77,27 @@ export function VaultProvider({ children }) {
       ACTIVITY_EVENTS.forEach((ev) => window.removeEventListener(ev, bump))
     }
   }, [])
+
+  const lockScreen = useCallback(() => {
+    stopIdleTimer()
+    setIsUnlocked(false)
+    setIdleWarning(false)
+  }, [stopIdleTimer])
+
+  // ---------------------------------------------------------------------------
+  // Customer data out of memory, only when asked for (utils/appPrivacy).
+  // ---------------------------------------------------------------------------
+
+  // Whatever locked the screen: an effect runs once the pages are gone, so nothing asks for the data again.
+  const wasUnlockedRef = useRef(false)
+  useEffect(() => {
+    if (wasUnlockedRef.current && !isUnlocked && isEnabled()) clearCachedData(queryClient)
+    wasUnlockedRef.current = isUnlocked
+  }, [isUnlocked, queryClient])
+
+  useEffect(() => {
+    window.FotonicShared = { ...window.FotonicShared, endSession: createEndSession(queryClient, lockScreen) }
+  }, [queryClient, lockScreen])
 
   // ---------------------------------------------------------------------------
   // lock
@@ -159,11 +181,25 @@ export function VaultProvider({ children }) {
   useEffect(() => {
     if (!isUnlocked) return undefined
     let busy = false
+    let gone = false
+    let lastAnswerAt = Date.now()
+    // Session over, or the site silent for too long: only when asked for, otherwise lockReason is always null.
+    const lockOut = async (reason) => {
+      if (!reason || gone) return
+      gone = true
+      await showLockedStatus(queryClient)
+      lockScreen()
+      if (reason === 'session') window.FotonicAuth?.onSessionLost?.()
+    }
     const check = async () => {
-      if (busy) return
+      // A request that never ends is a silent site too.
+      if (busy) return lockOut(lockReason(null, lastAnswerAt, Date.now()))
       busy = true
       try {
         const data = await fetchVaultStatus()
+        // An answer that arrives after the screen locked must not put "unlocked" back.
+        if (gone && isEnabled()) return
+        lastAnswerAt = Date.now()
         // Fresh server truth goes into the status query too: VaultGate re-opens the gate from that
         // cache (markUnlocked) and would undo the lock below with a stale "unlocked".
         queryClient.setQueryData(['vault-status'], data)
@@ -172,8 +208,11 @@ export function VaultProvider({ children }) {
           setIsUnlocked(false)
           setIdleWarning(false)
         }
-      } catch {
-        /* network error: keep the screen as it is */
+      } catch (err) {
+        /* network error: keep the screen as it is, unless there is a reason to lock */
+        const reason = lockReason(err, lastAnswerAt, Date.now())
+        if (err?.status) lastAnswerAt = Date.now()
+        await lockOut(reason)
       } finally {
         busy = false
       }
@@ -183,11 +222,12 @@ export function VaultProvider({ children }) {
     window.addEventListener('focus', check)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
+      gone = true
       clearInterval(timer)
       window.removeEventListener('focus', check)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [isUnlocked, stopIdleTimer, queryClient])
+  }, [isUnlocked, stopIdleTimer, lockScreen, queryClient])
 
   // ---------------------------------------------------------------------------
   // Cleanup on unmount
