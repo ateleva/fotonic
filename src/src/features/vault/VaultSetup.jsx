@@ -178,7 +178,7 @@ export default function VaultSetup({ onBack }) {
     } catch (err) {
       return { error: err.message || __('Invalid code. Check your authenticator app.', 'eleva-crm-for-photographers') }
     }
-    markUnlocked()
+    markUnlocked(true)
     await queryClient.invalidateQueries({ queryKey: ['vault-status'] })
     return {}
   }

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { fetchVaultStatus, vaultUnlock, vaultLock } from '../api/vault'
 import { noteUnlockedHere } from '../features/vault/vaultSession'
 import { isEnabled, clearCachedData, lockReason, hungReason, showLockedStatus, createEndSession } from '../utils/appPrivacy'
+import { lockRequest, mayReopen, afterLock } from '../utils/appAuth'
 
 // A real default (not null) so any render that happens outside VaultProvider,
 // or in the brief window before it commits, degrades to "vault appears
@@ -91,7 +92,7 @@ export function VaultProvider({ children }) {
   // Whatever locked the screen: an effect runs once the pages are gone, so nothing asks for the data again.
   const wasUnlockedRef = useRef(false)
   useEffect(() => {
-    if (wasUnlockedRef.current && !isUnlocked && isEnabled()) clearCachedData(queryClient)
+    if (wasUnlockedRef.current && !isUnlocked) afterLock(isEnabled() ? () => clearCachedData(queryClient) : null)
     wasUnlockedRef.current = isUnlocked
   }, [isUnlocked, queryClient])
 
@@ -106,7 +107,7 @@ export function VaultProvider({ children }) {
   // `scope` is 'device' only from the idle timer; a click handler passes an event, which means "everywhere".
   const lock = useCallback(async (scope) => {
     stopIdleTimer()
-    try { await vaultLock(scope === 'device' ? 'device' : undefined) } catch { /* ignore network errors on lock */ }
+    try { await lockRequest(scope, vaultLock) } catch { /* ignore network errors on lock */ }
     setIsUnlocked(false)
     setIdleWarning(false)
   }, [stopIdleTimer])
@@ -139,7 +140,7 @@ export function VaultProvider({ children }) {
   const silentReopen = useCallback(async () => {
     try {
       const data = await fetchVaultStatus()
-      if (data?.unlocked === true) {
+      if (data?.unlocked === true && mayReopen()) {
         noteUnlockedHere()
         setIsUnlocked(true)
         setIdleWarning(false)
@@ -156,7 +157,9 @@ export function VaultProvider({ children }) {
   // markUnlocked() — sync isUnlocked when server reports vault open
   // ---------------------------------------------------------------------------
 
-  const markUnlocked = useCallback(() => {
+  // `byHand`: the person has just unlocked.
+  const markUnlocked = useCallback((byHand) => {
+    if (!mayReopen(byHand)) return
     noteUnlockedHere()
     setIsUnlocked(true)
     startIdleTimer()

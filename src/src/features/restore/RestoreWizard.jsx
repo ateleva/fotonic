@@ -16,6 +16,8 @@ import RestoreConfirm from './RestoreConfirm'
 import RestoreProgress from './RestoreProgress'
 import RestoreReport from './RestoreReport'
 import RestoreStepper from './RestoreStepper'
+import RestoreElsewhere from './RestoreElsewhere'
+import { canRestore } from '../../utils/appAuth'
 import { JOB_KEY, JOB_FINISHED_KEY, useRestoreJob } from './restoreJob'
 import { isSessionGone, formatWhen } from './restoreUtils'
 import { buildDecisions, summarize } from './restoreChoices'
@@ -38,7 +40,16 @@ const SCREENS = () => ({
  * The state of the steps lives here and nowhere else, so leaving the page forgets it (and closes the opened backup
  * on the server). Once the restore has started the job takes over the screen, and survives a reload.
  */
-export default function RestoreWizard() {
+export default function RestorePage() {
+  if (canRestore()) return <RestoreWizard />
+  return (
+    <div className="p-6">
+      <RestoreElsewhere />
+    </div>
+  )
+}
+
+function RestoreWizard() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const queryClient = useQueryClient()

@@ -12,12 +12,13 @@ import './index.css'
 import useLeaveGuard from './hooks/useLeaveGuard'
 import { fingerprint } from './utils/leaveGuard'
 import { authHeaders } from './utils/authHeaders'
+import { whenReady } from './utils/appAuth'
 
 // Pin globals to THIS bundle's copies so fotonic-pro.js (which externalizes react/react-dom)
 // picks up the same instances and hooks work across the boundary.
 window.React = React
 window.ReactDOM = ReactDOMFull
-window.FotonicVendors = { ReactQuery, ReactRouter }
+window.FotonicVendors = { ReactQuery, ReactRouter, createRoot }
 // Shared with Eleva CRM Pro: the "unsaved changes" guard of the record forms (one bar, one set of strings).
 window.FotonicShared = { useLeaveGuard, fingerprint, authHeaders }
 
@@ -34,7 +35,8 @@ const queryClient = new QueryClient({
 // Defer mount to next macrotask so all sibling module scripts (fotonic-pro.js) run first
 // and register window.FotonicProComponents before the router is created.
 // (Microtasks fire between modules; setTimeout fires after all modules execute.)
-setTimeout(() => {
+// window.FotonicAuth, when a component provides it, may hold the start until the person is signed in.
+setTimeout(() => whenReady().then(() => {
   const router = createRouter()
   createRoot(document.getElementById('fotonic-app-root')).render(
     <StrictMode>
@@ -45,4 +47,4 @@ setTimeout(() => {
       </QueryClientProvider>
     </StrictMode>
   )
-})
+}))

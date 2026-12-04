@@ -5,6 +5,8 @@ import { fetchRestoreBackups } from '../../api/restore'
 import Button from '../../components/Button'
 import { __ } from '../../utils/i18n'
 import { useRestoreJob } from './restoreJob'
+import RestoreElsewhere from './RestoreElsewhere'
+import { canRestore } from '../../utils/appAuth'
 import { isFinishedJob, formatBytes, formatWhen } from './restoreUtils'
 
 const SHOWN = 3
@@ -19,8 +21,10 @@ export default function RestoreLauncher() {
   const navigate = useNavigate()
   const { data: job } = useRestoreJob()
   const active = job && !isFinishedJob(job)
-  const { data: saved } = useQuery({ queryKey: ['restore-backups'], queryFn: fetchRestoreBackups, staleTime: 0 })
+  const { data: saved } = useQuery({ queryKey: ['restore-backups'], queryFn: fetchRestoreBackups, staleTime: 0, enabled: canRestore() })
   const backups = (saved?.backups ?? []).slice(0, SHOWN)
+
+  if (!canRestore()) return <RestoreElsewhere />
 
   return (
     <div className="ftnc-fields">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useMatches, Link } from 'react-router-dom'
-import { LayoutDashboard, Users, Briefcase, Camera, Lock, Kanban, BarChart2, UserCheck, Package, Store, Settings, CalendarDays, Receipt, HardDrive, PanelLeftClose, PanelLeftOpen, FileText, LifeBuoy, ChevronDown } from 'lucide-react'
+import { LayoutDashboard, Users, Briefcase, Camera, Lock, Kanban, BarChart2, UserCheck, Package, Store, Settings, CalendarDays, Receipt, HardDrive, PanelLeftClose, PanelLeftOpen, FileText, LifeBuoy, ChevronDown, LogOut } from 'lucide-react'
 import logoPng from '../assets/icon-256x256.png'
 import { useQueryClient } from '@tanstack/react-query'
 import { useVault } from '../context/VaultContext'
@@ -13,6 +13,7 @@ import { UpdateButton, UpdateModal } from './UpdateAvailable'
 import { pendingUpdates } from '../utils/updates'
 import RestoreHost from '../features/restore/RestoreHost'
 import { groupBySection } from '../utils/whatsNew'
+import { extraActions, idleScope } from '../utils/appAuth'
 
 const features = window.FotonicApp?.features ?? {}
 
@@ -136,8 +137,8 @@ export default function Layout() {
   const helpLabel = __('Help', 'eleva-crm-for-photographers')
   const lockLabel = __('Lock Vault', 'eleva-crm-for-photographers')
 
-  const handleLock = async () => {
-    await lock()
+  const handleLock = async (scope) => {
+    await lock(scope)
     // Optimistically mark the cached status locked so VaultGate's reconcile
     // effect can't resurrect the unlocked state from a stale cache entry.
     queryClient.setQueryData(['vault-status'], (old) =>
@@ -152,7 +153,7 @@ export default function Layout() {
     let timer
     const reset = () => {
       clearTimeout(timer)
-      timer = setTimeout(handleLock, IDLE_MS)
+      timer = setTimeout(() => handleLock(idleScope()), IDLE_MS)
     }
     const events = ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll']
     events.forEach(e => window.addEventListener(e, reset, { passive: true }))
@@ -255,6 +256,18 @@ export default function Layout() {
               <span>{lockLabel}</span>
             </button>
           )}
+          {extraActions().map(({ id, label, onSelect }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={onSelect}
+              className={`${NAV_LINK_BASE} text-gray-500 hover:bg-gray-100 hover:text-gray-700 cursor-pointer w-full text-left`}
+              {...tipProps(label)}
+            >
+              <LogOut size={16} />
+              <span>{label}</span>
+            </button>
+          ))}
           {/* Right under Lock Vault and above the versions (which fold away when collapsed), so it stays at the same
               height with the rail open or collapsed. */}
           {hasUpdate && (

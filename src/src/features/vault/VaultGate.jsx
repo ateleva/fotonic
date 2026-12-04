@@ -16,6 +16,7 @@ import { showChoice, encryptView, readDismissed, writeDismissed } from '../../ut
 import TotpEnroll from './TotpEnroll'
 import { __ } from '../../utils/i18n'
 import GateScreen, { GateCard } from '../../components/GateScreen'
+import { isHeldLocked } from '../../utils/appAuth'
 
 // ---------------------------------------------------------------------------
 // PendingTotpScreen - shown after a recovery until the new authenticator is
@@ -151,7 +152,8 @@ export default function VaultGate({ router }) {
   // settle (avoids flashing the lock screen on load), then gate on the
   // reconciled context state — isUnlocked is the single source of truth.
   if (data?.setup === true && !isUnlocked) {
-    if (isTryingReopen || !reopenDone) {
+    // Held locked, there is no reopening to wait for.
+    if ((isTryingReopen || !reopenDone) && !isHeldLocked()) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
           <Spinner size="lg" />

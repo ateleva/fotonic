@@ -5763,3 +5763,11 @@ msgstr ""
 #: includes/class-whats-new.php:66
 msgid "Amounts you type or paste with a comma are now read correctly. If a value cannot be saved, a red message under the field tells you why."
 msgstr ""
+
+#: src/src/features/restore/RestoreElsewhere.jsx:8
+msgid "To restore a backup, use the WordPress dashboard."
+msgstr ""
+
+#: src/src/features/vault/VaultLock.jsx:203
+msgid "Recover your Vault from the WordPress dashboard."
+msgstr ""

@@ -65,7 +65,7 @@ function HaveSecretForm({ onUnlocked }) {
       })
       // Refresh status first so the gate never paints the app from stale totp_pending=false.
       await onUnlocked?.()
-      markUnlocked()
+      markUnlocked(true)
     } catch (err) {
       if (err.status === 401) {
         setError(__('This recovery phrase or code is not valid.', 'eleva-crm-for-photographers'))

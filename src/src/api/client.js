@@ -1,15 +1,17 @@
-import { authHeaders } from '../utils/authHeaders'
+import { authHeaders } from '../utils/authHeaders.js'
 
 const BASE  = window.FotonicApp?.restUrl ?? '/wp-json/fotonic/v1/'
 
 export async function apiFetch(path, options = {}) {
+  // Headers of the caller are added to the ones that authenticate the request, never in their place.
+  const { headers, ...rest } = options
   const res = await fetch(BASE + path, {
     headers: {
       'Content-Type': 'application/json',
       ...authHeaders(),
-      ...options.headers,
+      ...headers,
     },
-    ...options,
+    ...rest,
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({}))

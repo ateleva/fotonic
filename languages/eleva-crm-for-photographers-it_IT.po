@@ -4667,3 +4667,9 @@ msgstr "I numeri si leggono come li scrivi"
 
 msgid "Amounts you type or paste with a comma are now read correctly. If a value cannot be saved, a red message under the field tells you why."
 msgstr "Gli importi che scrivi o incolli con la virgola ora vengono letti correttamente. Se un valore non si può salvare, un messaggio rosso sotto il campo ti spiega perché."
+
+msgid "Recover your Vault from the WordPress dashboard."
+msgstr "Recupera il Vault dalla bacheca di WordPress."
+
+msgid "To restore a backup, use the WordPress dashboard."
+msgstr "Per ripristinare un backup usa la bacheca di WordPress."

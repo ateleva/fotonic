@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   fetchRestoreStatus, pauseRestore, resumeRestore, undoRestore, dismissRestore,
 } from '../../api/restore'
+import { canRestore } from '../../utils/appAuth'
 
 // The restore job lives in the query cache under one key. RestoreHost (mounted once in the Layout) is the only code
 // that drives it; every screen only reads it and asks for pause, resume, undo or dismiss.
@@ -12,6 +13,8 @@ export const JOB_FINISHED_KEY = ['restore-job-finished']
 export function useRestoreJob() {
   return useQuery({
     queryKey: JOB_KEY,
+    // Where restoring is switched off, its routes are not called.
+    enabled: canRestore(),
     queryFn: async () => (await fetchRestoreStatus()).job ?? null,
     staleTime: Infinity,
     refetchOnWindowFocus: false,

@@ -12,6 +12,7 @@ import VaultRecoveryPanel from './VaultRecoveryPanel'
 import { useFingerprintUnlock } from './useFingerprintUnlock'
 import { __ } from '../../utils/i18n'
 import GateScreen, { GateCard } from '../../components/GateScreen'
+import { extraActions, canRecoverVault } from '../../utils/appAuth'
 
 /**
  * VaultLock — shown only when silentReopen() returned false.
@@ -33,7 +34,7 @@ export default function VaultLock() {
 
   // After the server opened the Vault with the fingerprint, the gate re-reads the status like after a password unlock.
   const fingerprint = useFingerprintUnlock(async () => {
-    markUnlocked()
+    markUnlocked(true)
     await queryClient.invalidateQueries({ queryKey: ['vault-status'] })
   })
 
@@ -190,14 +191,25 @@ export default function VaultLock() {
         </form>
 
         <div className="mt-5 text-center">
-          <button
-            type="button"
-            onClick={() => setShowRecovery(true)}
-            className="text-xs text-fotonic-primary hover:opacity-80 underline cursor-pointer"
-          >
-            {__('Lost your password or authenticator?', 'eleva-crm-for-photographers')}
-          </button>
+          {canRecoverVault() ? (
+            <button
+              type="button"
+              onClick={() => setShowRecovery(true)}
+              className="text-xs text-fotonic-primary hover:opacity-80 underline cursor-pointer"
+            >
+              {__('Lost your password or authenticator?', 'eleva-crm-for-photographers')}
+            </button>
+          ) : (
+            <p className="text-xs text-gray-500">{__('Recover your Vault from the WordPress dashboard.', 'eleva-crm-for-photographers')}</p>
+          )}
         </div>
+        {extraActions().map(({ id, label, onSelect }) => (
+          <div key={id} className="mt-3 text-center">
+            <button type="button" onClick={onSelect} className="text-xs text-gray-500 hover:text-gray-700 underline cursor-pointer">
+              {label}
+            </button>
+          </div>
+        ))}
         </GateCard>
       )}
     </GateScreen>
