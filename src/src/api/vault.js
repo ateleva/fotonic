@@ -24,6 +24,10 @@ export const cancelEncrypt = () => post('vault/encrypt-existing/cancel')
 export const vaultLock = (scope) =>
   post('vault/lock', scope === 'device' ? { scope: 'device' } : {})
 
+// The only request that postpones the server's 15 minute inactivity limit. The timeout lets a Lock wait for it.
+export const vaultTouch = (idle) =>
+  apiFetch('vault/touch', { method: 'POST', body: JSON.stringify({ idle }), signal: AbortSignal.timeout(10000) })
+
 export const vaultChangePassword = (data) => post('vault/change-password', data)
 
 export const vaultResetTotp = (data) => post('vault/reset-totp', data)

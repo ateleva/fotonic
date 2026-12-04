@@ -13,11 +13,6 @@ export function lockRequest(scope, vaultLock) {
   return vaultLock(wanted)
 }
 
-/** Scope of the idle timer of the layout: unchanged by default, this device only for a provider that locks. */
-export function idleScope() {
-  return typeof window.FotonicAuth?.lock === 'function' ? 'device' : undefined
-}
-
 /** True while nothing but an unlock made by hand may open the app again. */
 export function isHeldLocked() {
   return window.FotonicAuth?.holdLocked?.() === true

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Shield, Key, Archive, UploadCloud, ChevronDown, ChevronUp, CheckCircle, XCircle, RefreshCw, Trash2, AlertTriangle, Building2 } from 'lucide-react'
+import { Shield, Key, Archive, UploadCloud, ChevronDown, ChevronUp, CheckCircle, XCircle, RefreshCw, Trash2, Building2 } from 'lucide-react'
 import { __, sprintf } from '../../utils/i18n'
 import { apiFetch } from '../../api/client'
 import { useVault } from '../../context/VaultContext'
@@ -102,31 +102,6 @@ function VaultStatusRow({ status }) {
         {status.unlocked ? <CheckCircle size={12} /> : <XCircle size={12} />}
         {status.unlocked ? __('Unlocked', 'eleva-crm-for-photographers') : __('Locked', 'eleva-crm-for-photographers')}
       </span>
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Idle warning banner (shown when idleWarning is true from VaultContext)
-// ---------------------------------------------------------------------------
-
-function IdleWarningBanner() {
-  const { idleWarning, resetIdle } = useVault()
-  if (!idleWarning) return null
-
-  return (
-    <div className="flex items-center justify-between rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-      <div className="flex items-center gap-2">
-        <AlertTriangle size={15} className="text-amber-500 shrink-0" />
-        <span>{__("You've been idle for 13 minutes. The vault will lock in 2 minutes.", 'eleva-crm-for-photographers')}</span>
-      </div>
-      <button
-        type="button"
-        onClick={resetIdle}
-        className="ml-4 shrink-0 text-xs font-medium text-amber-700 underline hover:text-amber-900"
-      >
-        {__('Stay unlocked', 'eleva-crm-for-photographers')}
-      </button>
     </div>
   )
 }
@@ -405,7 +380,6 @@ const CompanySettingsSection = window.FotonicProComponents?.CompanySettingsSecti
 export default function SettingsPage() {
   const [showSetup, setShowSetup] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
-  const { idleWarning } = useVault()
   const fingerprintSupport = useFingerprintSupport()
   // '#/settings?setup=1' (e.g. after a destructive reset) opens the setup wizard.
   const wantsSetup = searchParams.get('setup') === '1'
@@ -458,13 +432,6 @@ export default function SettingsPage() {
     {(showSetup || wantsSetup) && vaultStatus && !vaultStatus.setup && (
       <div className="fixed inset-0 z-[100000]">
         <VaultSetup />
-      </div>
-    )}
-
-    {/* Global idle warning banner — visible on all settings sub-sections */}
-    {idleWarning && (
-      <div className="px-6 pt-4">
-        <IdleWarningBanner />
       </div>
     )}
 

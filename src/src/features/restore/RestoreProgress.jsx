@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Loader, XCircle } from 'lucide-react'
 import Button from '../../components/Button'
+import LongJobNotice from '../../components/LongJobNotice'
 import { __, sprintf } from '../../utils/i18n'
 import { JOB_ERROR_KEY, useRestoreActions, useRestoreCell } from './restoreJob'
 
@@ -49,6 +50,7 @@ export default function RestoreProgress({ job }) {
         <span className="text-sm font-medium text-gray-700">{percent}%</span>
       </div>
       {!paused && etaText(job.eta_seconds) && <p className="text-xs text-gray-500">{etaText(job.eta_seconds)}</p>}
+      {!paused && <LongJobNotice key={job.status} percent={percent} etaSeconds={job.eta_seconds || null} />}
       <p className="text-xs text-gray-500">
         {__('You can read your data, but saving is switched off until this has finished. You can leave this page: it keeps going, and a bar shows how far it is.', 'eleva-crm-for-photographers')}
       </p>

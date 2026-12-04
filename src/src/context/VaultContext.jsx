@@ -1,9 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { fetchVaultStatus, vaultUnlock, vaultLock } from '../api/vault'
+import { fetchVaultStatus, vaultUnlock, vaultLock, vaultTouch } from '../api/vault'
 import { noteUnlockedHere } from '../features/vault/vaultSession'
 import { isEnabled, clearCachedData, lockReason, hungReason, showLockedStatus, createEndSession } from '../utils/appPrivacy'
 import { lockRequest, mayReopen, afterLock } from '../utils/appAuth'
+import { markStatusLocked } from '../utils/lockedStatus'
+import { createIdleSession, IDLE_CHECK_MS } from '../utils/idleSession'
+import IdleWarning from '../features/vault/IdleWarning'
 
 // A real default (not null) so any render that happens outside VaultProvider,
 // or in the brief window before it commits, degrades to "vault appears
@@ -25,21 +28,21 @@ const VAULT_CONTEXT_DEFAULT = {
 
 const VaultContext = createContext(VAULT_CONTEXT_DEFAULT)
 
-// Idle timer thresholds
-const IDLE_WARN_MS  = 13 * 60 * 1000  // 13 min → warning
-const IDLE_LOCK_MS  = 15 * 60 * 1000  // 15 min → auto-lock
-const IDLE_CHECK_MS = 30 * 1000        // check every 30s
-
-const ACTIVITY_EVENTS = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll']
+const ACTIVITY_EVENTS = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'wheel'] // wheel: the app scrolls inside a pane, and `scroll` does not bubble
 
 export function VaultProvider({ children }) {
   const [isUnlocked, setIsUnlocked] = useState(false)
   const queryClient = useQueryClient()
   const [idleWarning, setIdleWarning] = useState(false)
 
-  // eslint-disable-next-line react-hooks/purity
-  const lastActivityRef = useRef(Date.now())
-  const timerRef        = useRef(null)
+  const [session] = useState(() => createIdleSession({
+    // Reading window.localStorage itself throws when storage is blocked.
+    storage: { getItem: (k) => window.localStorage.getItem(k), setItem: (k, v) => window.localStorage.setItem(k, v) },
+    scope: window.FotonicApp?.restUrl ?? '',
+  }))
+  const timerRef   = useRef(null) // Set only while this tab holds an unlocked session.
+  const touchRef   = useRef(null) // The report on its way to the server.
+  const lockingRef = useRef(0)
 
   // ---------------------------------------------------------------------------
   // Idle timer helpers
@@ -53,33 +56,96 @@ export function VaultProvider({ children }) {
   }, [])
 
   const lockRef = useRef(null)
+  const lockSeqRef = useRef(0) // Moves when a lock starts and ends: a status asked before it is out of date.
+
+  // The server says the session is over: show the lock screen, without clearing a cookie another tab may have just set.
+  const showLocked = useCallback(async () => {
+    lockSeqRef.current += 1
+    stopIdleTimer()
+    await markStatusLocked(queryClient)
+    setIsUnlocked(false)
+    setIdleWarning(false)
+  }, [stopIdleTimer, queryClient])
+
+  // Tell the server about recent activity, when a report is due. `force` is the warning's button: it cannot wait.
+  const sendTouch = useCallback(async (force = false) => {
+    if (touchRef.current) {
+      if (!force) return
+      await touchRef.current
+    }
+    if (lockingRef.current || !timerRef.current) return
+    const idle = session.claimTouch(force)
+    if (idle === null) return
+    const seq = lockSeqRef.current
+    touchRef.current = vaultTouch(Math.floor(idle / 1000))
+      .catch((err) => {
+        if (seq !== lockSeqRef.current) return undefined
+        if (err?.status === 423) return showLocked()
+        session.releaseTouch() // Network trouble: try again at the next check.
+        return undefined
+      })
+      .finally(() => { touchRef.current = null })
+    await touchRef.current
+  }, [session, showLocked])
+
+  const tick = useCallback(() => {
+    if (!timerRef.current) return
+    const state = session.state()
+    if (state === 'expired') {
+      lockRef.current?.('device')
+      return
+    }
+    setIdleWarning(state === 'warn')
+    sendTouch()
+  }, [session, sendTouch])
 
   const startIdleTimer = useCallback(() => {
     stopIdleTimer()
-    lastActivityRef.current = Date.now()
-    timerRef.current = setInterval(() => {
-      const elapsed = Date.now() - lastActivityRef.current
-      if (elapsed >= IDLE_LOCK_MS) {
-        lockRef.current?.('device')
-      } else if (elapsed >= IDLE_WARN_MS) {
-        setIdleWarning(true)
-      }
-    }, IDLE_CHECK_MS)
-  }, [stopIdleTimer])
+    session.start()
+    timerRef.current = setInterval(tick, IDLE_CHECK_MS)
+    sendTouch()
+  }, [session, stopIdleTimer, tick, sendTouch])
 
   // ---------------------------------------------------------------------------
   // Activity listeners
   // ---------------------------------------------------------------------------
 
+  const noteActivity = useCallback(() => {
+    if (!timerRef.current) return
+    const state = session.passive()
+    if (state === 'expired') lockRef.current?.('device')
+    else if (state === 'warn') setIdleWarning(true)
+  }, [session])
+
   useEffect(() => {
-    const bump = () => { lastActivityRef.current = Date.now() }
-    ACTIVITY_EVENTS.forEach((ev) => window.addEventListener(ev, bump, { passive: true }))
+    if (!isUnlocked) return undefined
+    ACTIVITY_EVENTS.forEach((ev) => window.addEventListener(ev, noteActivity, { passive: true }))
+    // Back from sleep or from another tab, or another tab wrote the shared activity: judge at once.
+    window.addEventListener('focus', tick)
+    window.addEventListener('storage', tick)
+    document.addEventListener('visibilitychange', tick)
+
+    // What is typed inside a rich text editor stays in its own frame and never reaches the window.
+    const mce = window.tinymce
+    const EDITOR_EVENTS = 'keydown mousedown mousemove touchstart'
+    const watch = (editor) => editor?.on(EDITOR_EVENTS, noteActivity)
+    const onAdd = (e) => watch(e.editor)
+    const editors = () => Array.from(mce?.editors ?? [])
+    editors().forEach(watch)
+    mce?.on?.('AddEditor', onAdd)
+
     return () => {
-      ACTIVITY_EVENTS.forEach((ev) => window.removeEventListener(ev, bump))
+      ACTIVITY_EVENTS.forEach((ev) => window.removeEventListener(ev, noteActivity))
+      window.removeEventListener('focus', tick)
+      window.removeEventListener('storage', tick)
+      document.removeEventListener('visibilitychange', tick)
+      mce?.off?.('AddEditor', onAdd)
+      editors().forEach((editor) => editor.off(EDITOR_EVENTS, noteActivity))
     }
-  }, [])
+  }, [isUnlocked, noteActivity, tick])
 
   const lockScreen = useCallback(() => {
+    lockSeqRef.current += 1
     stopIdleTimer()
     setIsUnlocked(false)
     setIdleWarning(false)
@@ -97,7 +163,12 @@ export function VaultProvider({ children }) {
   }, [isUnlocked, queryClient])
 
   useEffect(() => {
-    window.FotonicShared = { ...window.FotonicShared, endSession: createEndSession(queryClient, lockScreen) }
+    const end = createEndSession(queryClient, lockScreen)
+    const endSession = (reason) => {
+      if (isEnabled()) lockSeqRef.current += 1 // Before the first await: a late status must not undo this.
+      return end(reason)
+    }
+    window.FotonicShared = { ...window.FotonicShared, endSession }
   }, [queryClient, lockScreen])
 
   // ---------------------------------------------------------------------------
@@ -106,11 +177,23 @@ export function VaultProvider({ children }) {
 
   // `scope` is 'device' only from the idle timer; a click handler passes an event, which means "everywhere".
   const lock = useCallback(async (scope) => {
+    if (scope === 'device' && lockingRef.current) return
+    lockingRef.current += 1
+    lockSeqRef.current += 1
     stopIdleTimer()
-    try { await lockRequest(scope, vaultLock) } catch { /* ignore network errors on lock */ }
-    setIsUnlocked(false)
-    setIdleWarning(false)
-  }, [stopIdleTimer])
+    try {
+      // A report still on its way would answer with a fresh cookie after the lock and open the Vault again.
+      await touchRef.current
+      try { await lockRequest(scope, vaultLock) } catch { /* ignore network errors on lock */ }
+      await markStatusLocked(queryClient)
+      lockSeqRef.current += 1
+      setIsUnlocked(false)
+      setIdleWarning(false)
+      queryClient.invalidateQueries({ queryKey: ['vault-status'] })
+    } finally {
+      lockingRef.current -= 1
+    }
+  }, [stopIdleTimer, queryClient])
 
   // eslint-disable-next-line react-hooks/refs
   lockRef.current = lock
@@ -138,9 +221,10 @@ export function VaultProvider({ children }) {
   // ---------------------------------------------------------------------------
 
   const silentReopen = useCallback(async () => {
+    const seq = lockSeqRef.current
     try {
       const data = await fetchVaultStatus()
-      if (data?.unlocked === true && mayReopen()) {
+      if (seq === lockSeqRef.current && data?.unlocked === true && mayReopen()) {
         noteUnlockedHere()
         setIsUnlocked(true)
         setIdleWarning(false)
@@ -169,10 +253,20 @@ export function VaultProvider({ children }) {
   // resetIdle
   // ---------------------------------------------------------------------------
 
+  // A step of a long job (restore, encryption): it counts as activity even with nobody at the computer.
   const resetIdle = useCallback(() => {
-    lastActivityRef.current = Date.now()
+    if (!timerRef.current) return
+    if (!session.keep()) {
+      lockRef.current?.('device')
+      return
+    }
     setIdleWarning(false)
-  }, [])
+  }, [session])
+
+  const keepUnlocked = useCallback(() => {
+    resetIdle()
+    sendTouch(true)
+  }, [resetIdle, sendTouch])
 
   // ---------------------------------------------------------------------------
   // Locked from elsewhere: another tab, browser or device pressed Lock (or the Vault epoch changed:
@@ -191,6 +285,7 @@ export function VaultProvider({ children }) {
     const lockOut = async (reason) => {
       if (!reason || gone) return
       gone = true
+      lockSeqRef.current += 1 // A status already on its way is out of date from here on.
       await showLockedStatus(queryClient)
       lockScreen()
       if (reason === 'session') window.FotonicAuth?.onSessionLost?.()
@@ -200,10 +295,11 @@ export function VaultProvider({ children }) {
       if (busy) return lockOut(hungReason(startedAt, lastAnswerAt, Date.now()))
       busy = true
       startedAt = Date.now()
+      const seq = lockSeqRef.current
       try {
         const data = await fetchVaultStatus()
         // An answer that arrives after the screen locked must not put "unlocked" back.
-        if (gone && isEnabled()) return
+        if (seq !== lockSeqRef.current || (gone && isEnabled())) return
         lastAnswerAt = Date.now()
         // Fresh server truth goes into the status query too: VaultGate re-opens the gate from that
         // cache (markUnlocked) and would undo the lock below with a stale "unlocked".
@@ -259,6 +355,7 @@ export function VaultProvider({ children }) {
   return (
     <VaultContext.Provider value={value}>
       {children}
+      {isUnlocked && idleWarning && <IdleWarning onKeep={keepUnlocked} onLock={lock} />}
     </VaultContext.Provider>
   )
 }

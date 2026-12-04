@@ -112,17 +112,17 @@ t_equals( null, Fotonic_Vault::get_session_key(), 'a cookie from before the epoc
 
 // 9. Wrong epoch, wrong binding, aged cookie, future cookie.
 $cur = $epoch_raw();
-$_COOKIE[ $ck ] = $craft( $mk . $binding() . $cur . pack( 'J', time() ) );
+$_COOKIE[ $ck ] = $craft( $mk . $binding() . $cur . pack( 'J', time() ) . pack( 'J', time() ) );
 t_equals( $mk, Fotonic_Vault::get_session_key(), 'crafted cookie with the right parts opens (control)' );
-$_COOKIE[ $ck ] = $craft( $mk . $binding() . random_bytes( 16 ) . pack( 'J', time() ) );
+$_COOKIE[ $ck ] = $craft( $mk . $binding() . random_bytes( 16 ) . pack( 'J', time() ) . pack( 'J', time() ) );
 t_equals( null, Fotonic_Vault::get_session_key(), 'wrong epoch is refused' );
-$_COOKIE[ $ck ] = $craft( $mk . hash( 'sha256', 'other', true ) . $cur . pack( 'J', time() ) );
+$_COOKIE[ $ck ] = $craft( $mk . hash( 'sha256', 'other', true ) . $cur . pack( 'J', time() ) . pack( 'J', time() ) );
 t_equals( null, Fotonic_Vault::get_session_key(), 'wrong login binding is refused' );
-$_COOKIE[ $ck ] = $craft( $mk . $binding() . $cur . pack( 'J', time() - 86400 - 60 ) );
+$_COOKIE[ $ck ] = $craft( $mk . $binding() . $cur . pack( 'J', time() - 86400 - 60 ) . pack( 'J', time() ) );
 t_equals( null, Fotonic_Vault::get_session_key(), 'a cookie older than 24 hours is refused by the server' );
-$_COOKIE[ $ck ] = $craft( $mk . $binding() . $cur . pack( 'J', time() - 86400 + 120 ) );
+$_COOKIE[ $ck ] = $craft( $mk . $binding() . $cur . pack( 'J', time() - 86400 + 120 ) . pack( 'J', time() ) );
 t_equals( $mk, Fotonic_Vault::get_session_key(), 'a cookie just inside the 24 hours is accepted' );
-$_COOKIE[ $ck ] = $craft( $mk . $binding() . $cur . pack( 'J', time() + 3600 ) );
+$_COOKIE[ $ck ] = $craft( $mk . $binding() . $cur . pack( 'J', time() + 3600 ) . pack( 'J', time() + 3600 ) );
 t_equals( null, Fotonic_Vault::get_session_key(), 'a cookie issued in the future is refused' );
 $_COOKIE[ $ck ] = 'not-base64!!';
 t_equals( null, Fotonic_Vault::get_session_key(), 'garbage is refused' );
@@ -144,4 +144,59 @@ t_equals( '', ( function () { $m = new ReflectionMethod( 'Fotonic_Vault', 'epoch
 update_option( Fotonic_Vault::OPTION_EPOCH, 'zz', false );
 Fotonic_Vault::update_session_key( $mk );
 t_equals( $mk, Fotonic_Vault::get_session_key(), 'a corrupt epoch is not accepted, a new cookie fixes it' );
+// 13. Idle: the server refuses a cookie with no activity for more than 15 minutes, whatever the browser does.
+Fotonic_Vault::update_session_key( $mk ); // also makes the epoch again after step 12
+$cur    = $epoch_raw();
+$cookie = function ( int $issued_ago, int $last_ago ) use ( $craft, $mk, $binding, $cur ) {
+	return $craft( $mk . $binding() . $cur . pack( 'J', time() - $issued_ago ) . pack( 'J', time() - $last_ago ) );
+};
+$parts = function () use ( $ck ): array {
+	$m = new ReflectionMethod( 'Fotonic_Vault', 'server_secret' );
+	$m->setAccessible( true );
+	$blob  = base64_decode( $_COOKIE[ $ck ] );
+	$plain = openssl_decrypt( substr( $blob, 28 ), 'aes-256-gcm', hash( 'sha256', $m->invoke( null ), true ), OPENSSL_RAW_DATA, substr( $blob, 0, 12 ), substr( $blob, 12, 16 ) );
+	return array(
+		'epoch'  => substr( $plain, 64, 16 ),
+		'issued' => (int) unpack( 'J', substr( $plain, 80, 8 ) )[1],
+		'last'   => (int) unpack( 'J', substr( $plain, 88, 8 ) )[1],
+	);
+};
+$_COOKIE[ $ck ] = $cookie( 3600, 890 );
+t_equals( $mk, Fotonic_Vault::get_session_key(), 'activity 890 s ago: open' );
+$_COOKIE[ $ck ] = $cookie( 3600, 910 );
+t_equals( null, Fotonic_Vault::get_session_key(), 'activity 910 s ago: locked' );
+$_COOKIE[ $ck ] = $cookie( 3600, -3600 );
+t_equals( null, Fotonic_Vault::get_session_key(), 'activity in the future is refused' );
+$_COOKIE[ $ck ] = $cookie( 100, 500 );
+t_equals( null, Fotonic_Vault::get_session_key(), 'activity before the issue time is refused' );
+$_COOKIE[ $ck ] = $craft( $mk . $binding() . $cur . pack( 'J', time() ) );
+t_equals( null, Fotonic_Vault::get_session_key(), 'a cookie from before the activity stamp counts as locked' );
+
+// 14. touch(): moves the activity stamp, never the issue time or the epoch.
+$_COOKIE[ $ck ] = $cookie( 3600, 600 );
+$before = $parts();
+t_equals( true, Fotonic_Vault::touch( 20 ), 'touch() renews an open session' );
+$after = $parts();
+t_true( abs( time() - 20 - $after['last'] ) <= 2, 'last activity = now - idle' );
+t_equals( $before['issued'], $after['issued'], 'the issue time is kept (24 hour limit)' );
+t_equals( $before['epoch'], $after['epoch'], 'the epoch is kept' );
+$_COOKIE[ $ck ] = $cookie( 3600, 10 );
+$before = $parts();
+Fotonic_Vault::touch( 800 );
+t_equals( $before['last'], $parts()['last'], 'an older report never moves the stamp backwards' );
+$_COOKIE[ $ck ] = $cookie( 3600, 600 );
+Fotonic_Vault::touch( -5000 );
+t_true( $parts()['last'] <= time(), 'a negative idle is read as zero' );
+$_COOKIE[ $ck ] = $cookie( 3600, 910 );
+t_equals( false, Fotonic_Vault::touch( 0 ), 'an expired session cannot be revived' );
+$_COOKIE[ $ck ] = $cookie( 86400 + 60, 10 );
+t_equals( false, Fotonic_Vault::touch( 0 ), 'nor one past the 24 hours' );
+$_COOKIE[ $ck ] = $cookie( 3600, 60 );
+$held = $_COOKIE[ $ck ];
+Fotonic_Vault::rotate_epoch();
+t_equals( false, Fotonic_Vault::touch( 0 ), 'after a global lock touch() is refused' );
+t_equals( $held, $_COOKIE[ $ck ], '... and writes no new cookie' );
+unset( $_COOKIE[ $ck ] );
+t_equals( false, Fotonic_Vault::touch( 0 ), 'no cookie: nothing to renew' );
+
 t_done();
