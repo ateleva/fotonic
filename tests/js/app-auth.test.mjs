@@ -2,7 +2,7 @@
 // window.FotonicAuth may take over. Without it, everything behaves as in the WordPress dashboard.
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { whenReady, lockRequest, isHeldLocked, mayReopen, afterLock, extraActions, canRecoverVault, canRestore } from '../../src/src/utils/appAuth.js'
+import { whenReady, lockRequest, sessionScope, isHeldLocked, mayReopen, afterLock, extraActions, canRecoverVault, canRestore } from '../../src/src/utils/appAuth.js'
 
 let sent
 globalThis.window = { FotonicApp: { nonce: 'abc', restUrl: 'https://example.test/api/' } }
@@ -54,6 +54,14 @@ test('lock: the provider takes the place of the Vault lock', async () => {
   await lockRequest('device', vaultLock)
   await lockRequest({ type: 'click' }, vaultLock)
   assert.deepEqual(calls, [['provider', 'device'], ['provider', undefined]])
+})
+
+test('the activity record is shared only by tabs that authenticate the same way', () => {
+  assert.equal(sessionScope('https://site/api/'), 'https://site/api/')
+  window.FotonicAuth = { lock: async () => {} }
+  assert.equal(sessionScope('https://site/api/'), 'https://site/api/')
+  window.FotonicAuth = { headers: () => ({}) }
+  assert.equal(sessionScope('https://site/api/'), 'app:https://site/api/')
 })
 
 test('held locked only when the provider answers true', () => {

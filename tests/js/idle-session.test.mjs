@@ -107,3 +107,17 @@ test('storage that throws falls back to memory', () => {
   clock.t += 14 * MIN
   assert.equal(s.state(), 'warn')
 })
+
+test('two scopes on one storage: activity and reports of one never count for the other', () => {
+  const clock = { t: 1_000_000_000 }
+  const storage = memory()
+  const make = (scope) => createIdleSession({ storage, now: () => clock.t, scope })
+  const admin = make('site'), app = make('app:site')
+  admin.start()
+  app.start()
+  clock.t += 14 * MIN
+  app.keep()
+  assert.equal(admin.idleMs(), 14 * MIN)
+  assert.equal(admin.claimTouch(), 14 * MIN)
+  assert.equal(app.claimTouch(), 0)
+})

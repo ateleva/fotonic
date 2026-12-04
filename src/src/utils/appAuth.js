@@ -13,6 +13,14 @@ export function lockRequest(scope, vaultLock) {
   return vaultLock(wanted)
 }
 
+/**
+ * Name of the browser's shared activity record. A provider with its own headers has its own Vault cookie: its tabs
+ * and those of the WordPress dashboard must not count, or report, each other's activity.
+ */
+export function sessionScope(restUrl) {
+  return typeof window.FotonicAuth?.headers === 'function' ? 'app:' + restUrl : restUrl
+}
+
 /** True while nothing but an unlock made by hand may open the app again. */
 export function isHeldLocked() {
   return window.FotonicAuth?.holdLocked?.() === true

@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { fetchVaultStatus, vaultUnlock, vaultLock, vaultTouch } from '../api/vault'
 import { noteUnlockedHere } from '../features/vault/vaultSession'
 import { isEnabled, clearCachedData, lockReason, hungReason, showLockedStatus, createEndSession } from '../utils/appPrivacy'
-import { lockRequest, mayReopen, afterLock } from '../utils/appAuth'
+import { lockRequest, mayReopen, afterLock, sessionScope } from '../utils/appAuth'
 import { markStatusLocked } from '../utils/lockedStatus'
 import { createIdleSession, IDLE_CHECK_MS } from '../utils/idleSession'
 import IdleWarning from '../features/vault/IdleWarning'
@@ -38,7 +38,7 @@ export function VaultProvider({ children }) {
   const [session] = useState(() => createIdleSession({
     // Reading window.localStorage itself throws when storage is blocked.
     storage: { getItem: (k) => window.localStorage.getItem(k), setItem: (k, v) => window.localStorage.setItem(k, v) },
-    scope: window.FotonicApp?.restUrl ?? '',
+    scope: sessionScope(window.FotonicApp?.restUrl ?? ''),
   }))
   const timerRef   = useRef(null) // Set only while this tab holds an unlocked session.
   const touchRef   = useRef(null) // The report on its way to the server.
