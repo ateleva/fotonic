@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useMatches, Link } from 'react-router-dom'
 import { LayoutDashboard, Users, Briefcase, Camera, Lock, Kanban, BarChart2, UserCheck, Package, Store, Settings, CalendarDays, Receipt, HardDrive, PanelLeftClose, PanelLeftOpen, FileText, LifeBuoy, ChevronDown } from 'lucide-react'
 import logoPng from '../assets/icon-256x256.png'
-import { useQueryClient } from '@tanstack/react-query'
 import { useVault } from '../context/VaultContext'
 import useSidebarCollapse from '../hooks/useSidebarCollapse'
 import { __ } from '../utils/i18n'
@@ -36,7 +35,6 @@ const navLinkClass = (inactiveColor, forceActive = false) => ({ isActive }) =>
   `${NAV_LINK_BASE} ${isActive || forceActive ? 'nav-link-active' : `${inactiveColor} fotonic-nav-inactive`}`
 
 export default function Layout() {
-  const queryClient = useQueryClient()
   const { pathname } = useLocation()
 
   // Name the browser tab after the page ("Edit Work · Eleva CRM"), so several tabs of the app can be told apart.
@@ -136,33 +134,6 @@ export default function Layout() {
   const helpLabel = __('Help', 'eleva-crm-for-photographers')
   const lockLabel = __('Lock Vault', 'eleva-crm-for-photographers')
 
-  const handleLock = async () => {
-    await lock()
-    // Optimistically mark the cached status locked so VaultGate's reconcile
-    // effect can't resurrect the unlocked state from a stale cache entry.
-    queryClient.setQueryData(['vault-status'], (old) =>
-      old ? { ...old, unlocked: false } : old)
-    queryClient.invalidateQueries({ queryKey: ['vault-status'] })
-  }
-
-  // Auto-lock after 15 minutes of inactivity when vault is unlocked.
-  useEffect(() => {
-    if (!isUnlocked) return
-    const IDLE_MS = 15 * 60 * 1000
-    let timer
-    const reset = () => {
-      clearTimeout(timer)
-      timer = setTimeout(handleLock, IDLE_MS)
-    }
-    const events = ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll']
-    events.forEach(e => window.addEventListener(e, reset, { passive: true }))
-    reset()
-    return () => {
-      clearTimeout(timer)
-      events.forEach(e => window.removeEventListener(e, reset))
-    }
-  }, [isUnlocked]) // eslint-disable-line react-hooks/exhaustive-deps
-
   return (
     <div
       ref={shellRef}
@@ -247,7 +218,7 @@ export default function Layout() {
           {isUnlocked && (
             <button
               type="button"
-              onClick={handleLock}
+              onClick={lock}
               className={`${NAV_LINK_BASE} text-gray-500 hover:bg-gray-100 hover:text-gray-700 cursor-pointer w-full text-left`}
               {...tipProps(lockLabel)}
             >

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useQueryClient } from '@tanstack/react-query'
 import { fetchVaultStatus, vaultUnlock, vaultLock } from '../api/vault'
 import { noteUnlockedHere } from '../features/vault/vaultSession'
+import { markStatusLocked } from '../utils/lockedStatus'
 
 // A real default (not null) so any render that happens outside VaultProvider,
 // or in the brief window before it commits, degrades to "vault appears
@@ -85,9 +86,11 @@ export function VaultProvider({ children }) {
   const lock = useCallback(async (scope) => {
     stopIdleTimer()
     try { await vaultLock(scope === 'device' ? 'device' : undefined) } catch { /* ignore network errors on lock */ }
+    await markStatusLocked(queryClient)
     setIsUnlocked(false)
     setIdleWarning(false)
-  }, [stopIdleTimer])
+    queryClient.invalidateQueries({ queryKey: ['vault-status'] })
+  }, [stopIdleTimer, queryClient])
 
   // eslint-disable-next-line react-hooks/refs
   lockRef.current = lock
