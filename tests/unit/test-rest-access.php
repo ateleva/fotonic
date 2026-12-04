@@ -12,6 +12,8 @@ $GLOBALS['t_routes']   = array();
 $GLOBALS['t_sites']    = array();
 $GLOBALS['t_setup']    = true;
 $GLOBALS['t_unlocked'] = true;
+$GLOBALS['t_asked']    = 0;
+$GLOBALS['t_verbs']    = array();
 
 function current_user_can( $c ) { return 'manage_options' === $c && $GLOBALS['t_cap']; }
 function wp_verify_nonce( $n, $a ) { return 'wp_rest' === $a && $n === $GLOBALS['t_nonce']; }
@@ -28,6 +30,9 @@ function register_rest_route( $ns, $route, $args ) {
 	foreach ( $list as $k => $endpoint ) {
 		if ( is_int( $k ) ) {
 			$GLOBALS['t_routes'][] = array( $ns . $route, $endpoint['permission_callback'] ?? null );
+			foreach ( explode( ',', (string) ( $endpoint['methods'] ?? 'GET' ) ) as $verb ) {
+				$GLOBALS['t_verbs'][] = array( trim( $verb ), '/' . $ns . $route, $endpoint['permission_callback'] ?? null );
+			}
 		}
 	}
 }
@@ -38,13 +43,15 @@ class WP_Error {
 }
 class WP_REST_Server { const READABLE = 'GET'; const CREATABLE = 'POST'; const EDITABLE = 'POST, PUT, PATCH'; const DELETABLE = 'DELETE'; const ALLMETHODS = 'GET, POST, PUT, PATCH, DELETE'; }
 class WP_REST_Request {
-	private $h, $p;
-	public function __construct( $headers = array(), $params = array() ) { $this->h = $headers; $this->p = $params; }
+	private $h, $p, $m, $r;
+	public function __construct( $headers = array(), $params = array(), $method = 'GET', $route = '/fotonic/v1/works' ) { $this->h = $headers; $this->p = $params; $this->m = $method; $this->r = $route; }
+	public function get_method() { return $this->m; }
+	public function get_route() { return $this->r; }
 	public function get_header( $k ) { return $this->h[ $k ] ?? null; }
 	public function get_param( $k ) { return $this->p[ $k ] ?? null; }
 }
 class Fotonic_Vault {
-	public static function is_unlocked(): bool { return $GLOBALS['t_unlocked']; }
+	public static function is_unlocked(): bool { $GLOBALS['t_asked']++; return $GLOBALS['t_unlocked']; }
 	public static function is_setup(): bool { return $GLOBALS['t_setup']; }
 }
 
@@ -137,15 +144,57 @@ t_equals( array(), $late, 'filter that grants the capability while authenticatin
 $GLOBALS['t_cap'] = true;
 $filter( true );
 
-// 3. The download still needs the Vault.
-$req = new WP_REST_Request();
+// 3. Authenticated by an add-on, every request also needs the Vault unlocked, except status, unlock and lock.
+$exempt = array(
+	'GET /fotonic/v1/vault/status',
+	'POST /fotonic/v1/vault/unlock',
+	'POST /fotonic/v1/vault/lock',
+	'GET /fotonic/v1/vault/fingerprint',
+	'GET /fotonic/v1/vault/fingerprint/challenge',
+	'POST /fotonic/v1/vault/fingerprint/unlock',
+);
+/** Method and path of every registered endpoint whose permission check allows it. */
+$allowed = function (): array {
+	$out = array();
+	foreach ( $GLOBALS['t_verbs'] as list( $verb, $path, $cb ) ) {
+		if ( true === call_user_func( $cb, new WP_REST_Request( array(), array(), $verb, $path ) ) ) {
+			$out[] = "{$verb} {$path}";
+		}
+	}
+	sort( $out );
+	return $out;
+};
+$sorted = $exempt;
+sort( $sorted );
+$every = array();
+foreach ( $GLOBALS['t_verbs'] as list( $verb, $path ) ) {
+	$every[] = "{$verb} {$path}";
+}
+sort( $every );
+t_equals( array(), array_values( array_diff( $exempt, $every ) ), 'the six pairs open on a locked Vault are registered routes' );
 $GLOBALS['t_unlocked'] = false;
-$locked = Fotonic_REST_API::vault_download_permission( $req );
-t_true( $locked instanceof WP_Error && 423 === $locked->data['status'], 'filter true, Vault locked: the download answers 423' );
+t_equals( $sorted, $allowed(), 'filter true, Vault locked: only the six pairs are allowed' );
+foreach ( array( 'DELETE /fotonic/v1/vault/lock', 'POST /fotonic/v1/vault/status', 'POST /fotonic/v1/vault/reset' ) as $pair ) {
+	list( $verb, $path ) = explode( ' ', $pair );
+	t_equals( false, Fotonic_REST_API::admin_permission( new WP_REST_Request( array(), array(), $verb, $path ) ), "filter true, Vault locked: {$pair} refused" );
+}
+t_equals( false, Fotonic_REST_API::admin_permission(), 'filter true, Vault locked, no request: refused' );
+t_equals( false, Fotonic_REST_API::vault_download_permission( new WP_REST_Request() ), 'filter true, Vault locked: the download is refused' );
 $GLOBALS['t_setup'] = false;
-t_equals( true, Fotonic_REST_API::vault_download_permission( $req ), 'filter true, no Vault: the download is allowed' );
+t_equals( false, Fotonic_REST_API::vault_download_permission( new WP_REST_Request() ), 'filter true, no Vault: refused' );
+t_equals( false, Fotonic_REST_API::admin_permission( new WP_REST_Request() ), '... on the main check too' );
 $GLOBALS['t_setup']    = true;
 $GLOBALS['t_unlocked'] = true;
+t_equals( $every, $allowed(), 'filter true, Vault unlocked: every endpoint is allowed' );
+
+// A filter that leaves or refuses the request never reads the Vault in the gate.
+$GLOBALS['t_asked'] = 0;
+foreach ( array( null, false, 'yes' ) as $value ) {
+	$filter( $value );
+	Fotonic_Rest_Access::decide( new WP_REST_Request() );
+}
+t_equals( 0, $GLOBALS['t_asked'], 'filter null or refusing: the Vault is not asked' );
+$filter( true );
 
 // 4. The filter receives the request, also through data_permission().
 $seen = array();
@@ -165,6 +214,13 @@ t_equals( true, Fotonic_REST_API::data_permission(), 'data_permission() without 
 $_SERVER['HTTP_X_WP_NONCE'] = '';
 t_equals( false, Fotonic_REST_API::admin_permission( new WP_REST_Request() ), 'no nonce: the main check refuses' );
 t_equals( false, Fotonic_REST_API::data_permission( new WP_REST_Request() ), '... and so does the data check' );
+$_SERVER['HTTP_X_WP_NONCE'] = 'good';
+$GLOBALS['t_unlocked']      = false;
+t_equals( true, Fotonic_REST_API::admin_permission( new WP_REST_Request() ), 'no filter, Vault locked: the main check allows as before' );
+$locked = Fotonic_REST_API::vault_download_permission( new WP_REST_Request( array( 'x_wp_nonce' => 'good' ) ) );
+t_true( $locked instanceof WP_Error && 423 === $locked->data['status'], 'no filter, Vault locked: the download still answers 423' );
+$GLOBALS['t_unlocked']      = true;
+$_SERVER['HTTP_X_WP_NONCE'] = '';
 foreach ( array( 'Fotonic_Backup_Loc_REST_API', 'Fotonic_Memory_Card_REST_API', 'Fotonic_Restore_REST_API', 'Fotonic_Trash_REST_API' ) as $class ) {
 	t_equals( true, $class::admin_permission(), "{$class}: capability only, as before" );
 	$GLOBALS['t_cap'] = false;
