@@ -1,8 +1,7 @@
 // Sends a backup file to the server in pieces (the server says how big a piece is, about 2 MB), with a progress
 // callback, a few automatic retries per piece, and a way to carry on from where it stopped.
 //
-// This does not use apiFetch: apiFetch replaces its whole header set when a call passes its own headers, which would
-// drop the nonce, and a piece is raw bytes, not JSON.
+// This does not use apiFetch: a piece is raw bytes, not JSON.
 
 import { authHeaders } from './authHeaders'
 
