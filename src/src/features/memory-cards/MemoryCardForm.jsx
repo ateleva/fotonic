@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useMemoryCard, useCreateMemoryCard, useUpdateMemoryCard, useDeleteMemoryCard } from '../../api/memory-cards'
 import PageHeader from '../../components/PageHeader'
 import FormField from '../../components/FormField'
@@ -10,6 +10,7 @@ import Spinner from '../../components/Spinner'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import Modal from '../../components/Modal'
 import { useState } from 'react'
+import { tooLong, tooLongMessage } from '../../utils/textLimits'
 import { __ } from '../../utils/i18n'
 
 const STATUS_OPTIONS = [
@@ -36,10 +37,13 @@ export default function MemoryCardForm() {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
     defaultValues: { title: '', status: 'free' },
   })
+
+  const titleValue = useWatch({ control, name: 'title' })
 
   // Leaving with changes that are not saved asks first (bar at the top); never after a save or a delete.
   const guard = useLeaveGuard(isDirty)
@@ -97,14 +101,14 @@ export default function MemoryCardForm() {
           label={__('Card Name', 'eleva-crm-for-photographers')}
           htmlFor="title"
           required
-          error={errors.title?.message}
+          error={tooLong(titleValue) ? tooLongMessage() : errors.title?.message}
         >
           <input
             id="title"
             type="text"
             placeholder={__('e.g. SD-A 128GB SanDisk', 'eleva-crm-for-photographers')}
             className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-            {...register('title', { required: __('Card name is required', 'eleva-crm-for-photographers') })}
+            {...register('title', { required: __('Card name is required', 'eleva-crm-for-photographers'), validate: (v) => !tooLong(v) || tooLongMessage() })}
           />
         </FormField>
 

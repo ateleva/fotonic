@@ -1,4 +1,5 @@
 import { Trash2, PlusCircle } from 'lucide-react'
+import TooLongError from '../../components/TooLongError'
 import { __ } from '../../utils/i18n'
 import Button from '../../components/Button'
 import RowReorder from '../../components/RowReorder'
@@ -57,6 +58,7 @@ export default function EventAddressesRepeater({ value = [], onChange }) {
                       className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       placeholder={__('e.g. Church', 'eleva-crm-for-photographers')}
                     />
+                    <TooLongError value={row.label} />
                   </td>
                   <td className="px-3 py-2">
                     <input

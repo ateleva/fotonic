@@ -27,9 +27,22 @@ import { normalizeLink } from '../../utils/link'
 import { mainContactName } from '../../utils/deliveryMessage'
 import DeliveriesSection from './DeliveriesSection'
 import { deliveryRow, isBadLink } from './deliveryRows'
-import { __ } from '../../utils/i18n'
+import NumberField from '../../components/NumberField'
+import { checkNumber, numberLimits } from '../../utils/numberInput'
+import { tooLong, tooLongMessage } from '../../utils/textLimits'
+import { __, sprintf } from '../../utils/i18n'
 import { NO_VAT, computeInstallmentRows, leftToAssign, requiredAmount } from '../../utils/installments'
 import { usePaymentTypes } from '../../api/paymentTypes'
+
+// The numbers of the "Shots and video" section.
+const SHOT_FIELDS = [
+  { name: 'shots_taken', limits: numberLimits.count },
+  { name: 'shots_delivered', limits: numberLimits.count },
+  { name: 'video_gb', limits: numberLimits.gb },
+  { name: 'video_minutes', limits: numberLimits.count },
+]
+
+const badNumber = (value, limits) => checkNumber(value, limits) !== null
 
 const COLOR_PALETTE = [
   { label: 'Default',   hex: '' },
@@ -173,7 +186,7 @@ export default function WorkForm() {
     formState: { errors, isSubmitting, isDirty },
   } = useForm({ defaultValues })
 
-  const [ownerType, ownerId, eventDate, watchedServices, watchedSuppliers, watchedInstallments, shotsTaken, shotsDelivered, watchedCustomerId] = watch([
+  const [ownerType, ownerId, eventDate, watchedServices, watchedSuppliers, watchedInstallments, shotsTaken, shotsDelivered, watchedCustomerId, videoGb, videoMinutes, titleValue, watchedAddresses, watchedFiles] = watch([
     'owner_type',
     'owner_id',
     'event_date',
@@ -183,6 +196,11 @@ export default function WorkForm() {
     'shots_taken',
     'shots_delivered',
     'customer_id',
+    'video_gb',
+    'video_minutes',
+    'title',
+    'event_addresses',
+    'files',
   ])
 
   const deliveredOverTaken = shotsTaken !== '' && shotsDelivered !== ''
@@ -269,6 +287,30 @@ export default function WorkForm() {
         ? __('The installments must add up to the amount they have to cover.', 'eleva-crm-for-photographers')
         : ''
 
+  // A number inside the rows or the shots that cannot be saved as written: the field shows why, this line says where.
+  const shotValues = { shots_taken: shotsTaken, shots_delivered: shotsDelivered, video_gb: videoGb, video_minutes: videoMinutes }
+  const badSections = [
+    (watchedServices ?? []).some((row) => badNumber(row?.price_override, numberLimits.amount))
+      && __('Services Included', 'eleva-crm-for-photographers'),
+    SHOT_FIELDS.some(({ name, limits }) => badNumber(shotValues[name], limits))
+      && __('Shots and video', 'eleva-crm-for-photographers'),
+    (watchedInstallments ?? []).some((row) => badNumber(row?.base, numberLimits.amount))
+      && __('Payments', 'eleva-crm-for-photographers'),
+  ].filter(Boolean)
+  const numbersBlock = badSections.length
+    ? sprintf(__('Correct the numbers marked in red in: %s.', 'eleva-crm-for-photographers'), badSections.join(', '))
+    : ''
+
+  // The same for the texts inside the rows (the title has its own field error).
+  const longSections = [
+    (watchedAddresses ?? []).some((row) => tooLong(row?.label)) && __('Event Details', 'eleva-crm-for-photographers'),
+    (watchedFiles ?? []).some((file) => tooLong(file?.label)) && __('Files', 'eleva-crm-for-photographers'),
+    (watchedInstallments ?? []).some((row) => tooLong(row?.title)) && __('Payments', 'eleva-crm-for-photographers'),
+  ].filter(Boolean)
+  const textsBlock = longSections.length
+    ? sprintf(__('Shorten the texts marked in red in: %s.', 'eleva-crm-for-photographers'), longSections.join(', '))
+    : ''
+
   useEffect(() => {
     setValue('total_price', calc.total)
   }, [calc.total, setValue])
@@ -276,7 +318,7 @@ export default function WorkForm() {
   const mutation = isEdit ? updateWork : createWork
 
   async function onSubmit(data) {
-    if (remindersBlocked || paymentsBlock) {
+    if (remindersBlocked || paymentsBlock || numbersBlock || textsBlock) {
       return
     }
 
@@ -386,14 +428,14 @@ export default function WorkForm() {
                 label={__('Title', 'eleva-crm-for-photographers')}
                 htmlFor="title"
                 required
-                error={errors.title?.message}
+                error={tooLong(titleValue) ? tooLongMessage() : errors.title?.message}
               >
                 <input
                   id="title"
                   type="text"
                   placeholder={__('e.g. Matrimonio Rossi', 'eleva-crm-for-photographers')}
                   className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                  {...register('title', { required: __('Title is required', 'eleva-crm-for-photographers') })}
+                  {...register('title', { required: __('Title is required', 'eleva-crm-for-photographers'), validate: (v) => !tooLong(v) || tooLongMessage() })}
                 />
               </FormField>
             </div>
@@ -609,20 +651,25 @@ export default function WorkForm() {
           <div className="ftnc-fields">
             <div className="ftnc-grid-4">
               {[
-                { name: 'shots_taken', label: __('Shots taken', 'eleva-crm-for-photographers') },
-                { name: 'shots_delivered', label: __('Photos delivered', 'eleva-crm-for-photographers') },
-                { name: 'video_gb', label: __('Video recorded (GB)', 'eleva-crm-for-photographers'), step: '0.01' },
-                { name: 'video_minutes', label: __('Video recorded (minutes)', 'eleva-crm-for-photographers') },
-              ].map(({ name, label, step = '1' }) => (
+                { ...SHOT_FIELDS[0], label: __('Shots taken', 'eleva-crm-for-photographers') },
+                { ...SHOT_FIELDS[1], label: __('Photos delivered', 'eleva-crm-for-photographers') },
+                { ...SHOT_FIELDS[2], label: __('Video recorded (GB)', 'eleva-crm-for-photographers') },
+                { ...SHOT_FIELDS[3], label: __('Video recorded (minutes)', 'eleva-crm-for-photographers') },
+              ].map(({ name, label, limits }) => (
                 <FormField key={name} label={label} htmlFor={name}>
-                  <input
-                    id={name}
-                    type="number"
-                    step={step}
-                    min="0"
-                    inputMode={step === '1' ? 'numeric' : 'decimal'}
-                    className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                    {...register(name)}
+                  <Controller
+                    name={name}
+                    control={control}
+                    render={({ field }) => (
+                      <NumberField
+                        id={name}
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        limits={limits}
+                        className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                    )}
                   />
                 </FormField>
               ))}
@@ -727,6 +774,14 @@ export default function WorkForm() {
           <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2">{paymentsBlock}</p>
         )}
 
+        {numbersBlock && (
+          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{numbersBlock}</p>
+        )}
+
+        {textsBlock && (
+          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{textsBlock}</p>
+        )}
+
         {mutation.error && (
           <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
             {mutation.error.message ?? __('An error occurred. Please try again.', 'eleva-crm-for-photographers')}
@@ -734,7 +789,7 @@ export default function WorkForm() {
         )}
 
         <div className="flex items-center gap-3 pt-2">
-          <Button type="submit" disabled={isSubmitting || mutation.isPending || remindersBlocked || !!paymentsBlock}>
+          <Button type="submit" disabled={isSubmitting || mutation.isPending || remindersBlocked || !!paymentsBlock || !!numbersBlock || !!textsBlock}>
             {mutation.isPending
               ? __('Saving...', 'eleva-crm-for-photographers')
               : isEdit

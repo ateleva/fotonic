@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, useWatch, Controller } from 'react-hook-form'
 import {
   useBackupLocation, useCreateBackupLocation, useUpdateBackupLocation, useDeleteBackupLocation,
 } from '../../api/backup-locations'
@@ -11,6 +11,7 @@ import Button from '../../components/Button'
 import Spinner from '../../components/Spinner'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { formatDate } from '../../utils/date'
+import { tooLong, tooLongMessage } from '../../utils/textLimits'
 import { __ } from '../../utils/i18n'
 import { titleOr } from '../../utils/titles'
 
@@ -77,6 +78,8 @@ export default function BackupLocationForm() {
     defaultValues: { title: '', type: '', capacity: '', status: 'active', notes: '' },
   })
 
+  const titleValue = useWatch({ control, name: 'title' })
+
   // Leaving with changes that are not saved asks first (bar at the top); never after a save or a delete.
   const guard = useLeaveGuard(isDirty)
 
@@ -128,13 +131,13 @@ export default function BackupLocationForm() {
         />
 
         <form onSubmit={handleSubmit(onSubmit)} className="ftnc-fields">
-          <FormField label={__('Name', 'eleva-crm-for-photographers')} htmlFor="title" required error={errors.title?.message}>
+          <FormField label={__('Name', 'eleva-crm-for-photographers')} htmlFor="title" required error={tooLong(titleValue) ? tooLongMessage() : errors.title?.message}>
             <input
               id="title"
               type="text"
               placeholder={__('e.g. Synology NAS, office', 'eleva-crm-for-photographers')}
               className={INPUT}
-              {...register('title', { required: __('Name is required', 'eleva-crm-for-photographers') })}
+              {...register('title', { required: __('Name is required', 'eleva-crm-for-photographers'), validate: (v) => !tooLong(v) || tooLongMessage() })}
             />
           </FormField>
 

@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Trash2, PlusCircle, ChevronLeft, ChevronRight } from 'lucide-react'
+import TooLongError from '../../components/TooLongError'
 import { __, sprintf } from '../../utils/i18n'
 import Button from '../../components/Button'
 import RowReorder from '../../components/RowReorder'
 import { moveRow } from '../../utils/moveRow'
 import Switch from '../../components/Switch'
+import NumberField from '../../components/NumberField'
+import { numberLimits } from '../../utils/numberInput'
 import { usePaymentTypes } from '../../api/paymentTypes'
 import { computeInstallmentRows, eur, leftToAssign, newInstallment, pctForType, NO_VAT } from '../../utils/installments'
 
@@ -167,6 +170,7 @@ export default function InstallmentsRepeater({ value = [], onChange, required = 
                       className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       placeholder={__('e.g. Deposit', 'eleva-crm-for-photographers')}
                     />
+                    <TooLongError value={row.title} />
                   </div>
                 </div>
 
@@ -174,14 +178,14 @@ export default function InstallmentsRepeater({ value = [], onChange, required = 
                 <div className="grid gap-3 items-end" style={{ gridTemplateColumns: showTaxable ? '1fr auto' : '1fr' }}>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">{__('Share of services (€)', 'eleva-crm-for-photographers')}</label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
+                    <NumberField
+                      id={`installment-base-${index}`}
                       value={row.base ?? ''}
-                      onChange={(e) => updateRow(index, 'base', e.target.value)}
-                      className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      onChange={(val) => updateRow(index, 'base', val)}
+                      limits={numberLimits.amount}
+                      pad={2}
                       placeholder="0.00"
+                      aria-label={__('Share of services (€)', 'eleva-crm-for-photographers')}
                     />
                   </div>
                   {showTaxable && (

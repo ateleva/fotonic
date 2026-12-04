@@ -4601,3 +4601,63 @@ msgstr "Testo incollato più pulito"
 
 msgid "Text you paste into the notes of a work no longer brings the colours and fonts of the page it comes from. Bold, underline, lists, links and tables stay."
 msgstr "Il testo che incolli nelle note di un lavoro non porta più i colori e i caratteri della pagina di origine. Restano grassetto, sottolineato, elenchi, link e tabelle."
+
+msgid "Correct the numbers marked in red in: %s."
+msgstr "Correggi i numeri segnati in rosso in: %s."
+
+msgid "Decrease by one"
+msgstr "Diminuisci di uno"
+
+msgid "Increase by one"
+msgstr "Aumenta di uno"
+
+msgid "Enter a number from %1$s to %2$s."
+msgstr "Inserisci un numero da %1$s a %2$s."
+
+msgid "Enter a whole number."
+msgstr "Inserisci un numero intero."
+
+msgid "Fill in this field."
+msgstr "Compila questo campo."
+
+msgid "This is not a number."
+msgstr "Questo non è un numero."
+
+msgid "Use at most %s decimals."
+msgstr "Usa al massimo %s decimali."
+
+msgid "Use at most %s characters."
+msgstr "Usa al massimo %s caratteri."
+
+msgid "Shorten the names marked in red."
+msgstr "Accorcia i nomi segnati in rosso."
+
+msgid "Shorten the texts marked in red in: %s."
+msgstr "Accorcia i testi segnati in rosso in: %s."
+
+msgid "Percentage"
+msgstr "Percentuale"
+
+msgid "%1$s: enter a number from %2$s to %3$s."
+msgstr "%1$s: inserisci un numero da %2$s a %3$s."
+
+msgid "%s: this is not a number."
+msgstr "%s: questo non è un numero."
+
+msgid "%s: enter a whole number."
+msgstr "%s: inserisci un numero intero."
+
+msgid "%1$s: use at most %2$s decimals."
+msgstr "%1$s: usa al massimo %2$s decimali."
+
+msgid "%s: fill in this field."
+msgstr "%s: compila questo campo."
+
+msgid "%1$s: use at most %2$s characters."
+msgstr "%1$s: usa al massimo %2$s caratteri."
+
+msgid "%s: this date does not exist."
+msgstr "%s: questa data non esiste."
+
+msgid "%s: enter a time from 00:00 to 23:59."
+msgstr "%s: inserisci un orario da 00:00 a 23:59."

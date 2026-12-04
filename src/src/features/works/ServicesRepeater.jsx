@@ -3,6 +3,8 @@ import Button from '../../components/Button'
 import RowReorder from '../../components/RowReorder'
 import { moveRow } from '../../utils/moveRow'
 import SearchSelect from '../../components/SearchSelect'
+import NumberField from '../../components/NumberField'
+import { numberLimits } from '../../utils/numberInput'
 import { __ } from '../../utils/i18n'
 
 const emptyRow = () => ({
@@ -54,7 +56,7 @@ export default function ServicesRepeater({ value = [], onChange, services = [] }
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase">{__('Service', 'eleva-crm-for-photographers')}</th>
-                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase w-32">{__('Price (€)', 'eleva-crm-for-photographers')}</th>
+                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase w-48">{__('Price (€)', 'eleva-crm-for-photographers')}</th>
                 <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase">{__('Notes', 'eleva-crm-for-photographers')}</th>
                 <th className="px-3 py-2 w-28"></th>
               </tr>
@@ -75,14 +77,14 @@ export default function ServicesRepeater({ value = [], onChange, services = [] }
                   </td>
                   <td className="px-3 py-2">
                     <span className="ftnc-cell-label">{__('Price (€)', 'eleva-crm-for-photographers')}</span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
+                    <NumberField
+                      id={`service-price-${index}`}
                       value={row.price_override}
-                      onChange={(e) => updateRow(index, 'price_override', e.target.value)}
-                      className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      onChange={(val) => updateRow(index, 'price_override', val)}
+                      limits={numberLimits.amount}
+                      pad={2}
                       placeholder="0.00"
+                      aria-label={__('Price (€)', 'eleva-crm-for-photographers')}
                     />
                   </td>
                   <td className="px-3 py-2">

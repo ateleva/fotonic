@@ -63,6 +63,8 @@ require_once FOTONIC_DIR . 'includes/class-trash.php';
 require_once FOTONIC_DIR . 'includes/class-trash-rest-api.php';
 require_once FOTONIC_DIR . 'includes/class-payments.php';
 require_once FOTONIC_DIR . 'includes/class-lead-sources.php';
+require_once FOTONIC_DIR . 'includes/class-input-check.php';
+require_once FOTONIC_DIR . 'includes/class-input-guard.php';
 require_once FOTONIC_DIR . 'includes/class-rest-api.php';
 require_once FOTONIC_DIR . 'includes/class-whats-new.php';
 require_once FOTONIC_DIR . 'includes/class-help.php';
@@ -83,6 +85,8 @@ add_action( 'init', [ 'Fotonic_Memory_Card_CPT', 'register' ] );
 add_action( 'init', [ 'Fotonic_Memory_Card_CPT', 'ensure_card_status_terms' ], 20 );
 add_action( 'init', [ 'Fotonic_Backup_Loc_CPT', 'register' ] );
 add_action( 'rest_api_init', [ 'Fotonic_REST_API', 'register_routes' ] );
+// Numbers, texts, dates and times that cannot be saved as written are refused before the handlers.
+Fotonic_Input_Guard::init();
 add_action( 'rest_api_init', [ 'Fotonic_Memory_Card_REST_API', 'register_routes' ] );
 add_action( 'rest_api_init', [ 'Fotonic_Backup_Loc_REST_API', 'register_routes' ] );
 add_action( 'rest_api_init', [ 'Fotonic_Restore_REST_API', 'register_routes' ] );

@@ -5675,3 +5675,83 @@ msgstr ""
 #: includes/class-whats-new.php:66
 msgid "Text you paste into the notes of a work no longer brings the colours and fonts of the page it comes from. Bold, underline, lists, links and tables stay."
 msgstr ""
+
+#: src/src/features/works/WorkForm.jsx:297
+msgid "Correct the numbers marked in red in: %s."
+msgstr ""
+
+#: src/src/utils/numberMessage.js:16
+msgid "Fill in this field."
+msgstr ""
+
+#: src/src/utils/numberMessage.js:17
+msgid "This is not a number."
+msgstr ""
+
+#: src/src/utils/numberMessage.js:20
+msgid "Enter a whole number."
+msgstr ""
+
+#: src/src/utils/numberMessage.js:21
+msgid "Use at most %s decimals."
+msgstr ""
+
+#: src/src/utils/numberMessage.js:23
+msgid "Enter a number from %1$s to %2$s."
+msgstr ""
+
+#: src/src/components/NumberField.jsx:52
+msgid "Decrease by one"
+msgstr ""
+
+#: src/src/components/NumberField.jsx:72
+msgid "Increase by one"
+msgstr ""
+
+#: src/src/features/customers/CustomerForm.jsx:338
+msgid "Shorten the names marked in red."
+msgstr ""
+
+#: src/src/features/works/WorkForm.jsx:311
+msgid "Shorten the texts marked in red in: %s."
+msgstr ""
+
+#: src/src/utils/textLimits.js:13
+msgid "Use at most %s characters."
+msgstr ""
+
+#: includes/class-input-guard.php:129
+msgid "Percentage"
+msgstr ""
+
+#: includes/class-input-guard.php:151
+msgid "%1$s: enter a number from %2$s to %3$s."
+msgstr ""
+
+#: includes/class-input-guard.php:154
+msgid "%s: this is not a number."
+msgstr ""
+
+#: includes/class-input-guard.php:158
+msgid "%s: enter a whole number."
+msgstr ""
+
+#: includes/class-input-guard.php:161
+msgid "%1$s: use at most %2$s decimals."
+msgstr ""
+
+#: includes/class-input-guard.php:164
+msgid "%s: fill in this field."
+msgstr ""
+
+#: includes/class-input-guard.php:167
+msgid "%1$s: use at most %2$s characters."
+msgstr ""
+
+#: includes/class-input-guard.php:170
+msgid "%s: this date does not exist."
+msgstr ""
+
+#: includes/class-input-guard.php:173
+msgid "%s: enter a time from 00:00 to 23:59."
+msgstr ""
