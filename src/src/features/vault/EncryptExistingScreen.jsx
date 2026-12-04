@@ -5,6 +5,7 @@ import { useVault } from '../../context/VaultContext'
 import { encryptExistingStep, pauseEncrypt, cancelEncrypt } from '../../api/vault'
 import { PHASES, stepIndex, etaParts, mergeEncrypt } from '../../utils/vaultFlow'
 import Button from '../../components/Button'
+import LongJobNotice from '../../components/LongJobNotice'
 import { __, sprintf } from '../../utils/i18n'
 import GateScreen, { GateCard } from '../../components/GateScreen'
 
@@ -210,6 +211,8 @@ export default function EncryptExistingScreen({ encrypt, onDismiss }) {
                 <span>{percent}% {etaText(encrypt?.eta_seconds)}</span>
               </div>
             </div>
+
+            {driving && !isError && <LongJobNotice percent={percent} etaSeconds={encrypt?.eta_seconds} />}
 
             <p className="text-xs text-gray-500">
               {__('Keep this window open and do not make changes while it runs.', 'eleva-crm-for-photographers')}

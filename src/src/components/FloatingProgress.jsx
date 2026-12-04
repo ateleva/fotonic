@@ -5,7 +5,7 @@ import Button from './Button'
  * long job, with a button to pause or resume it. It must be rendered inside #fotonic-app-root: the
  * Tailwind classes are scoped to that root.
  */
-export default function FloatingProgress({ title, detail, percent = 0, actionLabel, onAction, busy = false }) {
+export default function FloatingProgress({ title, detail, percent = 0, actionLabel, onAction, busy = false, children = null }) {
   const pct = Math.max(0, Math.min(100, Math.round(percent)))
   return (
     <div
@@ -21,6 +21,7 @@ export default function FloatingProgress({ title, detail, percent = 0, actionLab
         <div className="h-full rounded-full bg-fotonic-primary transition-all" style={{ width: pct + '%' }} />
       </div>
       {detail && <p className="mt-2 text-xs text-gray-500">{detail}</p>}
+      {children}
       {onAction && (
         <div className="mt-3 flex justify-end">
           <Button size="sm" variant="secondary" onClick={onAction} disabled={busy}>

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useVault } from '../../context/VaultContext'
 import { runRestore, undoRestore } from '../../api/restore'
+import LongJobNotice from '../../components/LongJobNotice'
 import FloatingProgress from '../../components/FloatingProgress'
 import { __ } from '../../utils/i18n'
 import {
@@ -102,7 +103,9 @@ export default function RestoreHost() {
         actionLabel={__('Pause', 'eleva-crm-for-photographers')}
         onAction={() => toggle(actions.pause)}
         busy={working}
-      />
+      >
+        <LongJobNotice key="running" percent={percent} etaSeconds={job.eta_seconds || null} className="mt-2" />
+      </FloatingProgress>
     )
   }
   if (job.status === 'paused') {
@@ -123,7 +126,9 @@ export default function RestoreHost() {
         title={__('Undoing the restore', 'eleva-crm-for-photographers')}
         detail={__('Please wait. Your data is being put back as it was.', 'eleva-crm-for-photographers')}
         percent={percent}
-      />
+      >
+        <LongJobNotice key="undoing" percent={percent} etaSeconds={job.eta_seconds || null} className="mt-2" />
+      </FloatingProgress>
     )
   }
   if (job.status === 'error' || job.status === 'expired') {

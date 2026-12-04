@@ -36,9 +36,10 @@ class Fotonic_Vault {
 
 	const COOKIE_NAME  = 'fotonic_vault_session';
 	const COOKIE_EXPIRY = 86400; // 24 hours in seconds.
+	const IDLE_EXPIRY   = 900;   // 15 minutes without activity, checked on the server: a closed tab or browser locks too.
 	const CIPHER        = 'aes-256-gcm';
 	const OPTION_EPOCH  = 'fotonic_vault_epoch';        // hex(16 random bytes): every session cookie carries it, a new value locks every browser and device.
-	const COOKIE_PLAIN  = 88;                           // MK[32] || binding[32] || epoch[16] || issued-at[8].
+	const COOKIE_PLAIN  = 96;                           // MK[32] || binding[32] || epoch[16] || issued-at[8] || last-activity[8].
 
 	// ---------------------------------------------------------------------------
 	// Option keys
@@ -825,19 +826,46 @@ class Fotonic_Vault {
 	 * Return the raw 32-byte Master Key (MK) from the session cookie, or null if
 	 * the vault is locked or the cookie is invalid / tampered.
 	 *
-	 * Cookie format: base64( nonce[12] || GCM-tag[16] || AES-256-GCM-ciphertext[32] )
+	 * Cookie format: base64( nonce[12] || GCM-tag[16] || AES-256-GCM-ciphertext[96] )
 	 *
 	 * @return string|null Raw binary MK, or null.
 	 */
 	public static function get_session_key(): ?string {
+		$session = self::read_session();
+		return null === $session ? null : $session['key'];
+	}
+
+	/**
+	 * Report activity: re-issue the cookie with a new last-activity stamp. The issue time (24 hour limit) and the
+	 * epoch of the RECEIVED cookie are kept, so a global lock that happens meanwhile still refuses the new one.
+	 *
+	 * @param int $idle Seconds since the last activity in the browser.
+	 * @return bool False when the session is already locked or expired: it cannot be revived.
+	 */
+	public static function touch( int $idle ): bool {
+		$session = self::read_session();
+		if ( null === $session ) {
+			return false;
+		}
+		$last = max( $session['last'], time() - max( 0, $idle ) ); // An older report (another tab) never moves it back.
+		self::set_session_cookie( $session['key'], $session['issued'], $last, $session['epoch'] );
+		return true;
+	}
+
+	/**
+	 * Parse and check the session cookie.
+	 *
+	 * @return array|null { key, epoch, issued, last }, or null when locked.
+	 */
+	private static function read_session(): ?array {
 		if ( empty( $_COOKIE[ self::COOKIE_NAME ] ) ) {
 			return null;
 		}
 
 		$blob = base64_decode( sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE_NAME ] ) ), true );
 
-		// 12-byte nonce + 16-byte GCM tag + 88-byte plaintext (MK[32] || binding[32] || epoch[16] || issued-at[8]).
-		// A cookie from before the epoch existed (64-byte plaintext) is shorter: it counts as locked.
+		// 12-byte nonce + 16-byte GCM tag + 96-byte plaintext (MK[32] || binding[32] || epoch[16] || issued-at[8] || last-activity[8]).
+		// A cookie from before the epoch existed (64-byte plaintext) or before the activity stamp (88) is shorter: it counts as locked.
 		if ( false === $blob || strlen( $blob ) !== 28 + self::COOKIE_PLAIN ) {
 			return null;
 		}
@@ -858,6 +886,7 @@ class Fotonic_Vault {
 		$bind   = substr( $plain, 32, 32 );
 		$epoch  = substr( $plain, 64, 16 );
 		$issued = (int) unpack( 'J', substr( $plain, 80, 8 ) )[1];
+		$last   = (int) unpack( 'J', substr( $plain, 88, 8 ) )[1];
 
 		// Reject cookies minted under a different WP login session / user.
 		if ( ! hash_equals( self::session_binding(), $bind ) ) {
@@ -876,7 +905,17 @@ class Fotonic_Vault {
 			return null;
 		}
 
-		return $key;
+		// And so is the inactivity: nothing renews the stamp when the tab or the browser is closed.
+		if ( $last < $issued || $last > $now + 300 || $now - $last > self::IDLE_EXPIRY ) {
+			return null;
+		}
+
+		return array(
+			'key'    => $key,
+			'epoch'  => $epoch,
+			'issued' => $issued,
+			'last'   => $last,
+		);
 	}
 
 	// ---------------------------------------------------------------------------
@@ -1010,17 +1049,23 @@ class Fotonic_Vault {
 	/**
 	 * Encrypt MK with the server secret and write the cookie.
 	 *
-	 * Cookie value: base64( nonce[12] || GCM-tag[16] || AES-256-GCM( MK || binding || epoch || issued-at, hash(AUTH_KEY) ) )
+	 * Cookie value: base64( nonce[12] || GCM-tag[16] || AES-256-GCM( MK || binding || epoch || issued-at || last-activity, hash(AUTH_KEY) ) )
 	 *
-	 * @param string $key 32-byte MK.
+	 * The three optional parts are passed only by touch(), which keeps what the received cookie said.
+	 *
+	 * @param string      $key    32-byte MK.
+	 * @param int|null    $issued Issue time; now when null.
+	 * @param int|null    $last   Last activity; the issue time when null.
+	 * @param string|null $epoch  16 raw bytes; the current epoch when null.
 	 * @return void
 	 */
-	private static function set_session_cookie( string $key ): void {
+	private static function set_session_cookie( string $key, ?int $issued = null, ?int $last = null, ?string $epoch = null ): void {
 		$server_key = hash( 'sha256', self::server_secret(), true );
 		$iv         = random_bytes( 12 );
 		$tag        = '';
 		// Bind the session to the current WP login: MK[32] || binding[32].
-		$plain      = $key . self::session_binding() . self::epoch( true ) . pack( 'J', time() );
+		$issued     = null === $issued ? time() : $issued;
+		$plain      = $key . self::session_binding() . ( null === $epoch ? self::epoch( true ) : $epoch ) . pack( 'J', $issued ) . pack( 'J', null === $last ? $issued : $last );
 		$ciphertext = openssl_encrypt( $plain, self::CIPHER, $server_key, OPENSSL_RAW_DATA, $iv, $tag, '', 16 );
 
 		if ( false === $ciphertext ) {
@@ -1028,7 +1073,7 @@ class Fotonic_Vault {
 		}
 
 		$value = base64_encode( $iv . $tag . $ciphertext );
-		self::send_cookie( $value, time() + self::COOKIE_EXPIRY );
+		self::send_cookie( $value, $issued + self::COOKIE_EXPIRY );
 	}
 
 	/**

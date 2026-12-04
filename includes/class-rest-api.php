@@ -77,6 +77,12 @@ class Fotonic_REST_API {
 			'permission_callback' => [ __CLASS__, 'admin_permission' ],
 		] );
 
+		register_rest_route( self::REST_NAMESPACE, '/vault/touch', [
+			'methods'             => \WP_REST_Server::CREATABLE,
+			'callback'            => [ __CLASS__, 'vault_touch' ],
+			'permission_callback' => [ __CLASS__, 'admin_permission' ],
+		] );
+
 		register_rest_route( self::REST_NAMESPACE, '/vault/status', [
 			'methods'             => \WP_REST_Server::READABLE,
 			'callback'            => [ __CLASS__, 'vault_status' ],
@@ -725,6 +731,18 @@ class Fotonic_REST_API {
 		}
 		self::audit_log( $everywhere ? 'vault_lock_everywhere' : 'vault_lock' );
 		return new \WP_REST_Response( [ 'locked' => true ], 200 );
+	}
+
+	/**
+	 * POST /vault/touch { idle: seconds since the last activity in the browser }
+	 * The only request that postpones the 15 minute inactivity limit; vault/status never does.
+	 * Returns: { unlocked: true }, or 423 when the session is already locked or expired.
+	 */
+	public static function vault_touch( \WP_REST_Request $req ): \WP_REST_Response {
+		if ( ! Fotonic_Vault::touch( (int) $req->get_param( 'idle' ) ) ) {
+			return self::vault_locked_response();
+		}
+		return new \WP_REST_Response( [ 'unlocked' => true ], 200 );
 	}
 
 	/**
