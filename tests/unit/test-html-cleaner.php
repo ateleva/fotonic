@@ -3,7 +3,8 @@
 ob_start();
 require __DIR__ . '/../lib/assert.php';
 
-define( 'ABSPATH', dirname( __DIR__, 5 ) . '/' );
+// FTNC_WP_DIR points at a WordPress root when the plugin is checked out outside one.
+define( 'ABSPATH', rtrim( getenv( 'FTNC_WP_DIR' ) ?: dirname( __DIR__, 5 ), '/' ) . '/' );
 define( 'WPINC', 'wp-includes' );
 function wp_allowed_protocols() { return [ 'http', 'https', 'mailto', 'tel' ]; }
 function get_option( $name, $default = false ) { return 'blog_charset' === $name ? 'UTF-8' : $default; }
