@@ -58,6 +58,14 @@ class Fotonic_Whats_New {
 	private static function free_entries(): array {
 		return [
 			[
+				'id'      => '1.8.5:works-numbers',
+				'plugin'  => 'free',
+				'since'   => '1.8.5',
+				'section' => 'works',
+				'title'   => __( 'Numbers are read as you write them', 'eleva-crm-for-photographers' ),
+				'body'    => __( 'Amounts you type or paste with a comma are now read correctly. If a value cannot be saved, a red message under the field tells you why.', 'eleva-crm-for-photographers' ),
+			],
+			[
 				'id'      => '1.8.4:works-pasted-text',
 				'plugin'  => 'free',
 				'since'   => '1.8.4',

@@ -5755,3 +5755,11 @@ msgstr ""
 #: includes/class-input-guard.php:173
 msgid "%s: enter a time from 00:00 to 23:59."
 msgstr ""
+
+#: includes/class-whats-new.php:65
+msgid "Numbers are read as you write them"
+msgstr ""
+
+#: includes/class-whats-new.php:66
+msgid "Amounts you type or paste with a comma are now read correctly. If a value cannot be saved, a red message under the field tells you why."
+msgstr ""

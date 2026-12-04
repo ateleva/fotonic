@@ -4661,3 +4661,9 @@ msgstr "%s: questa data non esiste."
 
 msgid "%s: enter a time from 00:00 to 23:59."
 msgstr "%s: inserisci un orario da 00:00 a 23:59."
+
+msgid "Numbers are read as you write them"
+msgstr "I numeri si leggono come li scrivi"
+
+msgid "Amounts you type or paste with a comma are now read correctly. If a value cannot be saved, a red message under the field tells you why."
+msgstr "Gli importi che scrivi o incolli con la virgola ora vengono letti correttamente. Se un valore non si può salvare, un messaggio rosso sotto il campo ti spiega perché."
