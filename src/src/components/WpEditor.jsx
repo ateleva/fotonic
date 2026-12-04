@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { shouldPushValue, shouldReport, pushKnown, ackKnown, receiveKnown, knownAfterSet } from './editorSync'
+import { pasteSettings, EDITOR_FORMATS } from './pasteClean'
 
 const EDITOR_ID = 'ftnc_work_notes_mce'
 
@@ -83,8 +84,11 @@ export default function WpEditor({ value = '', onChange }) {
       height: 280,
       menubar: false,
       branding: false,
-      plugins: 'lists link',
+      plugins: 'lists link paste',
       toolbar: 'bold italic underline | bullist numlist | link | removeformat',
+      formats: EDITOR_FORMATS,
+      // Pasted and dropped text loses the styles of where it came from (see pasteClean.js).
+      ...pasteSettings({ allowTables: true }),
       content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; margin: 8px; }',
       setup(editor) {
         instance = editor

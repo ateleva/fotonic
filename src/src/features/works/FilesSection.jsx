@@ -6,6 +6,8 @@ import { moveRow } from '../../utils/moveRow'
 import Modal from '../../components/Modal'
 import FilePreviewModal from '../../components/FilePreviewModal'
 import { fetchFileBlob, uploadWorkFile } from '../../api/files'
+import TooLongError from '../../components/TooLongError'
+import { tooLong } from '../../utils/textLimits'
 import { __, sprintf } from '../../utils/i18n'
 
 // What the file picker offers; the server checks the real content again.
@@ -172,7 +174,7 @@ export default function FilesSection({ value = [], onChange }) {
   function submitLink(e) {
     e.preventDefault()
     const url = linkUrl.trim()
-    if (!url) return
+    if (!url || tooLong(linkLabel.trim())) return
     onChange([...value, { type: 'link', url, label: linkLabel.trim() }])
     setLinkUrl('')
     setLinkLabel('')
@@ -253,6 +255,7 @@ export default function FilesSection({ value = [], onChange }) {
                           </button>
                         </div>
                       )}
+                      <TooLongError value={editingIdx === index ? labelDraft : file.label} />
                     </td>
                     <td className="px-4 py-2 text-gray-500 text-xs">
                       {isLink ? `${__('Link', 'eleva-crm-for-photographers')} · ${hostnameOf(file.url)}` : file.mime}
@@ -365,6 +368,7 @@ export default function FilesSection({ value = [], onChange }) {
               placeholder={__('e.g. Contract', 'eleva-crm-for-photographers')}
               className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
+            <TooLongError value={linkLabel.trim()} />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" size="sm" onClick={() => setLinkFormOpen(false)}>

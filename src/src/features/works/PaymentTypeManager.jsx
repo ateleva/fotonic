@@ -9,6 +9,8 @@ import {
 import Button from '../../components/Button'
 import Modal from '../../components/Modal'
 import ConfirmDialog from '../../components/ConfirmDialog'
+import TooLongError from '../../components/TooLongError'
+import { tooLong } from '../../utils/textLimits'
 import { __ } from '../../utils/i18n'
 
 // Pro: a switch on the payment type for the extra percentage added to the rows that use it (Rivalsa INPS).
@@ -59,6 +61,7 @@ export default function PaymentTypeManager({ open, onClose }) {
     e.preventDefault()
     const label = addName.trim()
     if (!label) { setAddError(__('Name is required.', 'eleva-crm-for-photographers')); return }
+    if (tooLong(label)) return
     createMutation.mutate(RivalsaTypeField ? { label, surcharge_pct: addPct } : label, {
       onSuccess: () => { setAddName(''); setAddPct(0); setAddError(null) },
       onError: (err) => setAddError(err?.message ?? __('Error adding type.', 'eleva-crm-for-photographers')),
@@ -69,6 +72,7 @@ export default function PaymentTypeManager({ open, onClose }) {
     e.preventDefault()
     const label = editName.trim()
     if (!label) { setEditError(__('Name is required.', 'eleva-crm-for-photographers')); return }
+    if (tooLong(label)) return
     updateMutation.mutate(RivalsaTypeField ? { id: editId, label, surcharge_pct: editPct } : { id: editId, label }, {
       onSuccess: () => cancelEdit(),
       onError: (err) => setEditError(err?.message ?? __('Error updating type.', 'eleva-crm-for-photographers')),
@@ -90,7 +94,7 @@ export default function PaymentTypeManager({ open, onClose }) {
             {RivalsaTypeField && window.FotonicApp?.features?.surcharge && (
               <RivalsaTypeField value={addPct} onChange={setAddPct} />
             )}
-            <Button type="submit" variant="primary" size="sm" disabled={createMutation.isPending}>
+            <Button type="submit" variant="primary" size="sm" disabled={createMutation.isPending || tooLong(addName.trim())}>
               {createMutation.isPending
                 ? <Loader size={13} className="animate-spin" />
                 : <PlusCircle size={13} />}
@@ -98,6 +102,7 @@ export default function PaymentTypeManager({ open, onClose }) {
             </Button>
             {addError && <span className="text-red-600 text-xs">{addError}</span>}
           </form>
+          <TooLongError value={addName.trim()} />
 
           {/* List */}
           {isLoading ? (
@@ -123,6 +128,7 @@ export default function PaymentTypeManager({ open, onClose }) {
                           <RivalsaTypeField value={editPct} onChange={setEditPct} />
                         )}
                         {editError && <span className="text-red-600 text-xs">{editError}</span>}
+                        <TooLongError value={editName.trim()} />
                       </form>
                     ) : (
                       // t.label is admin-editable data (fotonic_payment_types option), already
@@ -138,7 +144,7 @@ export default function PaymentTypeManager({ open, onClose }) {
                   <div className="flex items-center gap-1.5 ml-3 shrink-0">
                     {editId === t.id ? (
                       <>
-                        <Button variant="primary" size="sm" onClick={handleUpdate} disabled={updateMutation.isPending}>
+                        <Button variant="primary" size="sm" onClick={handleUpdate} disabled={updateMutation.isPending || tooLong(editName.trim())}>
                           <Check size={13} />
                           {__('Save', 'eleva-crm-for-photographers')}
                         </Button>

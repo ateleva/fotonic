@@ -16,6 +16,7 @@ import PeopleRepeater from './PeopleRepeater'
 import LeadSourceFields from './LeadSourceFields'
 import { takesLeadDetail } from '../../utils/leadSources'
 import SectionHeading from '../../components/SectionHeading'
+import { tooLong, tooLongMessage } from '../../utils/textLimits'
 import { __, sprintf } from '../../utils/i18n'
 import { firstInvalidEmail, invalidEmailIndexes } from '../../utils/email'
 import { titleOr } from '../../utils/titles'
@@ -190,6 +191,9 @@ export default function CustomerForm() {
   })
 
   const leadSource = useWatch({ control, name: 'lead_source' })
+  const titleValue = useWatch({ control, name: 'title' })
+  const peopleValue = useWatch({ control, name: 'people' })
+  const longName = (peopleValue ?? []).some((p) => tooLong(p?.first_name) || tooLong(p?.last_name))
 
   // Leaving with changes that are not saved asks first (bar at the top); never after a save or a delete.
   const guard = useLeaveGuard(isDirty)
@@ -226,6 +230,7 @@ export default function CustomerForm() {
   const mutationError = mutation.error
 
   async function onSubmit(data) {
+    if (longName) return
     // An address without "@" or without a final extension would be emptied on save: ask for a valid one.
     const badEmail = firstInvalidEmail(data.people)
     if (badEmail !== null) {
@@ -290,14 +295,14 @@ export default function CustomerForm() {
             label={__('Title', 'eleva-crm-for-photographers')}
             htmlFor="title"
             required
-            error={errors.title?.message}
+            error={tooLong(titleValue) ? tooLongMessage() : errors.title?.message}
           >
             <input
               id="title"
               type="text"
               placeholder={__('e.g. Elisa & Edoardo', 'eleva-crm-for-photographers')}
               className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-              {...register('title', { required: __('Title is required', 'eleva-crm-for-photographers') })}
+              {...register('title', { required: __('Title is required', 'eleva-crm-for-photographers'), validate: (v) => !tooLong(v) || tooLongMessage() })}
             />
           </FormField>
           </div>
@@ -328,6 +333,12 @@ export default function CustomerForm() {
           </p>
         )}
 
+        {longName && (
+          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+            {__('Shorten the names marked in red.', 'eleva-crm-for-photographers')}
+          </p>
+        )}
+
         {mutationError && (
           <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
             {mutationError.message ?? __('An error occurred. Please try again.', 'eleva-crm-for-photographers')}
@@ -337,7 +348,7 @@ export default function CustomerForm() {
         <div className="flex items-center gap-3 pt-2">
           <Button
             type="submit"
-            disabled={isSubmitting || mutation.isPending}
+            disabled={isSubmitting || mutation.isPending || longName}
           >
             {mutation.isPending ? __('Saving...', 'eleva-crm-for-photographers') : isEdit ? __('Update Customer', 'eleva-crm-for-photographers') : __('Create Customer', 'eleva-crm-for-photographers')}
           </Button>

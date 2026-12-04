@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch, Controller } from 'react-hook-form'
 import { useService, useCreateService, useUpdateService, useDeleteService } from '../../api/services'
 import { apiFetch } from '../../api/client'
 import PageHeader from '../../components/PageHeader'
@@ -11,6 +11,10 @@ import Spinner from '../../components/Spinner'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import Modal from '../../components/Modal'
 import BlockedReason from '../../components/BlockedReason'
+import NumberField from '../../components/NumberField'
+import { numberMessage } from '../../utils/numberMessage'
+import { checkNumber, numberLimits } from '../../utils/numberInput'
+import { tooLong, tooLongMessage } from '../../utils/textLimits'
 import { __ } from '../../utils/i18n'
 
 export default function ServiceForm() {
@@ -50,10 +54,13 @@ export default function ServiceForm() {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
     defaultValues: { title: '', base_price: '', notes: '' },
   })
+
+  const titleValue = useWatch({ control, name: 'title' })
 
   // Leaving with changes that are not saved asks first (bar at the top); never after a save or a delete.
   const guard = useLeaveGuard(isDirty)
@@ -114,34 +121,37 @@ export default function ServiceForm() {
               label={__('Title', 'eleva-crm-for-photographers')}
               htmlFor="title"
               required
-              error={errors.title?.message}
+              error={tooLong(titleValue) ? tooLongMessage() : errors.title?.message}
             >
               <input
                 id="title"
                 type="text"
                 placeholder={__('e.g. Wedding Photography', 'eleva-crm-for-photographers')}
                 className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                {...register('title', { required: __('Title is required', 'eleva-crm-for-photographers') })}
+                {...register('title', { required: __('Title is required', 'eleva-crm-for-photographers'), validate: (v) => !tooLong(v) || tooLongMessage() })}
               />
             </FormField>
           </div>
 
-          <div className="w-44">
-            <FormField
-              label={__('Base Price (€)', 'eleva-crm-for-photographers')}
-              htmlFor="base_price"
-              error={errors.base_price?.message}
-            >
-              <input
-                id="base_price"
-                type="number"
-                min="0"
-                step="any"
-                placeholder="0.00"
-                className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                {...register('base_price', {
-                  min: { value: 0, message: __('Price must be 0 or more', 'eleva-crm-for-photographers') },
-                })}
+          <div className="w-52">
+            <FormField label={__('Base Price (€)', 'eleva-crm-for-photographers')} htmlFor="base_price">
+              <Controller
+                name="base_price"
+                control={control}
+                rules={{ validate: (value) => numberMessage(checkNumber(value, numberLimits.amount), numberLimits.amount) || true }}
+                render={({ field }) => (
+                  <NumberField
+                    id="base_price"
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    inputRef={field.ref}
+                    limits={numberLimits.amount}
+                    pad={2}
+                    placeholder="0.00"
+                    className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                )}
               />
             </FormField>
           </div>

@@ -2,6 +2,7 @@ import { Trash2, PlusCircle } from 'lucide-react'
 import Button from '../../components/Button'
 import RowReorder from '../../components/RowReorder'
 import { moveRow } from '../../utils/moveRow'
+import TooLongError from '../../components/TooLongError'
 import { __ } from '../../utils/i18n'
 
 const emptyPerson = () => ({
@@ -96,6 +97,7 @@ export default function PeopleRepeater({ value = [], onChange, invalidEmails = [
                 className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder={__('First name', 'eleva-crm-for-photographers')}
               />
+              <TooLongError value={person.first_name} />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
@@ -108,6 +110,7 @@ export default function PeopleRepeater({ value = [], onChange, invalidEmails = [
                 className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder={__('Last name', 'eleva-crm-for-photographers')}
               />
+              <TooLongError value={person.last_name} />
             </div>
             <div>
               <span className="block text-xs font-medium text-gray-600 mb-1">

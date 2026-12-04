@@ -4,7 +4,7 @@ Tags: crm, photographer, photography, gestionale, wedding
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.2
+Stable tag: 1.8.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,23 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 
 == Changelog ==
 
+= 1.8.5 =
+* Fix: amounts and numbers you type or paste are now read as you wrote them, also with a decimal comma.
+* Change: number fields have minus and plus buttons, a value that cannot be saved shows a message, and titles and names can be up to 200 characters.
+* Change: a price saved earlier with more than 2 decimals must be corrected before you can save that work.
+* Compatibility: works with Eleva CRM Pro 1.8.5.
+
+= 1.8.4 =
+* Fix: text pasted from websites and documents into the notes of a work no longer brings along their colours, fonts and sizes. Bold, italic, underline, lists, links and tables stay.
+* Security: when you save formatted text, anything that could be harmful and the styles coming from elsewhere are removed.
+* Compatibility: works with Eleva CRM Pro 1.8.4.
+
+= 1.8.3 =
+* Change: the Works list now shows 24 works per page, like the other lists, with Previous and Next to move through them.
+* Change: the Works list opens a little sooner.
+* Fix: in the Bin, the filter now always shows the name of the kind of item, also when nothing of that kind is left.
+* Compatibility: works with Eleva CRM Pro 1.8.3.
+
 = 1.8.2 =
 * New: in a work, the Shots and video section also records the GB and the minutes of video you shot. Like the photo numbers, they are optional.
 * New: a work can have more than one delivery, for example the video teaser and the full video, or a video delivered on a different date from the photos. Each delivery now also has a new date field for the day it was made, besides the fields you already had.
@@ -339,34 +356,18 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 * Compatibility: tested with the latest WordPress (7.1.x).
 * i18n: new interface strings for this release are translated into Italian (it_IT).
 
-= 1.5.0 =
-* New: Total Price is now calculated automatically from the work's service rows (plus any supplier referral fees, with Eleva CRM Pro) instead of being typed by hand, so it can never drift out of sync with what the services actually cost.
-* New: Work edit screen gains a Suppliers section (requires Eleva CRM Pro) for tracking referral fees owed to wedding planners, venues, and other suppliers who refer a job.
-* Fix: a work saved before this change, with a total price but no service rows, keeps its existing total instead of it being reset to zero. The work form shows a notice on any such work explaining that adding a service row lets the total be calculated automatically again.
-* Fix: the Calendar view could show a customer name with a wrongly HTML-encoded ampersand, and Kanban task reminders never appeared on the Calendar at all. Both were caused by this plugin and Eleva CRM Pro registering the same calendar endpoint; this plugin now steps aside when Pro is active.
-* i18n: new interface strings for this release are fully translated into Italian (it_IT).
-
-= 1.4.2 =
-* Fix: cleaned up wording on several vault, recovery, and file-selection screens for clarity and consistency.
-* i18n: Italian (it_IT) translation completed for a couple of messages that had never been translated, including the session idle-timeout warning and an alternate recovery option on the "forgot my authenticator" screen.
-
-= 1.4.1 =
-* New: Work edit screen gains a Reminders section (requires Eleva CRM Pro): set a date offset from the event date and it turns into a Kanban task, with optional Google Calendar sync.
-* New: "Open Google Calendar" button on the Calendar page, shown once a Google Account is connected (requires Eleva CRM Pro 1.4.1+).
-* Fix: Dashboard revenue now scopes each payment installment by its own date instead of its work's event date. A payment dated in a different year than its work no longer gets double-counted in one year and missed in the other.
-* Fix: Google Calendar. Removing an event from the Calendar view no longer appears to succeed when the request actually failed.
-* Fix: Settings page. The Vault and Backup sections' description text no longer renders in a narrow column with empty space beside it; text now fills the panel like every other section.
-
-= 1.4.0 =
-* New: encrypted CRM backup. Download a single archive of all your CRM data (customers, works, services, memory cards, and every attached file) from the Settings page, protected by your Vault password and authenticator code. Nobody, including us, can open it without them.
-* New: a standalone, dependency-free command-line decrypt tool ships with the plugin, so a backup can be restored on any machine with just PHP: no WordPress or plugin install required.
-* Improved: refreshed spacing, borders, and layout across every form and list screen; the sidebar now collapses to icon-only and remembers your choice; tables get a persistent scroll indicator instead of relying on the operating system's hidden scrollbar.
-* Fix: the sidebar's collapse/expand button and the calendar's day-of-week column headers now translate correctly in Italian. They previously always showed in English regardless of site language.
-* Note: with Eleva CRM Pro connected to Google Drive, backups also run automatically on a schedule. See the Pro changelog.
-
-Entries for versions older than 1.4.0 were removed from this list to keep it short.
+Entries for versions older than 1.6.0 were removed from this list to keep it short.
 
 == Upgrade Notice ==
+
+= 1.8.5 =
+Numbers are read as you write them, also with a decimal comma. A price saved earlier with more than 2 decimals must be corrected before saving that work.
+
+= 1.8.4 =
+Text pasted into the notes of a work arrives clean, and formatted text is cleaned when you save.
+
+= 1.8.3 =
+The Works list opens a little sooner and shows 24 works per page, and the Bin filter always shows readable names.
 
 = 1.8.2 =
 Record the video you shot, add more than one delivery to a work, and see it all in the Photo & Video History. With the Vault on, update and run the encryption process to protect the new fields.
@@ -415,60 +416,3 @@ Adds a Vault recovery kit (phrase and code, shown, verified and emailed to the s
 
 = 1.6.0 =
 Adds the groundwork for Quotes, VAT and PDF quotes (needs Eleva CRM Pro 1.6.0), a Gender field for customers, stricter email validation, and protection against accidental loss of saved personal data. Tested with the latest WordPress. Safe in-place update: without Pro 1.6.0 nothing new shows up and everything else works as before.
-
-= 1.5.0 =
-Total Price is now calculated automatically from the services you enter, and can no longer be typed by hand. A work saved before this update with a total but no service rows keeps its existing total; the work form tells you to add a service row so it can be calculated automatically. Update Eleva CRM Pro to 1.5.0+ for supplier referral fees.
-
-= 1.4.2 =
-Cleans up wording on several screens and completes the Italian translation for a couple of previously English-only messages. Safe in-place update: no data or breaking changes.
-
-= 1.4.1 =
-New: Work Reminders section (with Eleva CRM Pro) and an "Open Google Calendar" button. Fixes dashboard revenue scoping, Google Calendar event removal, and Settings page spacing. Safe in-place update: no data or breaking changes.
-
-= 1.4.0 =
-New: download a single encrypted backup of all your CRM data from Settings, protected by your Vault password and authenticator code. Safe in-place update: no data or breaking changes. Update Eleva CRM Pro to 1.4.0+ for automatic scheduled backups to Google Drive.
-
-= 1.3.12 =
-Fix: Italian translation now covers list screens, Dashboard, and Calendar. Safe in-place update: no data or breaking changes.
-
-= 1.3.11 =
-New: Files section now supports external links and a full-size in-browser preview for images and PDFs. Safe in-place update: no data or breaking changes.
-
-= 1.3.10 =
-New: clickable title links on Customers/Services/Works/Memory Cards lists and the Dashboard. Fix: Work file downloads and the Notes field. Safe in-place update: no data or breaking changes.
-
-= 1.3.9 =
-Security: the vault now re-locks on every WordPress login/logout, so it no longer stays unlocked across sessions, and the Lock Vault button locks immediately. Safe in-place update: your vault password, authenticator and encrypted client data are unchanged. After updating, unlock the vault as usual.
-
-= 1.3.8 =
-New: Memory Cards inventory to track your SD/CF cards. Safe in-place update: your vault password, authenticator and encrypted client data stay exactly as they are. After updating, unlock the vault as usual; you will be offered an optional recovery phrase. No data migration, no data loss, no required action. Note: the vault now auto-locks after 15 minutes of inactivity.
-
-= 1.3.7 =
-Completes the Italian translation (vault recovery + payment types) and improves translation loading on older WordPress versions. No data or breaking changes.
-
-= 1.3.4 =
-Security: vault download ownership check rewritten; PBKDF2 raised to 600k iterations. See changelog for full details.
-
-= 1.3.3 =
-Adds a customer works recap table and a way to filter works by customer. No breaking changes to existing data.
-
-= 1.3.1 =
-Security: vault cookie upgraded to AES-256-GCM; nonce enforcement tightened; a file-download ID matching issue fixed. Added complete data cleanup on plugin deletion.
-
-= 1.3.0 =
-Security hardening: vault setup guard, server-secret hardening, and permission fix. Recommended for all installations. No breaking changes to existing data.
-
-= 1.2.2 =
-Adds custom payment types and WP admin theme color support. No breaking changes to existing data.
-
-= 1.2.1 =
-Consistent button styles. No breaking changes.
-
-= 1.2.0 =
-Layout fix: sidebar and main content scroll independently. No breaking changes to existing data.
-
-= 1.1.0 =
-Adds Quick Notes and Calendar Color fields to Works. No breaking changes to existing data.
-
-= 1.0.0 =
-Initial public release.

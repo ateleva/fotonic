@@ -844,13 +844,20 @@ class Fotonic_Meta_Boxes {
 
 		if ( isset( $_POST['ftnc_base_price'] ) ) {
 			$price = (float) wp_unslash( $_POST['ftnc_base_price'] );
+			$price = is_finite( $price ) ? $price : 0;
 			update_post_meta( $post_id, '_ftnc_base_price', $price >= 0 ? $price : 0 );
 		}
 
 		if ( isset( $_POST['ftnc_notes'] ) ) {
-			update_post_meta( $post_id, '_ftnc_notes', wp_slash( wp_kses_post( wp_unslash( $_POST['ftnc_notes'] ) ) ) );
+			update_post_meta( $post_id, '_ftnc_notes', wp_slash( Fotonic_Html_Cleaner::clean( (string) wp_unslash( $_POST['ftnc_notes'] ) ) ) );
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	}
+
+	/** A number, or 0 for a value that is not finite: it would empty the whole list when encoded as JSON. */
+	private static function finite( $value ): float {
+		$number = (float) $value;
+		return is_finite( $number ) ? $number : 0.0;
 	}
 
 	// ---------------------------------------------------------------------------
@@ -942,7 +949,7 @@ class Fotonic_Meta_Boxes {
 				}
 				$clean[] = [
 					'service_id'     => (int) ( $item['service_id'] ?? 0 ),
-					'price_override' => (float) ( $item['price_override'] ?? 0 ),
+					'price_override' => self::finite( $item['price_override'] ?? 0 ),
 					'notes_override' => sanitize_text_field( $item['notes_override'] ?? '' ),
 				];
 			}
@@ -1005,7 +1012,7 @@ class Fotonic_Meta_Boxes {
 				$raw_date = sanitize_text_field( $item['date'] ?? '' );
 				$clean[]  = [
 					'title'  => sanitize_text_field( $item['title'] ?? '' ),
-					'amount' => (float) ( $item['amount'] ?? 0 ),
+					'amount' => self::finite( $item['amount'] ?? 0 ),
 					'status' => $status,
 					'type'   => $type,
 					'date'   => preg_match( '/^\d{4}-\d{2}-\d{2}$/', $raw_date ) ? $raw_date : '',
@@ -1026,7 +1033,7 @@ class Fotonic_Meta_Boxes {
 
 		// Quick Notes (rendered via edit_form_after_title, saved here).
 		if ( isset( $_POST['ftnc_quick_notes'] ) ) {
-			update_post_meta( $post_id, '_ftnc_quick_notes', wp_slash( wp_kses_post( wp_unslash( $_POST['ftnc_quick_notes'] ) ) ) );
+			update_post_meta( $post_id, '_ftnc_quick_notes', wp_slash( Fotonic_Html_Cleaner::clean( (string) wp_unslash( $_POST['ftnc_quick_notes'] ) ) ) );
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	}
