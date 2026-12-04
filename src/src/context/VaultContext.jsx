@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useQueryClient } from '@tanstack/react-query'
 import { fetchVaultStatus, vaultUnlock, vaultLock } from '../api/vault'
 import { noteUnlockedHere } from '../features/vault/vaultSession'
-import { isEnabled, clearCachedData, lockReason, showLockedStatus, createEndSession } from '../utils/appPrivacy'
+import { isEnabled, clearCachedData, lockReason, hungReason, showLockedStatus, createEndSession } from '../utils/appPrivacy'
 
 // A real default (not null) so any render that happens outside VaultProvider,
 // or in the brief window before it commits, degrades to "vault appears
@@ -181,6 +181,7 @@ export function VaultProvider({ children }) {
   useEffect(() => {
     if (!isUnlocked) return undefined
     let busy = false
+    let startedAt = 0
     let gone = false
     let lastAnswerAt = Date.now()
     // Session over, or the site silent for too long: only when asked for, otherwise lockReason is always null.
@@ -193,8 +194,9 @@ export function VaultProvider({ children }) {
     }
     const check = async () => {
       // A request that never ends is a silent site too.
-      if (busy) return lockOut(lockReason(null, lastAnswerAt, Date.now()))
+      if (busy) return lockOut(hungReason(startedAt, lastAnswerAt, Date.now()))
       busy = true
+      startedAt = Date.now()
       try {
         const data = await fetchVaultStatus()
         // An answer that arrives after the screen locked must not put "unlocked" back.

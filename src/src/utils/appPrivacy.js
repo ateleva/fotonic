@@ -2,6 +2,7 @@
 // window.FotonicAuth.clearDataOnLock; without it (the default) nothing here changes anything.
 const STATUS_KEY = 'vault-status'
 const OFFLINE_MS = 5 * 60 * 1000
+const HUNG_MS = 30 * 1000
 
 const isData = (query) => query.queryKey[0] !== STATUS_KEY
 
@@ -22,6 +23,14 @@ export function lockReason(error, lastAnswerAt, now) {
   if (error?.status === 401 || error?.status === 403) return 'session'
   if (!error?.status && now - lastAnswerAt >= OFFLINE_MS) return 'offline'
   return null
+}
+
+/**
+ * Same question while a status check is still waiting, started at startedAt. One just sent says nothing yet:
+ * after a sleep the last answer is old, and the answer on its way may tell that the session ended.
+ */
+export function hungReason(startedAt, lastAnswerAt, now) {
+  return now - startedAt < HUNG_MS ? null : lockReason(null, lastAnswerAt, now)
 }
 
 // The cached status too: the gate reads it, and would open again on an "unlocked" left there.

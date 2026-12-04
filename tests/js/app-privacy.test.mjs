@@ -3,7 +3,7 @@
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { QueryClient, QueryObserver } from '../../src/node_modules/@tanstack/query-core/build/modern/index.js'
-import { isEnabled, clearCachedData, lockReason, showLockedStatus, createEndSession } from '../../src/src/utils/appPrivacy.js'
+import { isEnabled, clearCachedData, lockReason, hungReason, showLockedStatus, createEndSession } from '../../src/src/utils/appPrivacy.js'
 
 let lost
 beforeEach(() => {
@@ -62,6 +62,19 @@ test('a session that ended locks at once', () => {
 test('a site that does not answer locks after 5 minutes', () => {
   assert.equal(lockReason(new TypeError('network'), 1000, 1000 + 299999), null)
   assert.equal(lockReason(new TypeError('network'), 1000, 1000 + 300000), 'offline')
+})
+
+test('a request just started is not a silent site, however old the last answer', () => {
+  assert.equal(hungReason(900000, 0, 900000), null)
+  assert.equal(hungReason(900000, 0, 900000 + 29999), null)
+})
+
+test('a request that never ends is a silent site', () => {
+  assert.equal(hungReason(900000, 900000, 900000 + 30000), null)
+  assert.equal(hungReason(900000, 900000, 900000 + 300000), 'offline')
+  assert.equal(hungReason(900000, 0, 900000 + 30000), 'offline')
+  globalThis.window = {}
+  assert.equal(hungReason(900000, 0, 900000 + 300000), null)
 })
 
 test('other answers of the site lock nothing', () => {
