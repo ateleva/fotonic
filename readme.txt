@@ -4,7 +4,7 @@ Tags: crm, photographer, photography, gestionale, wedding
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.5
+Stable tag: 1.8.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,7 +81,7 @@ Yes. The plugin is completely standalone and has no dependency on WooCommerce or
 
 The Vault is a dedicated encryption layer for the personal details tied to your clients and bookings: names, email addresses, phone numbers, home addresses, nationality, tax ID, Instagram handles, and each booking's event address. Every one of those is encrypted with AES-256 before it is written to the database.
 
-You set a Vault master password, independent of your WordPress login, and pair it with a TOTP authenticator app (Google Authenticator, Authy, or similar); unlocking needs both, unless you turn on fingerprint unlock on a device (see below). The password itself is never stored: it is stretched through PBKDF2 with 600,000 iterations, and the resulting key lives only in a temporary, authenticated session cookie (AES-256-GCM), never in the database. The Vault locks itself again after 15 minutes of inactivity, and on every WordPress login or logout, so a shared computer is never left open.
+You set a Vault master password, independent of your WordPress login, and pair it with a TOTP authenticator app (Google Authenticator, Authy, or similar); unlocking needs both, unless you turn on fingerprint unlock on a device (see below). The password itself is never stored: it is stretched through PBKDF2 with 600,000 iterations, and the resulting key lives only in a temporary, authenticated session cookie (AES-256-GCM), never in the database. The Vault locks itself again after 15 minutes of inactivity, even with the tab or the browser closed, and on every WordPress login or logout, so a shared computer is never left open.
 
 The Vault is optional. The first time you open the CRM it asks whether you want it. If you choose "Not now", you can turn it on later from Settings, and everything you have already entered is encrypted at that moment. Without the Vault the same data is stored as plain text in your database, and encrypted backups are not available.
 
@@ -181,6 +181,12 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 14. In-app Help: search the guides in your own words, with an answer for every section of the plugin
 
 == Changelog ==
+
+= 1.8.6 =
+* Fix: the automatic lock after 15 minutes of inactivity now locks only the idle browser, not your other devices.
+* New: the 15 minute lock also applies with the tab or the browser closed, and 2 minutes before it locks a window asks if you are still there.
+* Fix: after a lock, the app no longer opens again for a few seconds.
+* Compatibility: works with Eleva CRM Pro 1.8.5.
 
 = 1.8.5 =
 * Fix: amounts and numbers you type or paste are now read as you wrote them, also with a decimal comma.
@@ -343,22 +349,12 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 * Fix: the Vault password minimum is now 8 characters everywhere. Before, the form accepted 10 while the server required 12, so 10 or 11 characters failed with a confusing error.
 * Compatibility: tested with the latest WordPress (7.1.x).
 
-= 1.6.0 =
-* New: groundwork for Quotes in Eleva CRM Pro 1.6.0: a Quotes entry in the menu and the hooks Pro uses to prepare quotes, turn confirmed ones into works, add VAT to works and generate quote PDFs. Works created from a quote show "Created from quote" and the lead source; customers list the quotes made for them.
-* New: Gender (Male or Female, optional) on every person of a customer, with a Gender column in the Customers list. The Customer form now uses a compact grid.
-* New: email addresses must look like name@example.com. The Customer form highlights wrong fields in red and says what to fix, and the server rejects invalid addresses with a clear error instead of silently emptying them.
-* New: Settings gains a Company details section, filled in by Pro and printed in the header of the quote PDFs.
-* Fix: your personal data is protected from accidental loss. A form that cannot read a saved value (for example after the Vault key changed) no longer shows it as empty and then overwrites it on save; unreadable values are kept as they are and flagged with a notice. A locked Vault refuses to save personal details in plain text and asks you to unlock it, keeping your changes in the form. The classic editor screens no longer encrypt a value twice.
-* Fix: text with accents and backslashes was altered on save in customers, services, works and memory cards (for example "è" stored as "u00e8"). Everything is now saved exactly as typed.
-* Fix: the admin app's inline CSS (notice hiding, no outer scrollbar, hidden footer) was never printed because it was attached to a stylesheet handle that did not exist yet. It is now applied.
-* Fix: a work must have an event date; without one it was saved but never appeared in the Works list.
-* Fix: browsers could keep serving an older build of the app after an update; the asset version now changes with every build.
-* Compatibility: tested with the latest WordPress (7.1.x).
-* i18n: new interface strings for this release are translated into Italian (it_IT).
-
-Entries for versions older than 1.6.0 were removed from this list to keep it short.
+Entries for versions older than 1.6.1 were removed from this list to keep it short.
 
 == Upgrade Notice ==
+
+= 1.8.6 =
+The 15 minute inactivity lock now works with the tab closed too and spares your other devices. After updating, reload any open CRM tab and unlock the Vault once.
 
 = 1.8.5 =
 Numbers are read as you write them, also with a decimal comma. A price saved earlier with more than 2 decimals must be corrected before saving that work.

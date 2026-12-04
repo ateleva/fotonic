@@ -4667,3 +4667,21 @@ msgstr "I numeri si leggono come li scrivi"
 
 msgid "Amounts you type or paste with a comma are now read correctly. If a value cannot be saved, a red message under the field tells you why."
 msgstr "Gli importi che scrivi o incolli con la virgola ora vengono letti correttamente. Se un valore non si può salvare, un messaggio rosso sotto il campo ti spiega perché."
+
+msgid "Are you still there?"
+msgstr "Sei ancora qui?"
+
+msgid "Yes, keep it unlocked"
+msgstr "Sì, mantieni sbloccato"
+
+msgid "Changes you have not saved will be lost."
+msgstr "Le modifiche non salvate andranno perse."
+
+msgid "This may take more than 15 minutes. Stay near the computer and check that it keeps going: keep this tab open and do not let the computer go to sleep."
+msgstr "Questa operazione potrebbe durare più di 15 minuti. Resta vicino al computer e controlla che vada avanti: tieni aperta questa scheda e non lasciare che il computer vada in stop."
+
+msgid "The Vault locks when you step away"
+msgstr "Il Vault si blocca quando ti allontani"
+
+msgid "After 15 minutes of inactivity the Vault locks, even if you closed the tab or the browser, and 2 minutes before it locks a window asks if you are still there. Only the device left idle locks."
+msgstr "Dopo 15 minuti di inattività il Vault si blocca, anche se hai chiuso la scheda o il browser, e 2 minuti prima del blocco una finestra ti chiede se sei ancora lì. Si blocca solo il dispositivo rimasto fermo."

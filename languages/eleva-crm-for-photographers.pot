@@ -5763,3 +5763,27 @@ msgstr ""
 #: includes/class-whats-new.php:66
 msgid "Amounts you type or paste with a comma are now read correctly. If a value cannot be saved, a red message under the field tells you why."
 msgstr ""
+
+#: src/src/features/vault/IdleWarning.jsx:21
+msgid "Are you still there?"
+msgstr ""
+
+#: src/src/features/vault/IdleWarning.jsx:27
+msgid "Changes you have not saved will be lost."
+msgstr ""
+
+#: src/src/features/vault/IdleWarning.jsx:31
+msgid "Yes, keep it unlocked"
+msgstr ""
+
+#: src/src/components/LongJobNotice.jsx:22
+msgid "This may take more than 15 minutes. Stay near the computer and check that it keeps going: keep this tab open and do not let the computer go to sleep."
+msgstr ""
+
+#: includes/class-whats-new.php:65
+msgid "The Vault locks when you step away"
+msgstr ""
+
+#: includes/class-whats-new.php:66
+msgid "After 15 minutes of inactivity the Vault locks, even if you closed the tab or the browser, and 2 minutes before it locks a window asks if you are still there. Only the device left idle locks."
+msgstr ""

@@ -58,6 +58,14 @@ class Fotonic_Whats_New {
 	private static function free_entries(): array {
 		return [
 			[
+				'id'      => '1.8.6:settings-vault-idle-lock',
+				'plugin'  => 'free',
+				'since'   => '1.8.6',
+				'section' => 'settings',
+				'title'   => __( 'The Vault locks when you step away', 'eleva-crm-for-photographers' ),
+				'body'    => __( 'After 15 minutes of inactivity the Vault locks, even if you closed the tab or the browser, and 2 minutes before it locks a window asks if you are still there. Only the device left idle locks.', 'eleva-crm-for-photographers' ),
+			],
+			[
 				'id'      => '1.8.5:works-numbers',
 				'plugin'  => 'free',
 				'since'   => '1.8.5',

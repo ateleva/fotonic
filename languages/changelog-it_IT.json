@@ -202,5 +202,8 @@
     "Fix: amounts and numbers you type or paste are now read as you wrote them, also with a decimal comma.": "Correzione: importi e numeri che scrivi o incolli ora vengono letti come li hai scritti, anche con la virgola decimale.",
     "Change: number fields have minus and plus buttons, a value that cannot be saved shows a message, and titles and names can be up to 200 characters.": "Modifica: i campi numerici hanno i pulsanti meno e più, un valore che non si può salvare mostra un messaggio, e titoli e nomi possono avere fino a 200 caratteri.",
     "Change: a price saved earlier with more than 2 decimals must be corrected before you can save that work.": "Modifica: un prezzo salvato in passato con più di 2 decimali va corretto prima di poter salvare quel lavoro.",
-    "Compatibility: works with Eleva CRM Pro 1.8.5.": "Compatibilità: funziona con Eleva CRM Pro 1.8.5."
+    "Compatibility: works with Eleva CRM Pro 1.8.5.": "Compatibilità: funziona con Eleva CRM Pro 1.8.5.",
+    "Fix: the automatic lock after 15 minutes of inactivity now locks only the idle browser, not your other devices.": "Correzione: il blocco automatico dopo 15 minuti di inattività ora blocca solo il browser rimasto fermo, non gli altri tuoi dispositivi.",
+    "New: the 15 minute lock also applies with the tab or the browser closed, and 2 minutes before it locks a window asks if you are still there.": "Novità: il blocco dopo 15 minuti vale anche con la scheda o il browser chiusi, e 2 minuti prima del blocco una finestra ti chiede se sei ancora lì.",
+    "Fix: after a lock, the app no longer opens again for a few seconds.": "Correzione: dopo un blocco, il gestionale non si riapre più per qualche secondo."
 }
