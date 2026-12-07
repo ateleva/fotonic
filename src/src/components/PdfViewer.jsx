@@ -64,6 +64,13 @@ export default function PdfViewer({ data }) {
           viewports[n] = page.getViewport({ scale: 1 })
         }
         if (cancelled) return
+        // In a narrow window start with the first page as wide as the space, never cut at the sides.
+        const room = (scrollRef.current?.clientWidth ?? 0) - 32
+        if (room > 0 && viewports[1].width * DEFAULT_SCALE > room) {
+          const fit = Math.max(MIN_SCALE, +(room / viewports[1].width).toFixed(2))
+          scaleRef.current = fit
+          setScale(fit)
+        }
         setPageViewports(viewports)
         setNumPages(pdf.numPages)
         setStatus('ready')

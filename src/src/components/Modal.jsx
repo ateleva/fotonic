@@ -15,7 +15,7 @@ const SIZE_CLASSES = {
 // `closeProminent`: a bigger, darker close X (used by the update notice).
 // `scroll`: the whole window scrolls when it is taller than the screen (wheel or trackpad anywhere over it, and the
 // keyboard), and it takes the focus the moment it opens, so nothing has to be clicked first.
-export default function Modal({ open, onClose, title, size = 'md', headerAction = null, scroll = false, closeProminent = false, children }) {
+export default function Modal({ open, onClose, title, size = 'md', headerAction = null, scroll = false, closeProminent = false, style, children }) {
   const contentRef = useRef(null)
   const noRef = useRef(null)
   useModalScroll(scroll ? contentRef : noRef)
@@ -26,6 +26,7 @@ export default function Modal({ open, onClose, title, size = 'md', headerAction 
         <Dialog.Overlay className="fixed inset-0 bg-black/40 z-[100000] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <Dialog.Content
           ref={contentRef}
+          style={style}
           // By default the first button (the close X) takes the focus, which shows nothing and leaves the keyboard
           // unable to scroll. A scrolling window takes the focus itself.
           onOpenAutoFocus={(e) => {

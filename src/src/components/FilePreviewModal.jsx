@@ -4,6 +4,7 @@ import Spinner from './Spinner'
 import { fetchFileBlob } from '../api/files'
 import { __ } from '../utils/i18n'
 import { lazyPage } from '../utils/lazyImport'
+import useAppAreaStyle from '../hooks/useAppAreaStyle'
 
 const PdfViewer = lazyPage(() => import('./PdfViewer'))
 
@@ -11,6 +12,7 @@ const IDLE = { forFile: null, status: 'loading', url: null, data: null, error: n
 
 export default function FilePreviewModal({ file, onClose }) {
   const [result, setResult] = useState(IDLE)
+  const style = useAppAreaStyle()
 
   useEffect(() => {
     if (!file) return undefined
@@ -50,7 +52,7 @@ export default function FilePreviewModal({ file, onClose }) {
   const isPdf = file?.mime === 'application/pdf'
 
   return (
-    <Modal open={!!file} onClose={onClose} title={file?.label || file?.filename || ''} size="full">
+    <Modal open={!!file} onClose={onClose} title={file?.label || file?.filename || ''} size="full" style={style}>
       {state.status === 'loading' && (
         <div className="flex items-center justify-center h-full">
           <Spinner />
