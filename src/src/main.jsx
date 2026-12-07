@@ -13,6 +13,7 @@ import useLeaveGuard from './hooks/useLeaveGuard'
 import { fingerprint } from './utils/leaveGuard'
 import { authHeaders } from './utils/authHeaders'
 import { whenReady } from './utils/appAuth'
+import { unlockCredential } from './lib/prf'
 import PdfPreviewModal from './components/PdfPreviewModal'
 
 // Pin globals to THIS bundle's copies so fotonic-pro.js (which externalizes react/react-dom)
@@ -21,8 +22,8 @@ window.React = React
 window.ReactDOM = ReactDOMFull
 window.FotonicVendors = { ReactQuery, ReactRouter, createRoot }
 // Shared with Eleva CRM Pro: the "unsaved changes" guard of the record forms (one bar, one set of strings),
-// and the PDF preview window.
-window.FotonicShared = { useLeaveGuard, fingerprint, authHeaders, PdfPreviewModal }
+// the PDF preview window, and the fingerprint request that also signs in to the web app.
+window.FotonicShared = { useLeaveGuard, fingerprint, authHeaders, PdfPreviewModal, unlockCredential }
 
 // Any write may have put something in the Bin (a delete) or taken it out: the small Bin buttons of the lists read
 // ['trash-summary'], so it is refreshed after every successful write. Only mounted observers refetch, so it costs

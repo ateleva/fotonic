@@ -197,11 +197,14 @@ export function guessDeviceName() {
  * Ask the device for the secrets of the enrolled credentials of this host (one prompt) and derive the
  * two keys the server needs: the one that opens the wrap now and the one it is wrapped under next.
  *
+ * `challenge` (base64url) is the value the site wants signed: the request then also signs in. The browser's answer
+ * comes back as `assertion`, and a device without the secrets gives only that, so the sign-in still works.
+ *
  * @param {Array<{cred_id:string,salt_cur:string,salt_next:string,gen:number}>} devices From the challenge.
- * @returns {{device: object, kekCur: string, kekNext: string}} base64url keys
+ * @returns {{device: object, kekCur: string, kekNext: string, assertion?: object}} base64url keys
  * @throws Error with .code: 'cancelled' | 'prf_unsupported' | 'insecure' | 'failed'
  */
-export async function unlockCredential(devices) {
+export async function unlockCredential(devices, { challenge } = {}) {
   const evalByCredential = {}
   for (const d of devices) {
     evalByCredential[d.cred_id] = { first: b64uDecode(d.salt_cur), second: b64uDecode(d.salt_next) }
@@ -210,10 +213,11 @@ export async function unlockCredential(devices) {
     const assertion = await navigator.credentials.get({
       publicKey: {
         rpId: window.location.hostname,
-        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        challenge: challenge ? b64uDecode(challenge) : crypto.getRandomValues(new Uint8Array(32)),
         allowCredentials: devices.map((d) => ({ type: 'public-key', id: b64uDecode(d.cred_id) })),
         userVerification: 'required',
-        timeout: 120000,
+        // A challenge of the site lives 120 s from before the request opens: the browser must give up earlier.
+        timeout: challenge ? 100000 : 120000,
         extensions: { prf: { evalByCredential } },
       },
     })
@@ -221,9 +225,12 @@ export async function unlockCredential(devices) {
     const device = devices.find((d) => d.cred_id === b64uEncode(rawId))
     const results = assertion.getClientExtensionResults?.()?.prf?.results
     // Both secrets or nothing: a missing "second" must never turn into an unlock that does not rotate.
-    if (!device || !results?.first || !results?.second) throw failure('prf_unsupported')
+    if (!device || !results?.first || !results?.second) {
+      if (challenge) return { assertion }
+      throw failure('prf_unsupported')
+    }
     const [kekCur, kekNext] = await Promise.all([deriveKek(results.first, rawId), deriveKek(results.second, rawId)])
-    return { device, kekCur: b64uEncode(kekCur), kekNext: b64uEncode(kekNext) }
+    return { ...(challenge && { assertion }), device, kekCur: b64uEncode(kekCur), kekNext: b64uEncode(kekNext) }
   } catch (err) {
     if (err?.code) throw err
     console.warn('[Eleva CRM] fingerprint unlock failed:', err?.name, err?.message)
