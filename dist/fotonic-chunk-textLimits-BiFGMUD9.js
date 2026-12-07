@@ -1,0 +1,1 @@
+import{G as e,W as t}from"./fotonic-chunk-app-CWbj_cmj.js";function n(e,t=200){return typeof e==`string`&&[...e].length>t}function r(n=200){return e(t(`Use at most %s characters.`,`eleva-crm-for-photographers`),String(n))}export{r as n,n as t};
