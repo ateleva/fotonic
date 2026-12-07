@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Download, CheckCircle, XCircle, AlertTriangle, Loader, Info } from 'lucide-react'
+import { Download, CheckCircle, XCircle, AlertTriangle, Loader, Info, ArrowRight } from 'lucide-react'
 import { __ } from '../../utils/i18n'
 import { fetchBackupStatus, createBackup, fetchBackupBlob } from '../../api/backup'
 import Button from '../../components/Button'
@@ -70,7 +70,8 @@ export default function BackupSettingsSection({ onSetupVault }) {
           onClick={onSetupVault}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-800"
         >
-          {__('Set up your vault to enable encrypted backups', 'eleva-crm-for-photographers')} →
+          {__('Set up your vault to enable encrypted backups', 'eleva-crm-for-photographers')}
+          <ArrowRight size={14} aria-hidden="true" />
         </button>
       </div>
     )

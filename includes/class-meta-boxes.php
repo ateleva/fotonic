@@ -647,9 +647,7 @@ class Fotonic_Meta_Boxes {
 					?>
 					<label class="ftnc-color-swatch" title="<?php echo esc_attr( $info['label'] ); ?>">
 						<input type="radio" name="ftnc_color" value="<?php echo esc_attr( $hex ); ?>"<?php checked( $color, $hex ); ?>>
-						<span class="ftnc-color-circle" style="background:<?php echo esc_attr( $info['bg'] ); ?>;<?php echo esc_attr( $extra_border ); ?><?php echo esc_attr( $txt_color ); ?>">
-							<?php echo $is_selected ? esc_html( '✓' ) : ''; ?>
-						</span>
+						<span class="ftnc-color-circle" style="background:<?php echo esc_attr( $info['bg'] ); ?>;<?php echo esc_attr( $extra_border ); ?><?php echo esc_attr( $txt_color ); ?>"></span>
 					</label>
 				<?php endforeach; ?>
 			</div>

@@ -4686,6 +4686,36 @@ msgstr "Il Vault si blocca quando ti allontani"
 msgid "After 15 minutes of inactivity the Vault locks, even if you closed the tab or the browser, and 2 minutes before it locks a window asks if you are still there. Only the device left idle locks."
 msgstr "Dopo 15 minuti di inattività il Vault si blocca, anche se hai chiuso la scheda o il browser, e 2 minuti prima del blocco una finestra ti chiede se sei ancora lì. Si blocca solo il dispositivo rimasto fermo."
 
+msgid "Almost done: confirm once more to finish turning it on."
+msgstr "Quasi fatto: conferma ancora una volta per completare l'attivazione."
+
+msgid "Confirm with your fingerprint"
+msgstr "Conferma con l'impronta"
+
+msgid "GCal"
+msgstr "GCal"
+
+msgid "GCal Activity"
+msgstr "Attività GCal"
+
+msgid "Open Work"
+msgstr "Apri lavoro"
+
+msgid "Sync to Google Calendar"
+msgstr "Sincronizza con Google Calendar"
+
+msgid "Previous month"
+msgstr "Mese precedente"
+
+msgid "Next month"
+msgstr "Mese successivo"
+
+msgid "Leave the restore"
+msgstr "Esci dal ripristino"
+
+msgid "Previous step"
+msgstr "Passo precedente"
+
 msgid "Recover your Vault from the WordPress dashboard."
 msgstr "Recupera il Vault dalla bacheca di WordPress."
 

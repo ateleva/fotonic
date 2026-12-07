@@ -1,4 +1,4 @@
-import { AlertTriangle, ShieldCheck, XCircle } from 'lucide-react'
+import { AlertTriangle, ShieldCheck, XCircle, ArrowLeft } from 'lucide-react'
 import Button from '../../components/Button'
 import { __, sprintf } from '../../utils/i18n'
 import { datasetLabel } from './restoreUtils'
@@ -85,7 +85,7 @@ export default function RestoreConfirm({
       )}
 
       <div className="flex flex-wrap gap-3">
-        <Button variant="secondary" onClick={onBack} disabled={busy}>{__('← Previous step', 'eleva-crm-for-photographers')}</Button>
+        <Button variant="secondary" onClick={onBack} disabled={busy}><ArrowLeft size={14} aria-hidden="true" />{__('Previous step', 'eleva-crm-for-photographers')}</Button>
         <Button variant={total ? 'danger' : 'primary'} onClick={onStart} disabled={!canStart}>
           {busy
             ? __('Starting…', 'eleva-crm-for-photographers')

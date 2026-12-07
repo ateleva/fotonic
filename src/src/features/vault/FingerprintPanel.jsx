@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Fingerprint, Trash2 } from 'lucide-react'
 import { __, sprintf } from '../../utils/i18n'
@@ -52,6 +52,9 @@ export default function FingerprintPanel({ supported = true, reason = '' }) {
   const [done, setDone] = useState(false)
   const [toRemove, setToRemove] = useState(null)
   const [removeError, setRemoveError] = useState('')
+  // The passkey exists but its second answer is still missing: what is needed to ask for it again.
+  const pendingRef = useRef(null)
+  const [needsConfirm, setNeedsConfirm] = useState(false)
 
   const { data } = useQuery({
     queryKey: ['vault-fingerprint'],
@@ -73,18 +76,46 @@ export default function FingerprintPanel({ supported = true, reason = '' }) {
       setError(__('All fields are required.', 'eleva-crm-for-photographers'))
       return
     }
-    setBusy(true)
-    try {
+    await runEnroll(async () => {
       const begin = await fingerprintBegin({ password: form.password, otp: form.otp })
       const label = form.label.trim() || guessDeviceName()
-      const { credId, kek, host } = await enrollCredential({ salt: begin.salt, label, existingIds: devices.filter((d) => d.host === window.location.hostname).map((d) => d.cred_id) })
-      await fingerprintFinish({ token: begin.token, cred_id: credId, kek, host, label })
+      const enrolled = enrollCredential({ salt: begin.salt, label, existingIds: devices.filter((d) => d.host === window.location.hostname).map((d) => d.cred_id) })
+      return { enrolled, token: begin.token, label }
+    })
+  }
+
+  // The second button: a click gives the browser the focus and the gesture it may want.
+  async function handleConfirm() {
+    const { retry, token, label } = pendingRef.current
+    setError('')
+    await runEnroll(async () => ({ enrolled: retry(), token, label }))
+  }
+
+  function dropPending() {
+    pendingRef.current = null
+    setNeedsConfirm(false)
+  }
+
+  async function runEnroll(start) {
+    setBusy(true)
+    let attempt
+    try {
+      attempt = await start()
+      const { credId, kek, host } = await attempt.enrolled
+      await fingerprintFinish({ token: attempt.token, cred_id: credId, kek, host, label: attempt.label })
+      dropPending()
       setForm({ password: '', otp: '', label: guessDeviceName() })
       setDone(true)
       await queryClient.invalidateQueries({ queryKey: ['vault-fingerprint'] })
       await queryClient.invalidateQueries({ queryKey: ['vault-status'] })
     } catch (err) {
-      setError(errorText(err))
+      if (err?.code === 'needs_confirm') {
+        pendingRef.current = { retry: err.retry, token: attempt.token, label: attempt.label }
+        setNeedsConfirm(true)
+      } else {
+        dropPending()
+        setError(errorText(err))
+      }
     } finally {
       setBusy(false)
     }
@@ -176,7 +207,7 @@ export default function FingerprintPanel({ supported = true, reason = '' }) {
       ) : !isUnlocked ? (
         <p className="text-xs text-gray-400">{__('Unlock the vault to turn this on.', 'eleva-crm-for-photographers')}</p>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={needsConfirm ? (e) => e.preventDefault() : handleSubmit} className="space-y-3">
           <div className="ftnc-grid-2">
             <Field label={__('Vault Password', 'eleva-crm-for-photographers')}>
               <PasswordInput value={form.password} onChange={set('password')} autoComplete="current-password" className={inputCls} />
@@ -191,10 +222,20 @@ export default function FingerprintPanel({ supported = true, reason = '' }) {
           <p className="text-xs text-gray-400">{__('Your device will ask you to confirm twice. This only happens once. Each code works only once: if you just used it, wait for the next one.', 'eleva-crm-for-photographers')}</p>
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{error}</p>}
           {done && <p className="text-xs text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2">{__('Fingerprint unlock is on for this device.', 'eleva-crm-for-photographers')}</p>}
-          <div className="flex justify-end">
-            <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+          {needsConfirm && !busy && <p className="text-xs text-gray-700">{__('Almost done: confirm once more to finish turning it on.', 'eleva-crm-for-photographers')}</p>}
+          <div className="flex justify-end gap-2">
+            {needsConfirm && !busy && (
+              <button type="button" onClick={dropPending} className="rounded-md border border-gray-200 px-4 py-1.5 text-sm text-gray-600 hover:bg-gray-50">
+                {__('Cancel', 'eleva-crm-for-photographers')}
+              </button>
+            )}
+            <button type={needsConfirm ? 'button' : 'submit'} onClick={needsConfirm ? (e) => { e.preventDefault(); handleConfirm() } : undefined} disabled={busy} className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
               <Fingerprint size={14} />
-              {busy ? __('Waiting for your device…', 'eleva-crm-for-photographers') : __('Turn on fingerprint unlock', 'eleva-crm-for-photographers')}
+              {busy
+                ? __('Waiting for your device…', 'eleva-crm-for-photographers')
+                : needsConfirm
+                  ? __('Confirm with your fingerprint', 'eleva-crm-for-photographers')
+                  : __('Turn on fingerprint unlock', 'eleva-crm-for-photographers')}
             </button>
           </div>
         </form>

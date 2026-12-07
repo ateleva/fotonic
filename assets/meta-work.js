@@ -249,17 +249,6 @@
 	}
 
 	// -------------------------------------------------------------------------
-	// Color palette
-	// -------------------------------------------------------------------------
-	document.querySelectorAll( '.ftnc-color-swatch input[type=radio]' ).forEach( function( radio ) {
-		radio.addEventListener( 'change', function() {
-			document.querySelectorAll( '.ftnc-color-circle' ).forEach( function( c ) { c.textContent = ''; } );
-			var circle = this.closest( '.ftnc-color-swatch' ).querySelector( '.ftnc-color-circle' );
-			if ( circle ) { circle.textContent = '✓'; }
-		} );
-	} );
-
-	// -------------------------------------------------------------------------
 	// Init
 	// -------------------------------------------------------------------------
 	renderAddresses();

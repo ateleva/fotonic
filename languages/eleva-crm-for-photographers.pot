@@ -5788,6 +5788,46 @@ msgstr ""
 msgid "After 15 minutes of inactivity the Vault locks, even if you closed the tab or the browser, and 2 minutes before it locks a window asks if you are still there. Only the device left idle locks."
 msgstr ""
 
+#: src/src/features/vault/FingerprintPanel.jsx:225
+msgid "Almost done: confirm once more to finish turning it on."
+msgstr ""
+
+#: src/src/features/vault/FingerprintPanel.jsx:237
+msgid "Confirm with your fingerprint"
+msgstr ""
+
+#: src/src/features/calendar/CalendarView.jsx:237
+msgid "GCal Activity"
+msgstr ""
+
+#: src/src/features/calendar/CalendarView.jsx:237
+msgid "GCal"
+msgstr ""
+
+#: src/src/features/calendar/CalendarView.jsx:266
+msgid "Open Work"
+msgstr ""
+
+#: src/src/features/calendar/CalendarView.jsx:352
+msgid "Sync to Google Calendar"
+msgstr ""
+
+#: src/src/features/calendar/CalendarView.jsx:366
+msgid "Previous month"
+msgstr ""
+
+#: src/src/features/calendar/CalendarView.jsx:370
+msgid "Next month"
+msgstr ""
+
+#: src/src/features/restore/RestoreConfirm.jsx:88
+msgid "Previous step"
+msgstr ""
+
+#: src/src/features/restore/RestoreWizard.jsx:308
+msgid "Leave the restore"
+msgstr ""
+
 #: src/src/features/restore/RestoreElsewhere.jsx:8
 msgid "To restore a backup, use the WordPress dashboard."
 msgstr ""

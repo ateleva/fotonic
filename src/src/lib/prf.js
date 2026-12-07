@@ -57,12 +57,31 @@ function sameBytes(a, b) {
 }
 
 /**
+ * Safari starts the second request before the page has the focus back from the first prompt, and refuses it
+ * ("The document is not focused"). Resolves as soon as the page has the focus, or after `ms` anyway.
+ */
+function waitForFocus(ms = 3000) {
+  return new Promise((resolve) => {
+    if (document.hasFocus()) return resolve()
+    const started = Date.now()
+    const timer = setInterval(() => {
+      if (!document.hasFocus() && Date.now() - started < ms) return
+      clearInterval(timer)
+      resolve()
+    }, 50)
+  })
+}
+
+/**
  * Create the credential on this device and read its secret for `salt` (base64url, from the server).
  * Asks twice (create, then get) and keeps the key only when both answers agree, so a device that
  * does not give a stable secret never gets a wrap it could not open again.
  *
+ * When the second request is refused or closed, the credential already exists: the error carries `retry()`,
+ * which asks only for the second answer again (from a click), without creating another passkey.
+ *
  * @returns {{credId: string, kek: string, host: string}} base64url credential id, base64url KEK
- * @throws Error with .code: 'cancelled' | 'prf_unsupported' | 'prf_inconsistent' | 'insecure' | 'already' | 'failed'
+ * @throws Error with .code: 'cancelled' | 'needs_confirm' | 'prf_unsupported' | 'prf_inconsistent' | 'insecure' | 'already' | 'failed'
  */
 export async function enrollCredential({ salt, label, existingIds = [] }) {
   const host = window.location.hostname
@@ -89,32 +108,48 @@ export async function enrollCredential({ salt, label, existingIds = [] }) {
     const created = cred.getClientExtensionResults?.()?.prf?.results?.first
     const kekFromCreate = created ? await deriveKek(created, rawId) : null
 
-    const assertion = await navigator.credentials.get({
-      publicKey: {
-        rpId: host,
-        challenge: crypto.getRandomValues(new Uint8Array(32)),
-        allowCredentials: [{ type: 'public-key', id: rawId }],
-        userVerification: 'required',
-        timeout: 120000,
-        extensions: { prf: { eval: { first: saltBytes } } },
-      },
-    })
-    const got = assertion?.getClientExtensionResults?.()?.prf?.results?.first
-    if (!got) throw failure('prf_unsupported')
-    const kek = await deriveKek(got, rawId)
-    if (kekFromCreate && !sameBytes(kek, kekFromCreate)) throw failure('prf_inconsistent')
+    const confirm = async () => {
+      try {
+        await waitForFocus()
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            rpId: host,
+            challenge: crypto.getRandomValues(new Uint8Array(32)),
+            allowCredentials: [{ type: 'public-key', id: rawId }],
+            userVerification: 'required',
+            timeout: 120000,
+            extensions: { prf: { eval: { first: saltBytes } } },
+          },
+        })
+        const got = assertion?.getClientExtensionResults?.()?.prf?.results?.first
+        if (!got) throw failure('prf_unsupported')
+        const kek = await deriveKek(got, rawId)
+        if (kekFromCreate && !sameBytes(kek, kekFromCreate)) throw failure('prf_inconsistent')
 
-    return { credId: b64uEncode(rawId), kek: b64uEncode(kek), host }
+        return { credId: b64uEncode(rawId), kek: b64uEncode(kek), host }
+      } catch (err) {
+        const mapped = enrollError(err)
+        if (mapped.code !== 'cancelled') throw mapped
+        const again = failure('needs_confirm')
+        again.retry = confirm
+        throw again
+      }
+    }
+    return await confirm()
   } catch (err) {
-    if (err?.code && ['cancelled', 'prf_unsupported', 'prf_inconsistent', 'insecure', 'already', 'failed'].includes(err.code)) throw err
-    // The browser's own error name, for whoever has to find out why a device refused (never a secret).
-    console.warn('[Eleva CRM] fingerprint setup failed:', err?.name, err?.message)
-    if (err?.name === 'InvalidStateError') throw failure('already')
-    if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') throw failure('cancelled')
-    if (err?.name === 'NotSupportedError') throw failure('prf_unsupported')
-    if (err?.name === 'SecurityError') throw failure('insecure')
-    throw failure('failed')
+    throw enrollError(err)
   }
+}
+
+function enrollError(err) {
+  if (err?.code && ['cancelled', 'needs_confirm', 'prf_unsupported', 'prf_inconsistent', 'insecure', 'already', 'failed'].includes(err.code)) return err
+  // The browser's own error name, for whoever has to find out why a device refused (never a secret).
+  console.warn('[Eleva CRM] fingerprint setup failed:', err?.name, err?.message)
+  if (err?.name === 'InvalidStateError') return failure('already')
+  if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') return failure('cancelled')
+  if (err?.name === 'NotSupportedError') return failure('prf_unsupported')
+  if (err?.name === 'SecurityError') return failure('insecure')
+  return failure('failed')
 }
 
 function failure(code) {

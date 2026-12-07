@@ -184,6 +184,7 @@ export default function WorkList() {
     <div className="p-6">
       <PageHeader
         helpSection="works"
+        stackActions
         title={__('Works', 'eleva-crm-for-photographers')}
         trashType="ftnc_work"
         action={
