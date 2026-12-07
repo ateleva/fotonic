@@ -5787,3 +5787,11 @@ msgstr ""
 #: includes/class-whats-new.php:66
 msgid "After 15 minutes of inactivity the Vault locks, even if you closed the tab or the browser, and 2 minutes before it locks a window asks if you are still there. Only the device left idle locks."
 msgstr ""
+
+#: src/src/features/vault/FingerprintPanel.jsx:225
+msgid "Almost done: confirm once more to finish turning it on."
+msgstr ""
+
+#: src/src/features/vault/FingerprintPanel.jsx:237
+msgid "Confirm with your fingerprint"
+msgstr ""

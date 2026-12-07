@@ -1,1 +1,0 @@
-import{on as e}from"./fotonic-chunk-app-S7jyPSKa.js";import{n as t,t as n}from"./fotonic-chunk-textLimits-CzKz6YEx.js";var r=e();function i({value:e}){return n(e)?(0,r.jsx)(`p`,{role:`alert`,className:`text-xs text-red-600 mt-1 mb-0`,children:t()}):null}export{i as t};
