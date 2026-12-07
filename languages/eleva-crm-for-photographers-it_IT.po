@@ -4691,3 +4691,27 @@ msgstr "Quasi fatto: conferma ancora una volta per completare l'attivazione."
 
 msgid "Confirm with your fingerprint"
 msgstr "Conferma con l'impronta"
+
+msgid "GCal"
+msgstr "GCal"
+
+msgid "GCal Activity"
+msgstr "Attività GCal"
+
+msgid "Open Work"
+msgstr "Apri lavoro"
+
+msgid "Sync to Google Calendar"
+msgstr "Sincronizza con Google Calendar"
+
+msgid "Previous month"
+msgstr "Mese precedente"
+
+msgid "Next month"
+msgstr "Mese successivo"
+
+msgid "Leave the restore"
+msgstr "Esci dal ripristino"
+
+msgid "Previous step"
+msgstr "Passo precedente"

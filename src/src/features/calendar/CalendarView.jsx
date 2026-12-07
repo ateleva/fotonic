@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ArrowRight, ArrowUp, Bell, CalendarDays, Check, ChevronLeft, ChevronRight, Folder, ListTodo, User, X } from 'lucide-react'
 import { useCalendarWorks } from '../../api/calendar'
 import { useSyncAll, useUnlinkWorkGCalEvent, useUnlinkTaskGCalEvent } from '../../api/gcal'
 import { __ } from '../../utils/i18n'
@@ -99,6 +100,12 @@ function formatDateLong(dateStr) {
   return new Date(y, m - 1, d).toLocaleDateString(wpLocale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
 }
 
+// Same bell as the reminders list; a task added by hand on the Kanban keeps the list icon.
+function TaskIcon({ reminder }) {
+  const Icon = reminder ? Bell : ListTodo
+  return <Icon size={11} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-1px', marginRight: 4 }} />
+}
+
 // ---------------------------------------------------------------------------
 // Event popup
 // ---------------------------------------------------------------------------
@@ -167,7 +174,7 @@ function EventPopup({ event, anchorRef, onClose, onOpen, gcalEnabled, narrow }) 
           ? { left: 8, right: 8, bottom: 8, maxHeight: '75vh', overflowY: 'auto', boxSizing: 'border-box' }
           : { top: pos.top, left: pos.left, width: 280 }),
         background: '#fff',
-        border: '1px solid #e5e7eb',
+        border: `1.5px solid ${event.color || '#9ca3af'}`,
         borderRadius: 10,
         boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
         padding: '14px 16px',
@@ -180,10 +187,7 @@ function EventPopup({ event, anchorRef, onClose, onOpen, gcalEnabled, narrow }) 
         onClick={onClose}
         style={{ position: 'absolute', top: 10, right: 10, background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', fontSize: 16, lineHeight: 1, padding: 2 }}
         aria-label={__('Close', 'eleva-crm-for-photographers')}
-      >✕</button>
-
-      {/* Colour strip */}
-      <div style={{ width: 4, height: '100%', background: event.color || '#9ca3af', position: 'absolute', left: 0, top: 0, borderRadius: '10px 0 0 10px' }} />
+      ><X size={16} aria-hidden="true" /></button>
 
       {/* Task badge */}
       {isTask && (
@@ -196,27 +200,29 @@ function EventPopup({ event, anchorRef, onClose, onOpen, gcalEnabled, narrow }) 
       <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10, paddingRight: 20 }}>{eventTitle(event)}</div>
 
       {/* Date / time */}
-      <div style={{ marginBottom: 6, color: '#374151' }}>
-        <span style={{ fontSize: 12 }}>📅 </span>
-        {formatDateLong(event.event_date)}
-        {event.event_time_from && (
-          <span style={{ marginLeft: 6, color: '#6b7280' }}>
-            {formatTime(event.event_time_from)}{event.event_time_to ? '–' + formatTime(event.event_time_to) : ''}
-          </span>
-        )}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: '#374151' }}>
+        <CalendarDays size={14} aria-hidden="true" style={{ flexShrink: 0 }} />
+        <span>
+          {formatDateLong(event.event_date)}
+          {event.event_time_from && (
+            <span style={{ marginLeft: 6, color: '#6b7280' }}>
+              {formatTime(event.event_time_from)}{event.event_time_to ? '–' + formatTime(event.event_time_to) : ''}
+            </span>
+          )}
+        </span>
       </div>
 
       {/* Customer (works only) */}
       {!isTask && (event.customer_title || (event.customer_title === null && event.customer_id > 0)) && (
-        <div style={{ marginBottom: 6, color: '#374151' }}>
-          <span style={{ fontSize: 12 }}>👤 </span>{titleOr(event.customer_title, 'customer', event.customer_id)}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: '#374151' }}>
+          <User size={14} aria-hidden="true" style={{ flexShrink: 0 }} />{titleOr(event.customer_title, 'customer', event.customer_id)}
         </div>
       )}
 
       {/* Work reference (tasks only) */}
       {isTask && event.work_title && (
-        <div style={{ marginBottom: 6, color: '#374151' }}>
-          <span style={{ fontSize: 12 }}>📁 </span>{event.work_title}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: '#374151' }}>
+          <Folder size={14} aria-hidden="true" style={{ flexShrink: 0 }} />{event.work_title}
         </div>
       )}
 
@@ -233,8 +239,9 @@ function EventPopup({ event, anchorRef, onClose, onOpen, gcalEnabled, narrow }) 
           </span>
         )}
         {event.gcal_event_id && (
-          <span style={{ background: '#eff6ff', color: '#2563eb', borderRadius: 99, padding: '2px 8px', fontSize: 11, fontWeight: 600 }}>
-            {event.gcal_entry_type === 'activity' ? __('GCal Activity ✓', 'eleva-crm-for-photographers') : __('GCal ✓', 'eleva-crm-for-photographers')}
+          <span style={{ background: '#eff6ff', color: '#2563eb', borderRadius: 99, padding: '2px 8px', fontSize: 11, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            {event.gcal_entry_type === 'activity' ? __('GCal Activity', 'eleva-crm-for-photographers') : __('GCal', 'eleva-crm-for-photographers')}
+            <Check size={12} aria-hidden="true" />
           </span>
         )}
       </div>
@@ -262,7 +269,8 @@ function EventPopup({ event, anchorRef, onClose, onOpen, gcalEnabled, narrow }) 
           onClick={() => { onClose(); onOpen(event.id) }}
           style={{ width: '100%' }}
         >
-          {__('Open Work →', 'eleva-crm-for-photographers')}
+          {__('Open Work', 'eleva-crm-for-photographers')}
+          <ArrowRight size={14} aria-hidden="true" />
         </Button>
       )}
     </div>
@@ -333,12 +341,12 @@ export function CalendarView() {
     <div style={{ padding: '1.5rem', fontFamily: 'inherit' }} onClick={() => setPopup(null)}>
 
       {/* Header */}
-      <div className="ftnc-head-col" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+      <div className="ftnc-head-col" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
           <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#111827' }}>{__('Calendar', 'eleva-crm-for-photographers')}</h2>
           <HelpShortcut section="calendar" />
         </div>
-        <div className="ftnc-head-actions" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className="ftnc-head-actions" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', whiteSpace: 'nowrap' }}>
           {OpenGoogleCalendarButton && gcalEnabled && <OpenGoogleCalendarButton />}
           {gcalEnabled && (
             <Button
@@ -346,7 +354,8 @@ export function CalendarView() {
               onClick={e => { e.stopPropagation(); handleSyncAll() }}
               disabled={syncAll.isPending}
             >
-              {syncAll.isPending ? __('Syncing…', 'eleva-crm-for-photographers') : __('↑ Sync to Google Calendar', 'eleva-crm-for-photographers')}
+              {!syncAll.isPending && <ArrowUp size={14} aria-hidden="true" />}
+              {syncAll.isPending ? __('Syncing…', 'eleva-crm-for-photographers') : __('Sync to Google Calendar', 'eleva-crm-for-photographers')}
             </Button>
           )}
         </div>
@@ -360,11 +369,11 @@ export function CalendarView() {
 
       {/* Month nav */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: '1rem' }}>
-        <button onClick={e => { e.stopPropagation(); prevMonth() }} style={navBtnStyle}>‹</button>
+        <button onClick={e => { e.stopPropagation(); prevMonth() }} style={navBtnStyle} aria-label={__('Previous month', 'eleva-crm-for-photographers')}><ChevronLeft size={18} aria-hidden="true" /></button>
         <span style={{ fontWeight: 700, fontSize: 17, color: '#111827', minWidth: 180, textAlign: 'center' }}>
           {monthLabel(year, month)}
         </span>
-        <button onClick={e => { e.stopPropagation(); nextMonth() }} style={navBtnStyle}>›</button>
+        <button onClick={e => { e.stopPropagation(); nextMonth() }} style={navBtnStyle} aria-label={__('Next month', 'eleva-crm-for-photographers')}><ChevronRight size={18} aria-hidden="true" /></button>
       </div>
 
       {/* Grid */}
@@ -456,7 +465,8 @@ export function CalendarView() {
                           }}
                         >
                           <div style={{ overflow: 'hidden', wordBreak: 'break-word', whiteSpace: 'normal', fontWeight: 600 }}>
-                            {ev.type === 'task' ? '· ' : ''}{eventTitle(ev)}
+                            {ev.type === 'task' && <TaskIcon reminder={ev.is_reminder} />}
+                            {eventTitle(ev)}
                           </div>
                           {ev.event_time_from && (
                             <div style={{ opacity: 0.85, fontSize: 10, marginTop: 1 }}>

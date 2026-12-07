@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { __ } from '../../utils/i18n'
 import { compareField } from './restoreDiff'
@@ -19,7 +20,8 @@ function Heads({ first, kept }) {
       >
         <span className="block">{title}</span>
         <span className="block text-[11px] font-normal">
-          {on ? `✓ ${__('You will have this', 'eleva-crm-for-photographers')}` : __('Not used', 'eleva-crm-for-photographers')}
+          {on && <Check size={12} aria-hidden="true" className="inline align-[-2px] mr-1" />}
+          {on ? __('You will have this', 'eleva-crm-for-photographers') : __('Not used', 'eleva-crm-for-photographers')}
         </span>
       </th>
     )
@@ -93,7 +95,8 @@ function Cells({ field, kept }) {
   const side = (name, other, title) => (
     <div className={`min-w-0 ${kept.includes(name) ? '' : 'opacity-60'}`}>
       <p className="m-0 px-2 py-1.5 font-semibold" style={kept.includes(name) ? { background: 'var(--fotonic-primary, #2563eb)', color: '#fff' } : { background: '#f3f4f6', color: '#4b5563' }}>
-        {title} {kept.includes(name) ? `✓ ${__('You will have this', 'eleva-crm-for-photographers')}` : ''}
+        {title}{' '}
+        {kept.includes(name) && <><Check size={12} aria-hidden="true" className="inline align-[-2px] mr-1" />{__('You will have this', 'eleva-crm-for-photographers')}</>}
       </p>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">

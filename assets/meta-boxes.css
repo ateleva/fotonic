@@ -35,3 +35,4 @@
 .ftnc-color-swatch input[type=radio] { position:absolute; opacity:0; width:0; height:0; }
 .ftnc-color-circle { display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; font-size:14px; color:#fff; font-weight:700; transition:transform 0.1s; }
 .ftnc-color-swatch:hover .ftnc-color-circle { transform:scale(1.15); }
+.ftnc-color-swatch input:checked + .ftnc-color-circle::after { content:""; width:6px; height:11px; margin-top:-3px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }

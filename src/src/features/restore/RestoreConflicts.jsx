@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { usePaymentTypes } from '../../api/paymentTypes'
 import RestoreCompare from './RestoreCompare'
@@ -223,7 +224,7 @@ export default function RestoreConflicts({ items, choices, onChoices, newBulk, o
       )}
 
       <div className="flex flex-wrap gap-3">
-        <Button variant="secondary" onClick={onBack}>{__('← Previous step', 'eleva-crm-for-photographers')}</Button>
+        <Button variant="secondary" onClick={onBack}><ArrowLeft size={14} aria-hidden="true" />{__('Previous step', 'eleva-crm-for-photographers')}</Button>
         <Button variant="primary" onClick={onNext} disabled={missing > 0}>{__('Continue', 'eleva-crm-for-photographers')}</Button>
       </div>
     </div>

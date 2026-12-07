@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
-import { Trash2, RotateCcw } from 'lucide-react'
+import { Trash2, RotateCcw, ArrowLeft } from 'lucide-react'
 import { __, sprintf } from '../../utils/i18n'
 import { fetchTrashSummary, fetchTrash, restoreTrash, deleteTrash, TRASH_LIST_ROUTES } from '../../api/trash'
 import PageHeader from '../../components/PageHeader'
@@ -288,7 +288,7 @@ function TrashBody({ type }) {
               {type && total > 0 ? (
                 <Button variant="secondary" size="sm" onClick={() => changeType('')}>{__('Show everything in the Bin', 'eleva-crm-for-photographers')}</Button>
               ) : (
-                <Button variant="secondary" size="sm" onClick={() => navigate(backTo)}>{__('← Back', 'eleva-crm-for-photographers')}</Button>
+                <Button variant="secondary" size="sm" onClick={() => navigate(backTo)}><ArrowLeft size={14} aria-hidden="true" />{__('Back', 'eleva-crm-for-photographers')}</Button>
               )}
             </div>
           )}

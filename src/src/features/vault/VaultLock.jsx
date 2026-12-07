@@ -27,7 +27,7 @@ export default function VaultLock() {
   // names the tab after the page the person is on.
   useEffect(() => {
     const original = document.title
-    document.title = `🔒 ${__('Vault locked', 'eleva-crm-for-photographers')} · Eleva CRM`
+    document.title = `${__('Vault locked', 'eleva-crm-for-photographers')} · Eleva CRM`
     return () => { document.title = original }
   }, [])
 

@@ -10,7 +10,7 @@ import { apiFetch } from '../../api/client'
 import PageHeader from '../../components/PageHeader'
 import FormField from '../../components/FormField'
 import Button from '../../components/Button'
-import { Trash2 } from 'lucide-react'
+import { Trash2, Check } from 'lucide-react'
 import Spinner from '../../components/Spinner'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import Modal from '../../components/Modal'
@@ -95,7 +95,7 @@ function ColorPicker({ value, onChange }) {
             onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.2)' }}
             onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)' }}
           >
-            {isSelected ? '✓' : ''}
+            {isSelected && <Check size={12} strokeWidth={3} aria-hidden="true" />}
           </button>
         )
       })}

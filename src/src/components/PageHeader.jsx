@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { __ } from '../utils/i18n'
 import Button from './Button'
@@ -14,7 +15,8 @@ export default function PageHeader({ title, action, backTo, backLabel, onDelete,
     <div className={`flex items-center gap-4 mb-6 ftnc-head-wrap${stackActions ? ' flex-wrap' : ''}${separator ? '' : ' ftnc-head-nosep'}`}>
       {backTo && (
         <Button variant="secondary" size="sm" onClick={() => navigate(backTo)}>
-          {backLabel ?? __('← Back', 'eleva-crm-for-photographers')}
+          <ArrowLeft size={14} aria-hidden="true" />
+          {backLabel ?? __('Back', 'eleva-crm-for-photographers')}
         </Button>
       )}
       {helpSection ? (
