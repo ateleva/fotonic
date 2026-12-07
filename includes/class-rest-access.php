@@ -9,6 +9,7 @@ class Fotonic_Rest_Access {
 		'GET /fotonic/v1/vault/status',
 		'POST /fotonic/v1/vault/unlock',
 		'POST /fotonic/v1/vault/lock',
+		'POST /fotonic/v1/vault/touch',
 		'GET /fotonic/v1/vault/fingerprint',
 		'GET /fotonic/v1/vault/fingerprint/challenge',
 		'POST /fotonic/v1/vault/fingerprint/unlock',
@@ -29,7 +30,8 @@ class Fotonic_Rest_Access {
 		 * Return null to leave the plugin's own check in place, true when the request is
 		 * authenticated; any other value refuses it. It can run more than once per request.
 		 * An authenticated request is accepted only while the Vault is unlocked, except for the
-		 * routes that read its status, unlock it and lock it.
+		 * routes that read its status, unlock it, lock it and report activity
+		 * (which never reopens a locked or expired session).
 		 *
 		 * @param mixed                 $result  null.
 		 * @param \WP_REST_Request|null $request The request being checked.

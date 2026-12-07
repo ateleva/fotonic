@@ -41,6 +41,10 @@ class WP_Error {
 	public $code, $data;
 	public function __construct( $code = '', $message = '', $data = array() ) { $this->code = $code; $this->data = $data; }
 }
+class WP_REST_Response {
+	public $data, $status;
+	public function __construct( $data = null, $status = 200 ) { $this->data = $data; $this->status = $status; }
+}
 class WP_REST_Server { const READABLE = 'GET'; const CREATABLE = 'POST'; const EDITABLE = 'POST, PUT, PATCH'; const DELETABLE = 'DELETE'; const ALLMETHODS = 'GET, POST, PUT, PATCH, DELETE'; }
 class WP_REST_Request {
 	private $h, $p, $m, $r;
@@ -52,6 +56,7 @@ class WP_REST_Request {
 }
 class Fotonic_Vault {
 	public static function is_unlocked(): bool { $GLOBALS['t_asked']++; return $GLOBALS['t_unlocked']; }
+	public static function touch( int $idle ): bool { return $GLOBALS['t_unlocked']; }
 	public static function is_setup(): bool { return $GLOBALS['t_setup']; }
 }
 
@@ -144,11 +149,12 @@ t_equals( array(), $late, 'filter that grants the capability while authenticatin
 $GLOBALS['t_cap'] = true;
 $filter( true );
 
-// 3. Authenticated by an add-on, every request also needs the Vault unlocked, except status, unlock and lock.
+// 3. Authenticated by an add-on, every request also needs the Vault unlocked, except status, unlock, lock and touch.
 $exempt = array(
 	'GET /fotonic/v1/vault/status',
 	'POST /fotonic/v1/vault/unlock',
 	'POST /fotonic/v1/vault/lock',
+	'POST /fotonic/v1/vault/touch',
 	'GET /fotonic/v1/vault/fingerprint',
 	'GET /fotonic/v1/vault/fingerprint/challenge',
 	'POST /fotonic/v1/vault/fingerprint/unlock',
@@ -171,13 +177,16 @@ foreach ( $GLOBALS['t_verbs'] as list( $verb, $path ) ) {
 	$every[] = "{$verb} {$path}";
 }
 sort( $every );
-t_equals( array(), array_values( array_diff( $exempt, $every ) ), 'the six pairs open on a locked Vault are registered routes' );
+t_equals( array(), array_values( array_diff( $exempt, $every ) ), 'the seven pairs open on a locked Vault are registered routes' );
 $GLOBALS['t_unlocked'] = false;
-t_equals( $sorted, $allowed(), 'filter true, Vault locked: only the six pairs are allowed' );
+t_equals( $sorted, $allowed(), 'filter true, Vault locked: only the seven pairs are allowed' );
 foreach ( array( 'DELETE /fotonic/v1/vault/lock', 'POST /fotonic/v1/vault/status', 'POST /fotonic/v1/vault/reset' ) as $pair ) {
 	list( $verb, $path ) = explode( ' ', $pair );
 	t_equals( false, Fotonic_REST_API::admin_permission( new WP_REST_Request( array(), array(), $verb, $path ) ), "filter true, Vault locked: {$pair} refused" );
 }
+// The report of activity reaches its route, which answers 423: it opens nothing (touch() itself: test-vault-epoch.php).
+$touched = Fotonic_REST_API::vault_touch( new WP_REST_Request( array(), array( 'idle' => 0 ), 'POST', '/fotonic/v1/vault/touch' ) );
+t_equals( 423, $touched->status, 'filter true, Vault locked: touch answers 423' );
 t_equals( false, Fotonic_REST_API::admin_permission(), 'filter true, Vault locked, no request: refused' );
 t_equals( false, Fotonic_REST_API::vault_download_permission( new WP_REST_Request() ), 'filter true, Vault locked: the download is refused' );
 $GLOBALS['t_setup'] = false;
