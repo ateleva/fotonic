@@ -1,1 +1,0 @@
-import{K as e,q as t}from"./fotonic-chunk-app-rKNla2P1.js";function n(e,t=200){return typeof e==`string`&&[...e].length>t}function r(n=200){return t(e(`Use at most %s characters.`,`eleva-crm-for-photographers`),String(n))}export{r as n,n as t};
