@@ -4,7 +4,7 @@ Tags: crm, photographer, photography, gestionale, wedding
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.6
+Stable tag: 1.8.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,11 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 
 == Changelog ==
 
+= 1.8.7 =
+* Fix: setting up the fingerprint now works in Safari.
+* Change: several sections in works and calendar have been improved, to make editing every field easier, also on small screens.
+* Compatibility: works with Eleva CRM Pro 1.8.6.
+
 = 1.8.6 =
 * Fix: the automatic lock after 15 minutes of inactivity now locks only the idle browser, not your other devices.
 * New: the 15 minute lock also applies with the tab or the browser closed, and 2 minutes before it locks a window asks if you are still there.
@@ -190,131 +195,87 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 
 = 1.8.5 =
 * Fix: amounts and numbers you type or paste are now read as you wrote them, also with a decimal comma.
-* Change: number fields have minus and plus buttons, a value that cannot be saved shows a message, and titles and names can be up to 200 characters.
+* Change: number fields are checked before saving, and titles and names can be up to 200 characters.
 * Change: a price saved earlier with more than 2 decimals must be corrected before you can save that work.
 * Compatibility: works with Eleva CRM Pro 1.8.5.
 
 = 1.8.4 =
-* Fix: text pasted from websites and documents into the notes of a work no longer brings along their colours, fonts and sizes. Bold, italic, underline, lists, links and tables stay.
+* Fix: text pasted into the notes of a work no longer brings along colours, fonts and sizes.
 * Security: when you save formatted text, anything that could be harmful and the styles coming from elsewhere are removed.
 * Compatibility: works with Eleva CRM Pro 1.8.4.
 
 = 1.8.3 =
-* Change: the Works list now shows 24 works per page, like the other lists, with Previous and Next to move through them.
-* Change: the Works list opens a little sooner.
-* Fix: in the Bin, the filter now always shows the name of the kind of item, also when nothing of that kind is left.
+* Change: the Works list shows 24 works per page and opens a little sooner, plus a small fix in the Bin.
 * Compatibility: works with Eleva CRM Pro 1.8.3.
 
 = 1.8.2 =
-* New: in a work, the Shots and video section also records the GB and the minutes of video you shot. Like the photo numbers, they are optional.
-* New: a work can have more than one delivery, for example the video teaser and the full video, or a video delivered on a different date from the photos. Each delivery now also has a new date field for the day it was made, besides the fields you already had.
-* Change: Shots History is now Photo & Video History and also includes the history of the video you recorded. You can filter the list by year and by type of history: all, photo only or video only, and see the totals.
-* Change: the message for the client now speaks of your files, so it fits photos and videos. The delivery you had already written is kept and appears as the first one.
+* New: a work records the GB and minutes of video, and can have more than one delivery, each with its date.
+* New: Shots History is now Photo & Video History, with video, filters and totals.
 * Security: the notes and the password of every delivery are encrypted by the Vault. If you use the Vault, update the app and run the encryption process to add the new fields and protect the ones already entered.
-* Fix: if you had removed the standard payment type, a new installment did not apply the surcharge of the type it showed (with Eleva CRM Pro). Installments already saved are not changed.
-* Fix: when you restore a backup, Quick choice now shows the option you picked.
-* Fix: on a phone, the services and the memory cards inside a work were cut off and hard to read. Each service and each card now sits on its own lines.
+* Fix: payment surcharge, restore choice and the layout of works on phones.
 * Compatibility: works with Eleva CRM Pro 1.8.3.
 
 = 1.8.1 =
-* New: when you restore a backup, the differences are shown in two columns, On this site and In the backup, with names, dates and amounts written in full, and what changes is highlighted.
-* Change: each choice of the restore is now a box that says what happens, and the column you are going to keep is coloured.
+* New: when you restore a backup, differences are shown side by side and are easier to choose.
 * Compatibility: tested with WordPress 7.2.
 * Compatibility: works with Eleva CRM Pro 1.8.3.
 
 = 1.8.0 =
-* New: a Help page inside the app, with short answers to the questions photographers ask most. Open Help in the sidebar, or press See the guides next to the title of a page. You can search by typing a few words.
-* New: an Update available button appears in the sidebar when a new version of Eleva CRM is waiting. A window explains what to do and takes you to the Plugins page. Only people who can update plugins see it.
-* Change: a memory card is now linked to one work at a time, the last work it was added to, so its status stays in step with that work. Damaged cards keep their place in a work, the card list is in natural order (1, 2 ... 9, 10), and a card shows the day and time of its last change.
-* Change: deleting a customer, service, work or memory card now says it goes to the Bin and can be restored. The sidebar is more compact, and the Pro pages are set apart by a divider.
+* New: a Help page inside the app, with searchable answers.
+* New: an Update available button in the sidebar.
+* Change: a memory card is linked to one work at a time, and deletions go to the Bin.
 * Compatibility: works with Eleva CRM Pro 1.8.1.
 
 = 1.7.2 =
-* New: the Works list has a Year filter. It opens on the current year (or the nearest year that has works), and All years shows everything.
-* New: searching works now also finds them by the client's name (and by the name, email or phone of the people of that client), not only by the title of the work.
-* New: the client's name in the Works list opens the client.
-* Change: the columns of the Works list are now Title, Date, Customer, Payment, Total and Actions, and the Actions column stays on the right while the table scrolls, with just the pencil.
+* New: Works list with Year filter, search by client name and a link to the client.
 * Compatibility: works with Eleva CRM Pro 1.7.3.
 
 = 1.7.1 =
-* New: on each client you can now note where they came from (Instagram, word of mouth, a supplier and so on), and for word of mouth, a supplier or Other also a name. The client list shows it in a new Source column, which replaces Main contact.
-* New: if you leave a client, a work, a service, a memory card or a backup location with changes you did not save, a bar at the top of the screen asks whether to stay or leave anyway. With Eleva CRM Pro the same happens on quotes, collaborators, products, suppliers and expenses.
+* New: note where each client came from.
+* New: a warning before leaving a page with unsaved changes.
 * Change: the name next to a client's source is encrypted by the Vault like your notes. After updating, unlock the Vault and let the short encryption finish.
-* Fix: clicking in the notes of a work and moving with the arrow keys no longer counts as a change.
-* Compatibility: tested with the latest WordPress (7.1.x).
 * Compatibility: works with Eleva CRM Pro 1.7.2.
 
 = 1.7.0 =
-* New: restore a backup. In Settings, under Backups, choose a backup made on this site, saved on Google Drive (with Eleva CRM Pro) or uploaded as a .zip file, and bring your data back into Eleva CRM, on the same site or on a new one.
-* New: before anything is written you see what is already on the site, what is missing and what is different, and you choose what to do with each difference. By default only what is missing is added. A safety copy of your data is saved first, and you can undo the restore until you choose to keep the result.
-* New: Replace everything puts the backup in place of your current data, as it was on the day of the backup. It cannot be undone with a button: to go back, restore the safety copy.
+* New: restore a backup from this site, Google Drive or a .zip file, choosing what to do with differences, with a safety copy and undo.
 * New: a backup opens only with the Vault password, recovery code or recovery phrase that were valid on the day it was made. A backup made by this site opens without one while the Vault is unlocked. After several wrong tries the attempts pause for a while.
-* New: with Eleva CRM Pro active and its license valid, quotes with their PDF, expenses, suppliers, collaborators, products and tasks are restored too. Without Pro, or without a valid license, they are not offered, they are listed as left out and nothing is lost from the backup.
 * Not restored: the connection with Google Calendar (connect it again) and, in Pro, the look of the quote PDFs and the signature.
-* New: the contracts and other documents you attach to a work are now kept in a private folder and encrypted by the Vault, file names included. Documents you had already uploaded are moved there, and taken out of the media library, when the Vault encrypts your existing data after the update. A document that is also used somewhere else (for example a quote logo) stays where it is and is listed in Settings, under Vault.
-* New: the titles of your clients, works and quotes are now encrypted by the Vault, like your notes. You see them and search them as always, accents and capitals ignored. Searching clients also finds the name, email and phone number of their people.
-* New: a work whose customer is in the Bin, or no longer exists, shows a red sign in the Works list and a notice under the customer field, so you can restore that customer or choose another one.
-* Change: when a customer or a service cannot be deleted, the window now lists every work (and, with Eleva CRM Pro, every quote) that still uses it, and each one opens with a click.
-* Change: the search of works looks at titles only, not at the notes inside a work (they are encrypted).
+* New: attached documents and the titles of clients, works and quotes are encrypted by the Vault.
+* New: the Bin, where you restore deleted items or delete them for good.
 * Change: for each work with Google sync on, Google Calendar now gets the title and all the addresses (one line each, in the description), plus date, time and colour. The location field and the quick notes are no longer sent. Addresses appear on each event the next time you save the work.
-* New: the Bin. Each list (customers, works, quotes and so on) shows a small Bin button as soon as something of that kind is waiting there, and Settings has a Bin card too. The Bin page lists what is in it and in how many days each item disappears by itself, and lets you restore items or delete them for good, one by one or all together (deleting several asks you to type a word). An item still used by another record, such as a customer with works, cannot be deleted until that changes.
-* Fix: in the notes of a work, the cursor no longer jumps while you type.
-* Fix: the PDF preview of a document did not open on some hosting plans (the CRM showed Unable to render this PDF). It now opens everywhere; downloading always worked.
-* Change: while Eleva CRM Pro is switched off, the backup card now warns that a backup made at that moment leaves out your Pro data (quotes, suppliers, collaborators, expenses and tasks), instead of the vague warning about missing fields.
-* Change: restoring a backup from Google Drive now says that the CRM is asking Drive for the file, instead of looking frozen for a few seconds.
-* Compatibility: tested with the latest WordPress (7.1.x).
+* Fix: notes and PDF preview, plus other small improvements.
 * Compatibility: works with Eleva CRM Pro 1.7.0.
 
 = 1.6.10 =
 * Fix: on some hosting plans, turning on the Vault, creating the backup keys or making a backup ended in a critical error. These steps now work on every hosting plan.
-* Compatibility: tested with the latest WordPress (7.1.x).
 * Compatibility: works with Eleva CRM Pro 1.6.7.
 
 = 1.6.9 =
-* Fix: after an update, a page of the CRM could fail to open with the message Failed to fetch dynamically imported module, and clearing the cache did not always help. The CRM was loading a second, older copy of itself. It now loads one current copy, so an update takes effect at the first reload.
-* Change: if a page of the CRM is missing right after an update, for example in a tab that was left open, the page now reloads by itself once instead of showing an error.
-* Compatibility: tested with the latest WordPress (7.1.x).
+* Fix: after an update, a CRM page could fail to open.
 * Compatibility: works with Eleva CRM Pro 1.6.7.
 
 = 1.6.8 =
-* Change: the CRM is easier to use on a phone or a small screen. The side menu is narrower, page titles and their buttons wrap onto their own rows, the calendar shows small coloured squares and opens an event as a card at the bottom of the screen, and floating cards stay inside the screen. A screen of 13 inches or more is still the most comfortable.
-* Change: the Dashboard cards fit their numbers better, with each title on one line, and the card Payment types used is now called Payment types.
-* Change: in Settings, under Vault, the box Unlock with fingerprint is always listed. When the browser does not treat the page as secure (for example a site address that starts with http), it says so and asks you to open the site with a trusted https address.
-* Compatibility: tested with the latest WordPress (7.1.x).
+* Change: several sections have been improved, to make editing and navigation easier, also on phones and small screens.
 * Compatibility: works with Eleva CRM Pro 1.6.7.
 
 = 1.6.7 =
-* Fix: on a new installation the Vault screens (the first question, the setup, the recovery kit and the unlock) could be taller than the window with no way to scroll, so the buttons could not be reached and the Vault could not be set up. They now fit the window and their buttons always stay in view.
-* Change: the first screen, which asks whether to protect personal data, is wider and easier to read, and says that you can unlock the Vault with a fingerprint or face on devices that have one.
-* Change: the Vault screens look more tidy, with icons and the colour of your WordPress theme.
-* Compatibility: tested with the latest WordPress (7.1.x).
+* Fix: on a new installation the Vault screens could not be scrolled, so the Vault could not be set up.
 * Compatibility: works with Eleva CRM Pro 1.6.6.
 
 = 1.6.6 =
-* New: unlock the Vault with a touch. If your computer or phone has a fingerprint reader or face unlock, turn it on in Settings, under Vault, and open the Vault without typing the password and the code. Your password and code keep working, and you still need them to turn the feature on and if you lose the device. It is tested on Safari and Chrome on macOS: other browsers show the option only when they support it.
+* New: unlock the Vault with fingerprint or face on supported devices.
 * Security: the fingerprint uses the check your device already has (fingerprint, face or device PIN), so anyone who can unlock the device can open the Vault from it, and passkeys saved in iCloud or Google can open it on your other devices. It works only on the address where you turned it on. Resetting or recovering the Vault removes the fingerprints; changing the Vault password keeps them. They are never part of a backup.
-* New: Storage. The Memory Cards entry in the menu is now Storage, with three tabs: Memory Cards, Backup Locations and Shots History.
-* New: Backup Locations. List the hard drives, NAS and cloud spaces where you keep your backups, with their type, size and a note. In each work, choose where its backups are saved, and open a location to see every work saved there.
-* New: if you delete a backup location that a work uses, the work shows a red warning in the Works list, and a button above the list shows only the works to fix. Open the work and choose another location.
-* New: Shots. In a work, write how many photos you took and how many you delivered. The Shots History tab lists them for every work, with the totals and a filter by year.
-* New: Delivery. In a work, write how you delivered the photos: a title (for example Pixieset gallery), the link, the date the link expires, a gallery password and a note. The Copy message button prepares a message for your client with the link, the password and the expiry date, ready to paste into WhatsApp, a social app or an email. For a USB stick, write it in the title and leave the link empty.
-* New: every page of the app names its browser tab (for example Works), so you can tell several open tabs apart. While the Vault is locked, the tab says so.
-* Change: the Payments section of a work works differently. On each installment you write the part of the services price it covers; the installments must add up to the amount shown, and the total price is worked out from them. Works you saved before show a notice: check their installments the next time you open them.
-* New: long lists are split into pages: 48 rows in Works and 24 in the other lists, with Previous and Next buttons.
-* New: the fields where you pick a customer, a service, a memory card or a backup location now have a search box: type a few letters and choose. Before, the customer list in a work showed only the first 100 customers.
-* Fix: the Works and Customers lists showed only the first 20 records, so with more than 20 the others could not be seen. They now show every record, page by page.
+* New: Storage, with Memory Cards, Backup Locations and Shots History.
+* New: in a work, record shots and delivery, and copy the message for the client.
+* Change: the total price of a work is now worked out from its installments: check older works when you open them.
+* New: paged lists and searchable selection fields.
 * Security: the notes of a backup location, the delivery notes and the gallery password of a work are encrypted by the Vault like your other notes. After updating, unlock the Vault and let the short encryption finish.
-* Change: the buttons at the top of Works and Calendar now have the same size as in the other pages.
 * Compatibility: tested with the latest WordPress (7.1.x).
-* Compatibility: works with Eleva CRM Pro 1.6.6, which adds the same pages to the Pro lists.
 
 = 1.6.5 =
 * New: "What's new" after an update. A small star appears next to the sections that changed, and opening it explains the change in a few words. Close it and it does not come back.
 * New: a Changelog page. Click the version number at the bottom of the menu to read what changed in every version.
-* New: payment types open from a button at the top of the Works list, instead of a section at the bottom.
-* New: the name and the base price of a service sit on the same row, and the arrows on a price change it by one whole euro.
-* Change: fields and buttons have the same height everywhere, so forms look tidier.
-* Compatibility: tested with the latest WordPress (7.1.x).
+* Change: fields and buttons have been improved, to make editing easier.
 * Compatibility: works with Eleva CRM Pro 1.6.5, which adds reminders, Google Calendar updates both ways and the INPS surcharge.
 
 = 1.6.4 =
@@ -352,6 +313,9 @@ The in-browser PDF preview is built on pdf.js by Mozilla (https://mozilla.github
 Entries for versions older than 1.6.1 were removed from this list to keep it short.
 
 == Upgrade Notice ==
+
+= 1.8.7 =
+Fingerprint setup works in Safari, plus layout improvements.
 
 = 1.8.6 =
 The 15 minute inactivity lock now works with the tab closed too and spares your other devices. After updating, reload any open CRM tab and unlock the Vault once.
