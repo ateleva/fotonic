@@ -5835,3 +5835,7 @@ msgstr ""
 #: src/src/features/vault/VaultLock.jsx:203
 msgid "Recover your Vault from the WordPress dashboard."
 msgstr ""
+
+#: src/src/components/DashboardLink.jsx:10
+msgid "Open the WordPress dashboard"
+msgstr ""

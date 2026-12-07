@@ -2,7 +2,7 @@
 // window.FotonicAuth may take over. Without it, everything behaves as in the WordPress dashboard.
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { whenReady, lockRequest, sessionScope, isHeldLocked, mayReopen, afterLock, extraActions, canRecoverVault, canRestore } from '../../src/src/utils/appAuth.js'
+import { whenReady, lockRequest, sessionScope, isHeldLocked, mayReopen, afterLock, extraActions, canRecoverVault, canRestore, dashboardUrl } from '../../src/src/utils/appAuth.js'
 
 let sent
 globalThis.window = { FotonicApp: { nonce: 'abc', restUrl: 'https://example.test/api/' } }
@@ -126,4 +126,12 @@ test('fingerprint prompt: opens by itself on a fresh page, unless the provider s
   assert.equal(autoPromptAllowed(), true)
   globalThis.window.FotonicAuth = { autoPrompt: () => false }
   assert.equal(autoPromptAllowed(), false)
+})
+
+test('the dashboard address exists only where it is given', () => {
+  window.FotonicApp = {}
+  assert.equal(dashboardUrl('restore'), '')
+  window.FotonicApp = { dashboardUrl: 'https://x.test/wp-admin/admin.php?page=fotonic' }
+  assert.equal(dashboardUrl(), 'https://x.test/wp-admin/admin.php?page=fotonic')
+  assert.equal(dashboardUrl('restore'), 'https://x.test/wp-admin/admin.php?page=fotonic#/restore')
 })

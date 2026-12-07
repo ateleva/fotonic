@@ -50,3 +50,9 @@ export function extraActions() {
 export const canRecoverVault = () => window.FotonicApp?.features?.vaultRecovery !== false
 
 export const canRestore = () => window.FotonicApp?.features?.restore !== false
+
+/** Address of the plugin in the WordPress dashboard, given only where the interface runs outside of it. */
+export function dashboardUrl(route = '') {
+  const url = window.FotonicApp?.dashboardUrl
+  return url ? url + (route && `#/${route}`) : ''
+}

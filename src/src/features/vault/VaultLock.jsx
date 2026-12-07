@@ -13,6 +13,7 @@ import { useFingerprintUnlock } from './useFingerprintUnlock'
 import { __ } from '../../utils/i18n'
 import GateScreen, { GateCard } from '../../components/GateScreen'
 import { extraActions, canRecoverVault } from '../../utils/appAuth'
+import DashboardLink from '../../components/DashboardLink'
 
 /**
  * VaultLock — shown only when silentReopen() returned false.
@@ -200,7 +201,10 @@ export default function VaultLock() {
               {__('Lost your password or authenticator?', 'eleva-crm-for-photographers')}
             </button>
           ) : (
-            <p className="text-xs text-gray-500">{__('Recover your Vault from the WordPress dashboard.', 'eleva-crm-for-photographers')}</p>
+            <>
+              <p className="text-xs text-gray-500">{__('Recover your Vault from the WordPress dashboard.', 'eleva-crm-for-photographers')}</p>
+              <DashboardLink className="mt-2" />
+            </>
           )}
         </div>
         {extraActions().map(({ id, label, onSelect }) => (

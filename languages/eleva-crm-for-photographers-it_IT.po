@@ -4721,3 +4721,6 @@ msgstr "Recupera il Vault dalla bacheca di WordPress."
 
 msgid "To restore a backup, use the WordPress dashboard."
 msgstr "Per ripristinare un backup usa la bacheca di WordPress."
+
+msgid "Open the WordPress dashboard"
+msgstr "Apri la bacheca di WordPress"
