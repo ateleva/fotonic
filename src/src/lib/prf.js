@@ -80,10 +80,13 @@ function waitForFocus(ms = 3000) {
  * When the second request is refused or closed, the credential already exists: the error carries `retry()`,
  * which asks only for the second answer again (from a click), without creating another passkey.
  *
- * @returns {{credId: string, kek: string, host: string}} base64url credential id, base64url KEK
+ * `challenge` (base64url) is the value the site wants signed into the registration; without it the page draws one.
+ *
+ * @returns {{credId: string, kek: string, host: string, registration?: object}} base64url credential id, base64url KEK,
+ *   and what the browser says about the new passkey, when it can read the public key
  * @throws Error with .code: 'cancelled' | 'needs_confirm' | 'prf_unsupported' | 'prf_inconsistent' | 'insecure' | 'already' | 'failed'
  */
-export async function enrollCredential({ salt, label, existingIds = [] }) {
+export async function enrollCredential({ salt, label, existingIds = [], challenge }) {
   const host = window.location.hostname
   const saltBytes = b64uDecode(salt)
   const name = label || 'Eleva CRM'
@@ -92,7 +95,7 @@ export async function enrollCredential({ salt, label, existingIds = [] }) {
       publicKey: {
         rp: { id: host, name: 'Eleva CRM' },
         user: { id: crypto.getRandomValues(new Uint8Array(16)), name, displayName: name },
-        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        challenge: challenge ? b64uDecode(challenge) : crypto.getRandomValues(new Uint8Array(32)),
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
         authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
         timeout: 120000,
@@ -104,6 +107,7 @@ export async function enrollCredential({ salt, label, existingIds = [] }) {
     })
     if (!cred) throw failure('failed')
     const rawId = new Uint8Array(cred.rawId)
+    const registration = registrationOf(cred.response)
 
     const created = cred.getClientExtensionResults?.()?.prf?.results?.first
     const kekFromCreate = created ? await deriveKek(created, rawId) : null
@@ -126,7 +130,7 @@ export async function enrollCredential({ salt, label, existingIds = [] }) {
         const kek = await deriveKek(got, rawId)
         if (kekFromCreate && !sameBytes(kek, kekFromCreate)) throw failure('prf_inconsistent')
 
-        return { credId: b64uEncode(rawId), kek: b64uEncode(kek), host }
+        return { credId: b64uEncode(rawId), kek: b64uEncode(kek), host, ...(registration && { registration }) }
       } catch (err) {
         const mapped = enrollError(err)
         if (mapped.code !== 'cancelled') throw mapped
@@ -138,6 +142,20 @@ export async function enrollCredential({ salt, label, existingIds = [] }) {
     return await confirm()
   } catch (err) {
     throw enrollError(err)
+  }
+}
+
+/** The public part of a new passkey, base64url. Null when the browser cannot give the public key. */
+function registrationOf(response) {
+  const publicKey = response?.getPublicKey?.()
+  const authData = response?.getAuthenticatorData?.()
+  const alg = response?.getPublicKeyAlgorithm?.()
+  if (!publicKey || !authData || typeof alg !== 'number') return null
+  return {
+    client_data: b64uEncode(response.clientDataJSON),
+    authenticator_data: b64uEncode(authData),
+    public_key: b64uEncode(publicKey),
+    alg,
   }
 }
 

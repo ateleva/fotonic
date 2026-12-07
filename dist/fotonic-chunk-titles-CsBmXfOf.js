@@ -1,0 +1,1 @@
+import{J as e,q as t}from"./fotonic-chunk-app-C0OO2MJ1.js";function n(n,r,i){return typeof n==`string`&&n!==``?n:e(t(r===`work`?`Work %d`:`Customer %d`,`eleva-crm-for-photographers`),i||``).trim()}export{n as t};

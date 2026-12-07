@@ -948,7 +948,13 @@ class Fotonic_REST_API {
 
 	/** GET /vault/fingerprint: the enrolled devices (no secrets). */
 	public static function vault_fingerprint_list( \WP_REST_Request $_req ): \WP_REST_Response {
-		return new \WP_REST_Response( [ 'devices' => Fotonic_Vault_Fingerprint::devices() ], 200 );
+		/**
+		 * Filters the enrolled devices as the screen receives them. A device may carry a `note` (plain text) shown under it.
+		 *
+		 * @param array[] $devices Public view of each device.
+		 */
+		$devices = apply_filters( 'ftnc_vault_fingerprint_devices', Fotonic_Vault_Fingerprint::devices() );
+		return new \WP_REST_Response( [ 'devices' => $devices ], 200 );
 	}
 
 	/**
@@ -997,7 +1003,16 @@ class Fotonic_REST_API {
 		}
 
 		$attempts->clear();
-		return new \WP_REST_Response( Fotonic_Vault_Fingerprint::begin_enroll( get_current_user_id() ), 200 );
+		$user_id = get_current_user_id();
+		/**
+		 * Filters what the page receives to create the passkey. Optional keys the page reads: `challenge` (base64url)
+		 * and `exclude` (credential ids the browser must not register again).
+		 *
+		 * @param array $data    { token, salt }.
+		 * @param int   $user_id User that is enrolling.
+		 */
+		$data = apply_filters( 'ftnc_vault_fingerprint_begin', Fotonic_Vault_Fingerprint::begin_enroll( $user_id ), $user_id );
+		return new \WP_REST_Response( $data, 200 );
 	}
 
 	/**
@@ -1037,6 +1052,14 @@ class Fotonic_REST_API {
 		}
 
 		self::audit_log( 'vault_fingerprint_enrolled', [ 'label' => $result['device']['label'] ] );
+		/**
+		 * Fires after a device was enrolled, while the device list is still locked.
+		 *
+		 * @param string          $cred_id Credential id of the device.
+		 * @param WP_REST_Request $req     The "finish" request.
+		 * @param int             $user_id User that enrolled.
+		 */
+		do_action( 'ftnc_vault_fingerprint_enrolled', (string) $result['device']['cred_id'], $req, get_current_user_id() );
 		return new \WP_REST_Response( [ 'device' => $result['device'] ], 200 );
 	}
 

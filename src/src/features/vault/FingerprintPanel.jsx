@@ -79,7 +79,8 @@ export default function FingerprintPanel({ supported = true, reason = '' }) {
     await runEnroll(async () => {
       const begin = await fingerprintBegin({ password: form.password, otp: form.otp })
       const label = form.label.trim() || guessDeviceName()
-      const enrolled = enrollCredential({ salt: begin.salt, label, existingIds: devices.filter((d) => d.host === window.location.hostname).map((d) => d.cred_id) })
+      const existingIds = begin.exclude ?? devices.filter((d) => d.host === window.location.hostname).map((d) => d.cred_id)
+      const enrolled = enrollCredential({ salt: begin.salt, label, existingIds, challenge: begin.challenge })
       return { enrolled, token: begin.token, label }
     })
   }
@@ -101,8 +102,8 @@ export default function FingerprintPanel({ supported = true, reason = '' }) {
     let attempt
     try {
       attempt = await start()
-      const { credId, kek, host } = await attempt.enrolled
-      await fingerprintFinish({ token: attempt.token, cred_id: credId, kek, host, label: attempt.label })
+      const { credId, kek, host, registration } = await attempt.enrolled
+      await fingerprintFinish({ token: attempt.token, cred_id: credId, kek, host, label: attempt.label, registration })
       dropPending()
       setForm({ password: '', otp: '', label: guessDeviceName() })
       setDone(true)
@@ -163,6 +164,7 @@ export default function FingerprintPanel({ supported = true, reason = '' }) {
                     ? sprintf(__('Last used: %s', 'eleva-crm-for-photographers'), new Date(d.last_used * 1000).toLocaleString())
                     : __('Not used yet', 'eleva-crm-for-photographers')}
                 </p>
+                {d.note && <p className="mt-1 text-xs text-gray-500">{d.note}</p>}
                 {d.host !== here && (
                   <p className="mt-1 text-xs text-amber-700">
                     {sprintf(__('Turned on for %s. It will not work on this address: turn it on again here, or remove it.', 'eleva-crm-for-photographers'), d.host)}
