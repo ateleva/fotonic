@@ -5,7 +5,8 @@
 let freshLoad = true
 
 export function autoPromptAllowed() {
-  return freshLoad
+  // A provider of window.FotonicAuth that reloads the page to lock it says so: that load is not a fresh one.
+  return freshLoad && globalThis.window?.FotonicAuth?.autoPrompt?.() !== false
 }
 
 export function noteUnlockedHere() {

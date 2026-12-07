@@ -117,3 +117,13 @@ test('own headers are added to the authentication ones', async () => {
   await apiFetch('x', { method: 'POST', headers: { 'X-Own': '1' } })
   assert.deepEqual(sent[0][1], { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Custom': 's', 'X-Own': '1' } })
 })
+
+test('fingerprint prompt: opens by itself on a fresh page, unless the provider says it follows a lock', async () => {
+  const { autoPromptAllowed } = await import('../../src/src/features/vault/vaultSession.js')
+  globalThis.window = {}
+  assert.equal(autoPromptAllowed(), true)
+  globalThis.window.FotonicAuth = { autoPrompt: () => true }
+  assert.equal(autoPromptAllowed(), true)
+  globalThis.window.FotonicAuth = { autoPrompt: () => false }
+  assert.equal(autoPromptAllowed(), false)
+})
