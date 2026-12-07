@@ -1,0 +1,1 @@
+import{t as e}from"./fotonic-chunk-rolldown-runtime-DV_O1YnO.js";import{wn as t}from"./fotonic-chunk-app-DhN8ABkw.js";var n=e((e=>{var n=t();e.createRoot=n.createRoot,e.hydrateRoot=n.hydrateRoot}));export{n as t};

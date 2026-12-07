@@ -14,6 +14,7 @@ import { __ } from '../../utils/i18n'
 import GateScreen, { GateCard } from '../../components/GateScreen'
 import { extraActions, canRecoverVault } from '../../utils/appAuth'
 import DashboardLink from '../../components/DashboardLink'
+import { OUTLINE } from '../../components/outline'
 
 /**
  * VaultLock — shown only when silentReopen() returned false.
@@ -92,16 +93,37 @@ export default function VaultLock() {
     await queryClient.invalidateQueries({ queryKey: ['vault-status'] })
   }
 
-  const footer = showRecovery ? null : (
+  // Without recovery here (outside the dashboard), the ways out sit under the unlock button, in a part of their own.
+  const outside = !canRecoverVault()
+  const actions = extraActions()
+
+  const unlockButton = (
     <Button
       type="submit"
       form="vault-unlock-form"
-      variant={fingerprint.available ? 'secondary' : 'primary'}
+      variant={fingerprint.available && !outside ? 'secondary' : 'primary'}
       className="w-full"
       disabled={isSubmitting}
     >
       {isSubmitting ? <Spinner size="sm" /> : __('Unlock Vault', 'eleva-crm-for-photographers')}
     </Button>
+  )
+
+  const footer = showRecovery ? null : !outside ? unlockButton : (
+    <div className="w-full">
+      {unlockButton}
+      <div className="mt-4 border-0 border-t border-solid border-gray-200 pt-3 text-center">
+        <p className="m-0 mb-2 text-xs text-gray-500">{__('Recover your Vault from the WordPress dashboard.', 'eleva-crm-for-photographers')}</p>
+        <div className="flex gap-2">
+          <DashboardLink className="flex-1" />
+          {actions.map(({ id, label, onSelect }) => (
+            <button key={id} type="button" onClick={onSelect} className={`${OUTLINE} flex-1`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
   )
 
   return (
@@ -191,29 +213,26 @@ export default function VaultLock() {
           )}
         </form>
 
-        <div className="mt-5 text-center">
-          {canRecoverVault() ? (
-            <button
-              type="button"
-              onClick={() => setShowRecovery(true)}
-              className="text-xs text-fotonic-primary hover:opacity-80 underline cursor-pointer"
-            >
-              {__('Lost your password or authenticator?', 'eleva-crm-for-photographers')}
-            </button>
-          ) : (
-            <>
-              <p className="text-xs text-gray-500">{__('Recover your Vault from the WordPress dashboard.', 'eleva-crm-for-photographers')}</p>
-              <DashboardLink className="mt-2" />
-            </>
-          )}
-        </div>
-        {extraActions().map(({ id, label, onSelect }) => (
-          <div key={id} className="mt-3 text-center">
-            <button type="button" onClick={onSelect} className="text-xs text-gray-500 hover:text-gray-700 underline cursor-pointer">
-              {label}
-            </button>
-          </div>
-        ))}
+        {!outside && (
+          <>
+            <div className="mt-5 text-center">
+              <button
+                type="button"
+                onClick={() => setShowRecovery(true)}
+                className="text-xs text-fotonic-primary hover:opacity-80 underline cursor-pointer"
+              >
+                {__('Lost your password or authenticator?', 'eleva-crm-for-photographers')}
+              </button>
+            </div>
+            {actions.map(({ id, label, onSelect }) => (
+              <div key={id} className="mt-3 text-center">
+                <button type="button" onClick={onSelect} className="text-xs text-gray-500 hover:text-gray-700 underline cursor-pointer">
+                  {label}
+                </button>
+              </div>
+            ))}
+          </>
+        )}
         </GateCard>
       )}
     </GateScreen>

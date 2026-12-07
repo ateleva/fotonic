@@ -5839,3 +5839,7 @@ msgstr ""
 #: src/src/components/DashboardLink.jsx:10
 msgid "Open the WordPress dashboard"
 msgstr ""
+
+#: src/src/components/DashboardLink.jsx:11
+msgid "Open the dashboard on the site"
+msgstr ""

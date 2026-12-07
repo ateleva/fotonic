@@ -4724,3 +4724,6 @@ msgstr "Per ripristinare un backup usa la bacheca di WordPress."
 
 msgid "Open the WordPress dashboard"
 msgstr "Apri la bacheca di WordPress"
+
+msgid "Open the dashboard on the site"
+msgstr "Apri la bacheca sul sito"
