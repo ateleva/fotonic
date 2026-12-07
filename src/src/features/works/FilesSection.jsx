@@ -226,7 +226,7 @@ export default function FilesSection({ value = [], onChange }) {
                             <button
                               type="button"
                               onClick={() => setPreviewFile(file)}
-                              className="font-bold text-gray-800 hover:underline inline-flex items-center gap-1"
+                              className="font-bold text-left text-gray-800 hover:underline inline-flex items-center gap-1"
                             >
                               {name}
                               <span className="ml-2 inline-flex items-center justify-center rounded bg-fotonic-primary p-1 text-white">
@@ -237,7 +237,7 @@ export default function FilesSection({ value = [], onChange }) {
                             <button
                               type="button"
                               onClick={() => window.open(file.url, '_blank', 'noopener,noreferrer')}
-                              className="font-bold text-gray-800 hover:underline inline-flex items-center gap-1"
+                              className="font-bold text-left text-gray-800 hover:underline inline-flex items-center gap-1"
                             >
                               {name}
                               <ExternalLink size={12} className="opacity-60" />
