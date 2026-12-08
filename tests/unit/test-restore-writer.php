@@ -982,10 +982,10 @@ t_equals( array( 7 ), array_keys( $GLOBALS['t_posts'] ), 'a resumed wipe keeps t
 t_equals( 0, $r['remaining'], 'and reports nothing left to do' );
 
 
-echo "the files a record points to include the images inside rows (a product gallery)\n";
-$g_ds  = array( 'ref_fields' => array( '_ftnc_product_galleries' => 'json:[].images[]|attachment', '_ftnc_quote_pdf_id' => 'attachment' ) );
-$g_rec = array( 'meta' => array( '_ftnc_product_galleries' => json_encode( array( array( 'images' => array( 7, 8 ) ), array( 'images' => array( 8, 9 ) ) ) ), '_ftnc_quote_pdf_id' => '4' ) );
-t_equals( array( 7, 8, 9, 4 ), Fotonic_Restore_Files::ids_in_record( $g_ds, $g_rec ), 'every gallery image and the single file, each once' );
+echo "the files a record points to include the images inside rows \n";
+$g_ds  = array( 'ref_fields' => array( '_ftnc_example_rows' => 'json:[].images[]|attachment', '_ftnc_quote_pdf_id' => 'attachment' ) );
+$g_rec = array( 'meta' => array( '_ftnc_example_rows' => json_encode( array( array( 'images' => array( 7, 8 ) ), array( 'images' => array( 8, 9 ) ) ) ), '_ftnc_quote_pdf_id' => '4' ) );
+t_equals( array( 7, 8, 9, 4 ), Fotonic_Restore_Files::ids_in_record( $g_ds, $g_rec ), 'every image of the rows and the single file, each once' );
 
 // ---------------------------------------------------------------------------
 echo "work documents (fotonic/work-files): names, labels and bytes follow the key of the site\n";

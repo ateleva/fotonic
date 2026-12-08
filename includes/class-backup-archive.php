@@ -366,7 +366,7 @@ class Fotonic_Backup_Archive {
     /**
      * Pull attachment IDs out of a record's meta, driven entirely by the
      * registry's ref_fields — no field names are hardcoded here, so a future
-     * Pro dataset (e.g. product galleries) is picked up automatically as long as
+     * Pro dataset (e.g. quote PDFs) is picked up automatically as long as
      * it declares its attachment-bearing field the same way free's ftnc_work_files
      * does: 'json:[].<key>|attachment'.
      *

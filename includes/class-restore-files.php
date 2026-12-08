@@ -83,7 +83,7 @@ final class Fotonic_Restore_Files {
 						$ids[] = (int) $raw;
 					}
 				} elseif ( 0 === strpos( $kind, 'json:[].' ) && '|attachment' === substr( $kind, -11 ) && '[]' === substr( $kind, -13, 2 ) && false === strpos( substr( $kind, 8, -13 ), '[]' ) ) {
-					// A list of ids inside each row (a product gallery: json:[].images[]|attachment).
+					// A list of ids inside each row (json:[].images[]|attachment).
 					$field   = substr( $kind, 8, -13 );
 					$decoded = is_string( $raw ) ? json_decode( $raw, true ) : ( is_array( $raw ) ? $raw : null );
 					foreach ( (array) $decoded as $row ) {
