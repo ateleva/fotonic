@@ -374,6 +374,7 @@ function ResetVaultAction() {
 const LicenseSettingsSection = window.FotonicProComponents?.LicenseSettingsSection ?? null
 const GCalSettings           = window.FotonicProComponents?.GCalSettings           ?? null
 const ProBackupSettingsSection = window.FotonicProComponents?.BackupSettingsSection ?? null
+const DevicesSettingsSection = window.FotonicProComponents?.DevicesSettingsSection
 const SettingsHeaderActions = window.FotonicProComponents?.SettingsHeaderActions ?? null
 const CompanySettingsSection = window.FotonicProComponents?.CompanySettingsSection ?? null
 
@@ -519,6 +520,9 @@ export default function SettingsPage() {
             )}
           </div>
         </SectionCard>
+
+        {/* An add-on's own card: it brings title and content, and takes the look of the others from here. */}
+        {DevicesSettingsSection && window.FotonicApp?.features?.app_devices && <DevicesSettingsSection Card={SectionCard} />}
 
         {/* The Bin has its own page (#/trash). Here only a short card, and only while the Bin holds something. */}
         {trashCount > 0 && (
