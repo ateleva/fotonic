@@ -12,7 +12,7 @@ import { losesText, recordAction, sameCopy } from '../utils/recordSync'
 // as `_rev`) and then `done()`. When the site refuses, `bar` shows the dialog; `refetch` (the record query's) is what
 // its Reload reads. A refused save rejects: the form hides that error with `stoppedSave()`.
 export default function useRecordSync({ record, toValues, reset, getValues, isDirty, refetch }) {
-  const loaded = useRef(null) // { id, values, rev } of the copy the form was filled with
+  const loaded = useRef(null) // { id, values, rev, record } of the copy the form was filled with
   const form = useRef({})
   useLayoutEffect(() => { form.current = { toValues, reset, getValues, isDirty, refetch } })
   const [notice, setNotice] = useState(null) // null | { id, reload: function or null }
@@ -20,8 +20,8 @@ export default function useRecordSync({ record, toValues, reset, getValues, isDi
   const [version, setVersion] = useState(0)
   const [stopped, setStopped] = useState(null) // a refused save: { id, gone } or { id, overwrite, reload, problem }
 
-  const take = useCallback((id, values, rev) => {
-    loaded.current = { id, values, rev }
+  const take = useCallback((values, record) => {
+    loaded.current = { id: String(record.id), values, rev: record._rev, record }
     form.current.reset(values)
     setVersion((n) => n + 1)
   }, [])
@@ -31,19 +31,21 @@ export default function useRecordSync({ record, toValues, reset, getValues, isDi
     const id = String(record.id)
     const next = form.current.toValues(record)
     const had = loaded.current
-    const action = recordAction({
+    // Asked of the records as read: `toValues` turns the null of an unreadable text into ''.
+    const locked = had?.id === id && losesText(had.record, record)
+    const action = locked ? 'none' : recordAction({
       sameRecord: had?.id === id,
       base: had?.values,
       next,
       current: form.current.getValues(),
       dirty: form.current.isDirty,
     })
-    if (action === 'load' || action === 'update') take(id, next, record._rev)
+    if (action === 'load' || action === 'update') take(next, record)
     // Same content under a newer counter: take the counter, or the next save would be refused for nothing.
     // Never from a copy with a locked Vault, whose content differs.
-    else if (action === 'none' && sameCopy(had.values, next)) had.rev = record._rev
+    else if (action === 'none' && !locked && sameCopy(had.values, next)) had.rev = record._rev
     if (action !== 'none') {
-      const reload = () => { take(id, next, record._rev); setNotice(null) }
+      const reload = () => { take(next, record); setNotice(null) }
       setNotice(action === 'load' ? null : { id, reload: action === 'ask' ? reload : null })
     }
   }, [record, take])
@@ -56,8 +58,8 @@ export default function useRecordSync({ record, toValues, reset, getValues, isDi
     const failed = (problem) => setStopped((state) => state && { ...state, problem }) // The dialog stays and says why.
     if (isError || !data) return failed('unread')
     const next = form.current.toValues(data)
-    if (losesText(loaded.current?.values, next)) return failed('locked') // Never in place of what was read.
-    take(String(data.id), next, data._rev)
+    if (losesText(loaded.current?.record, data)) return failed('locked') // Never in place of what was read.
+    take(next, data)
     setNotice(null)
     setStopped(null)
   }, [take])
