@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
+import useRecordSync from '../../hooks/useRecordSync'
 import { useForm, useWatch, Controller } from 'react-hook-form'
 import { useCustomer, useCreateCustomer, useUpdateCustomer, useDeleteCustomer } from '../../api/customers'
 import { useWorks } from '../../api/works'
@@ -166,6 +167,7 @@ export default function CustomerForm() {
     register,
     handleSubmit,
     reset,
+    getValues,
     control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
@@ -198,33 +200,35 @@ export default function CustomerForm() {
   // Leaving with changes that are not saved asks first (bar at the top); never after a save or a delete.
   const guard = useLeaveGuard(isDirty)
 
-  useEffect(() => {
-    if (customer) {
-      reset({
-        title: customer.title ?? '',
-        lead_source: customer.lead_source ?? '',
-        // null = the Vault is locked and the text cannot be read.
-        lead_source_detail: customer.lead_source_detail ?? '',
-        people:
-          customer.people?.length > 0
-            ? customer.people
-            : [
-                {
-                  first_name: '',
-                  last_name: '',
-                  email: '',
-                  phone: '',
-                  nationality: '',
-                  instagram_username: '',
-                  address: '',
-                  tin: '',
-                  gender: '',
-                  is_main: true,
-                },
-              ],
-      })
-    }
-  }, [customer, reset])
+  const sync = useRecordSync({
+    record: customer,
+    reset,
+    getValues,
+    isDirty,
+    toValues: (customer) => ({
+      title: customer.title ?? '',
+      lead_source: customer.lead_source ?? '',
+      // null = the Vault is locked and the text cannot be read.
+      lead_source_detail: customer.lead_source_detail ?? '',
+      people:
+        customer.people?.length > 0
+          ? customer.people
+          : [
+              {
+                first_name: '',
+                last_name: '',
+                email: '',
+                phone: '',
+                nationality: '',
+                instagram_username: '',
+                address: '',
+                tin: '',
+                gender: '',
+                is_main: true,
+              },
+            ],
+    }),
+  })
 
   const mutation = isEdit ? updateCustomer : createCustomer
   const mutationError = mutation.error
@@ -368,6 +372,7 @@ export default function CustomerForm() {
     </div>
 
     {guard.bar}
+    {sync.bar}
     <ConfirmDialog
       open={showConfirm}
       onClose={() => setShowConfirm(false)}

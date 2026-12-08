@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
+import useRecordSync from '../../hooks/useRecordSync'
 import { useForm, useWatch, Controller } from 'react-hook-form'
 import { useService, useCreateService, useUpdateService, useDeleteService } from '../../api/services'
 import { apiFetch } from '../../api/client'
@@ -54,6 +55,7 @@ export default function ServiceForm() {
     register,
     handleSubmit,
     reset,
+    getValues,
     control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
@@ -65,15 +67,17 @@ export default function ServiceForm() {
   // Leaving with changes that are not saved asks first (bar at the top); never after a save or a delete.
   const guard = useLeaveGuard(isDirty)
 
-  useEffect(() => {
-    if (service) {
-      reset({
-        title: service.title ?? '',
-        base_price: service.base_price ?? '',
-        notes: service.notes ?? '',
-      })
-    }
-  }, [service, reset])
+  const sync = useRecordSync({
+    record: service,
+    reset,
+    getValues,
+    isDirty,
+    toValues: (service) => ({
+      title: service.title ?? '',
+      base_price: service.base_price ?? '',
+      notes: service.notes ?? '',
+    }),
+  })
 
   const mutation = isEdit ? updateService : createService
 
@@ -193,6 +197,7 @@ export default function ServiceForm() {
     </div>
 
     {guard.bar}
+    {sync.bar}
     <ConfirmDialog
       open={showConfirm}
       onClose={() => setShowConfirm(false)}

@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
+import useRecordSync from '../../hooks/useRecordSync'
 import { useForm, useWatch } from 'react-hook-form'
 import { useMemoryCard, useCreateMemoryCard, useUpdateMemoryCard, useDeleteMemoryCard } from '../../api/memory-cards'
 import PageHeader from '../../components/PageHeader'
@@ -37,6 +37,7 @@ export default function MemoryCardForm() {
     register,
     handleSubmit,
     reset,
+    getValues,
     control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
@@ -48,11 +49,13 @@ export default function MemoryCardForm() {
   // Leaving with changes that are not saved asks first (bar at the top); never after a save or a delete.
   const guard = useLeaveGuard(isDirty)
 
-  useEffect(() => {
-    if (card) {
-      reset({ title: card.title ?? '', status: card.status ?? 'free' })
-    }
-  }, [card, reset])
+  const sync = useRecordSync({
+    record: card,
+    reset,
+    getValues,
+    isDirty,
+    toValues: (card) => ({ title: card.title ?? '', status: card.status ?? 'free' }),
+  })
 
   function handleDeleteClick() {
     if (card?.status === 'in_use') {
@@ -154,6 +157,7 @@ export default function MemoryCardForm() {
     </div>
 
     {guard.bar}
+    {sync.bar}
     <ConfirmDialog
       open={showConfirm}
       onClose={() => setShowConfirm(false)}

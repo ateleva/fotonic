@@ -4727,3 +4727,15 @@ msgstr "Apri la bacheca di WordPress"
 
 msgid "Open the dashboard on the site"
 msgstr "Apri la bacheca sul sito"
+
+msgid "This was also changed elsewhere."
+msgstr "È stato modificato anche altrove."
+
+msgid "Updated with the latest changes."
+msgstr "Aggiornato con le ultime modifiche."
+
+msgid "Keep editing"
+msgstr "Continua a modificare"
+
+msgid "Reload and lose my changes"
+msgstr "Ricarica e perdi le mie modifiche"

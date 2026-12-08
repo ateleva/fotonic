@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
+import useRecordSync from '../../hooks/useRecordSync'
 import { useForm, Controller } from 'react-hook-form'
 import { useWork, useCreateWork, useUpdateWork, useDeleteWork } from '../../api/works'
 import { useCustomer } from '../../api/customers'
@@ -180,6 +181,7 @@ export default function WorkForm() {
     register,
     handleSubmit,
     reset,
+    getValues,
     control,
     setValue,
     watch,
@@ -214,49 +216,51 @@ export default function WorkForm() {
   // Leaving with changes that are not saved asks first (bar at the top); never after a save or a delete.
   const guard = useLeaveGuard(isDirty)
 
-  useEffect(() => {
-    if (work) {
-      reset({
-        title: work.title ?? '',
-        event_date: work.event_date ?? '',
-        event_time_from: work.event_time_from ?? '',
-        event_time_to: work.event_time_to ?? '',
-        event_addresses: work.event_addresses ?? [],
-        customer_id: work.customer_id ? String(work.customer_id) : '',
-        owner_type: work.owner_type ?? 'admin',
-        owner_id: work.owner_id ?? null,
-        collaborators: (work.collaborators ?? []).map((c) => ({
-          ...c,
-          services: (c.services ?? []).map((s) => (typeof s === 'object' ? s.id : s)),
-        })),
-        suppliers: work.suppliers ?? [],
-        services: work.services ?? [],
-        files: work.files ?? [],
-        notes: work.notes ?? '',
-        total_price: work.total_price ?? '',
-        installments: work.installments ?? [],
-        color: work.color ?? '',
-        gcal_sync: work.gcal_sync ?? false,
-        memory_cards: {
-          cards: (work.memory_cards ?? []).map((mc) => ({ card_id: mc.card_id, notes: mc.notes ?? '' })),
-          backup_done: work.backup_done ?? false,
-          formatting_done: work.formatting_done ?? false,
-        },
-        storage_locations: (work.storage_locations ?? []).map((l) => ({
-          location_id: l.location_id,
-          location_title: l.location_title ?? '',
-          deleted: !!l.deleted,
-        })),
-        shots_taken: work.shots_taken ?? '',
-        shots_delivered: work.shots_delivered ?? '',
-        video_gb: work.video_gb ?? '',
-        video_minutes: work.video_minutes ?? '',
-        // notes and password stay null when the Vault cannot read them: saving then leaves the stored text alone.
-        deliveries: (work.deliveries ?? []).map(deliveryRow),
-        reminders: work.reminders ?? [],
-      })
-    }
-  }, [work, reset])
+  const sync = useRecordSync({
+    record: work,
+    reset,
+    getValues,
+    isDirty,
+    toValues: (work) => ({
+      title: work.title ?? '',
+      event_date: work.event_date ?? '',
+      event_time_from: work.event_time_from ?? '',
+      event_time_to: work.event_time_to ?? '',
+      event_addresses: work.event_addresses ?? [],
+      customer_id: work.customer_id ? String(work.customer_id) : '',
+      owner_type: work.owner_type ?? 'admin',
+      owner_id: work.owner_id ?? null,
+      collaborators: (work.collaborators ?? []).map((c) => ({
+        ...c,
+        services: (c.services ?? []).map((s) => (typeof s === 'object' ? s.id : s)),
+      })),
+      suppliers: work.suppliers ?? [],
+      services: work.services ?? [],
+      files: work.files ?? [],
+      notes: work.notes ?? '',
+      total_price: work.total_price ?? '',
+      installments: work.installments ?? [],
+      color: work.color ?? '',
+      gcal_sync: work.gcal_sync ?? false,
+      memory_cards: {
+        cards: (work.memory_cards ?? []).map((mc) => ({ card_id: mc.card_id, notes: mc.notes ?? '' })),
+        backup_done: work.backup_done ?? false,
+        formatting_done: work.formatting_done ?? false,
+      },
+      storage_locations: (work.storage_locations ?? []).map((l) => ({
+        location_id: l.location_id,
+        location_title: l.location_title ?? '',
+        deleted: !!l.deleted,
+      })),
+      shots_taken: work.shots_taken ?? '',
+      shots_delivered: work.shots_delivered ?? '',
+      video_gb: work.video_gb ?? '',
+      video_minutes: work.video_minutes ?? '',
+      // notes and password stay null when the Vault cannot read them: saving then leaves the stored text alone.
+      deliveries: (work.deliveries ?? []).map(deliveryRow),
+      reminders: work.reminders ?? [],
+    }),
+  })
 
   // The work asks for the services plus the supplier fees marked "added"; the installments must cover exactly
   // that. Every other figure (total, taxable price, VAT) is worked out from the installment rows.
@@ -808,6 +812,7 @@ export default function WorkForm() {
     </div>
 
     {guard.bar}
+    {sync.bar}
     <ConfirmDialog
       open={showConfirm}
       onClose={() => setShowConfirm(false)}

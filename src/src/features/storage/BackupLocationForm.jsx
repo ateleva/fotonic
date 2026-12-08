@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
+import useRecordSync from '../../hooks/useRecordSync'
 import { useForm, useWatch, Controller } from 'react-hook-form'
 import {
   useBackupLocation, useCreateBackupLocation, useUpdateBackupLocation, useDeleteBackupLocation,
@@ -74,7 +75,7 @@ export default function BackupLocationForm() {
   const updateLocation = useUpdateBackupLocation()
   const deleteLocation = useDeleteBackupLocation()
 
-  const { register, handleSubmit, reset, control, formState: { errors, isSubmitting, isDirty } } = useForm({
+  const { register, handleSubmit, reset, getValues, control, formState: { errors, isSubmitting, isDirty } } = useForm({
     defaultValues: { title: '', type: '', capacity: '', status: 'active', notes: '' },
   })
 
@@ -83,18 +84,20 @@ export default function BackupLocationForm() {
   // Leaving with changes that are not saved asks first (bar at the top); never after a save or a delete.
   const guard = useLeaveGuard(isDirty)
 
-  useEffect(() => {
-    if (location) {
-      reset({
-        title: location.title ?? '',
-        type: location.type ?? '',
-        capacity: location.capacity ?? '',
-        status: location.status ?? 'active',
-        // null = the Vault cannot read the stored note: it is sent back as null so it is not overwritten.
-        notes: location.notes ?? null,
-      })
-    }
-  }, [location, reset])
+  const sync = useRecordSync({
+    record: location,
+    reset,
+    getValues,
+    isDirty,
+    toValues: (location) => ({
+      title: location.title ?? '',
+      type: location.type ?? '',
+      capacity: location.capacity ?? '',
+      status: location.status ?? 'active',
+      // null = the Vault cannot read the stored note: it is sent back as null so it is not overwritten.
+      notes: location.notes ?? null,
+    }),
+  })
 
   const mutation = isEdit ? updateLocation : createLocation
 
@@ -210,6 +213,7 @@ export default function BackupLocationForm() {
       </div>
 
       {guard.bar}
+    {sync.bar}
       <ConfirmDialog
         open={showConfirm}
         onClose={() => setShowConfirm(false)}

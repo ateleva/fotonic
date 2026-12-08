@@ -5843,3 +5843,19 @@ msgstr ""
 #: src/src/components/DashboardLink.jsx:11
 msgid "Open the dashboard on the site"
 msgstr ""
+
+#: src/src/components/RecordSyncBar.jsx:24
+msgid "This was also changed elsewhere."
+msgstr ""
+
+#: src/src/components/RecordSyncBar.jsx:25
+msgid "Updated with the latest changes."
+msgstr ""
+
+#: src/src/components/RecordSyncBar.jsx:29
+msgid "Keep editing"
+msgstr ""
+
+#: src/src/components/RecordSyncBar.jsx:30
+msgid "Reload and lose my changes"
+msgstr ""
