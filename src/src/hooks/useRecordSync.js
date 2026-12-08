@@ -18,7 +18,7 @@ export default function useRecordSync({ record, toValues, reset, getValues, isDi
   const [notice, setNotice] = useState(null) // null | { id, reload: function or null }
 
   const [version, setVersion] = useState(0)
-  const [stopped, setStopped] = useState(null) // a refused save: { id, gone } or { id, overwrite, reload }
+  const [stopped, setStopped] = useState(null) // a refused save: { id, gone } or { id, overwrite, reload, problem }
 
   const take = useCallback((id, values, rev) => {
     loaded.current = { id, values, rev }
@@ -51,10 +51,12 @@ export default function useRecordSync({ record, toValues, reset, getValues, isDi
   const close = useCallback(() => setNotice(null), [])
 
   const reloadStopped = useCallback(async () => {
-    const { data } = (await form.current.refetch?.()) ?? {}
-    if (!data) return // Not read (offline): the dialog stays.
+    // A failed refetch still resolves, with the last copy read as `data`: that one must not be taken.
+    const { data, isError } = (await form.current.refetch?.()) ?? {}
+    const failed = (problem) => setStopped((state) => state && { ...state, problem }) // The dialog stays and says why.
+    if (isError || !data) return failed('unread')
     const next = form.current.toValues(data)
-    if (losesText(loaded.current?.values, next)) return // Locked Vault: never in place of what was read.
+    if (losesText(loaded.current?.values, next)) return failed('locked') // Never in place of what was read.
     take(String(data.id), next, data._rev)
     setNotice(null)
     setStopped(null)
@@ -83,7 +85,7 @@ export default function useRecordSync({ record, toValues, reset, getValues, isDi
   const here = (state) => state && record && state.id === String(record.id)
   let bar = null
   if (here(stopped)) {
-    bar = createElement(RecordSaveDialog, { gone: stopped.gone, onOverwrite: stopped.overwrite, onReload: stopped.reload, onClose: () => setStopped(null) })
+    bar = createElement(RecordSaveDialog, { gone: stopped.gone, problem: stopped.problem, onOverwrite: stopped.overwrite, onReload: stopped.reload, onClose: () => setStopped(null) })
   } else if (here(notice)) {
     bar = createElement(RecordSyncBar, { ask: !!notice.reload, onReload: notice.reload, onClose: close })
   }

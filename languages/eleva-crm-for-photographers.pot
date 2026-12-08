@@ -5879,3 +5879,11 @@ msgstr ""
 #: src/src/components/RecordSaveDialog.jsx:26
 msgid "Save my changes anyway"
 msgstr ""
+
+#: src/src/components/RecordSaveDialog.jsx:25
+msgid "The other version cannot be read while the Vault is locked. Close this window, unlock the Vault and save again."
+msgstr ""
+
+#: src/src/components/RecordSaveDialog.jsx:26
+msgid "The other version could not be read. Check the connection and try again."
+msgstr ""

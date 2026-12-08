@@ -4754,3 +4754,9 @@ msgstr "Le tue modifiche non sono state salvate. Salvale sopra l'altra versione,
 
 msgid "Save my changes anyway"
 msgstr "Salva comunque le mie modifiche"
+
+msgid "The other version cannot be read while the Vault is locked. Close this window, unlock the Vault and save again."
+msgstr "L’altra versione non si può leggere con il Vault bloccato. Chiudi questa finestra, sblocca il Vault e salva di nuovo."
+
+msgid "The other version could not be read. Check the connection and try again."
+msgstr "Non è stato possibile leggere l’altra versione. Controlla la connessione e riprova."
