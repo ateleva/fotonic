@@ -5859,3 +5859,23 @@ msgstr ""
 #: src/src/components/RecordSyncBar.jsx:30
 msgid "Reload and lose my changes"
 msgstr ""
+
+#: includes/class-record-rev.php:39
+msgid "This was changed elsewhere. Nothing has been saved."
+msgstr ""
+
+#: src/src/components/RecordSaveDialog.jsx:13
+msgid "This is no longer here"
+msgstr ""
+
+#: src/src/components/RecordSaveDialog.jsx:18
+msgid "It was deleted elsewhere, so your changes have not been saved. If you find it in the Bin, restore it and save again."
+msgstr ""
+
+#: src/src/components/RecordSaveDialog.jsx:19
+msgid "Your changes have not been saved. Save them over the other version, or reload to see that one."
+msgstr ""
+
+#: src/src/components/RecordSaveDialog.jsx:26
+msgid "Save my changes anyway"
+msgstr ""

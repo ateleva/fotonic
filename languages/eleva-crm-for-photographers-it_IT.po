@@ -4739,3 +4739,18 @@ msgstr "Continua a modificare"
 
 msgid "Reload and lose my changes"
 msgstr "Ricarica e perdi le mie modifiche"
+
+msgid "This was changed elsewhere. Nothing has been saved."
+msgstr "È stato modificato altrove. Non è stato salvato nulla."
+
+msgid "This is no longer here"
+msgstr "Non c'è più"
+
+msgid "It was deleted elsewhere, so your changes have not been saved. If you find it in the Bin, restore it and save again."
+msgstr "È stato eliminato altrove, quindi le tue modifiche non sono state salvate. Se lo trovi nel Cestino, ripristinalo e salva di nuovo."
+
+msgid "Your changes have not been saved. Save them over the other version, or reload to see that one."
+msgstr "Le tue modifiche non sono state salvate. Salvale sopra l'altra versione, oppure ricarica per vedere quella."
+
+msgid "Save my changes anyway"
+msgstr "Salva comunque le mie modifiche"

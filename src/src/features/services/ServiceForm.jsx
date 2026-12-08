@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
 import useRecordSync from '../../hooks/useRecordSync'
+import { stoppedSave } from '../../utils/recordSync'
 import { useForm, useWatch, Controller } from 'react-hook-form'
 import { useService, useCreateService, useUpdateService, useDeleteService } from '../../api/services'
 import { apiFetch } from '../../api/client'
@@ -28,7 +29,7 @@ export default function ServiceForm() {
   const [blockGroups, setBlockGroups] = useState(null)
   const [checkingDelete, setCheckingDelete] = useState(false)
 
-  const { data: service, isLoading } = useService(id)
+  const { data: service, isLoading, refetch } = useService(id)
   const createService = useCreateService()
   const updateService = useUpdateService()
   const deleteService = useDeleteService()
@@ -69,6 +70,7 @@ export default function ServiceForm() {
 
   const sync = useRecordSync({
     record: service,
+    refetch,
     reset,
     getValues,
     isDirty,
@@ -87,13 +89,17 @@ export default function ServiceForm() {
       base_price: data.base_price !== '' ? parseFloat(data.base_price) : null,
     }
     try {
+      const done = () => {
+        guard.allowLeave()
+        navigate('/services')
+      }
       if (isEdit) {
-        await updateService.mutateAsync({ id, ...payload })
+        // `_rev`: the counter of the copy this form holds (save check).
+        await sync.save((_rev) => updateService.mutateAsync({ id, ...payload, _rev }), done)
       } else {
         await createService.mutateAsync(payload)
+        done()
       }
-      guard.allowLeave()
-      navigate('/services')
     } catch {
       // Error displayed below
     }
@@ -171,7 +177,7 @@ export default function ServiceForm() {
           />
         </FormField>
 
-        {mutation.error && (
+        {mutation.error && !stoppedSave(mutation.error) && (
           <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
             {mutation.error.message ?? __('An error occurred. Please try again.', 'eleva-crm-for-photographers')}
           </p>

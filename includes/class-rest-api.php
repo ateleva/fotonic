@@ -2253,6 +2253,11 @@ class Fotonic_REST_API {
 
 		$body = $req->get_json_params();
 
+		$stale = Fotonic_Record_Rev::conflict( $id, (array) $body );
+		if ( $stale ) {
+			return $stale;
+		}
+
 		$locked = self::locked_write_response( (array) $body );
 		if ( $locked ) {
 			return $locked;
@@ -2274,6 +2279,8 @@ class Fotonic_REST_API {
 		}
 
 		self::save_customer_meta( $id, $body );
+
+		Fotonic_Record_Rev::bump( $id );
 
 		return new \WP_REST_Response( self::format_customer( get_post( $id ) ), 200 );
 	}
@@ -2393,6 +2400,11 @@ class Fotonic_REST_API {
 		$body = $req->get_json_params();
 		$body = is_array( $body ) ? $body : [];
 
+		$stale = Fotonic_Record_Rev::conflict( $id, (array) $body );
+		if ( $stale ) {
+			return $stale;
+		}
+
 		$blocked = self::encrypt_job_response() ?: self::locked_response_if( isset( $body['title'] ) || isset( $body['notes'] ) || isset( $body['base_price'] ) );
 		if ( $blocked ) {
 			return $blocked;
@@ -2411,6 +2423,8 @@ class Fotonic_REST_API {
 		}
 
 		self::save_service_meta( $id, $body );
+
+		Fotonic_Record_Rev::bump( $id );
 
 		return new \WP_REST_Response( self::format_service( get_post( $id ) ), 200 );
 	}
@@ -2644,6 +2658,11 @@ class Fotonic_REST_API {
 
 		$body = $req->get_json_params();
 
+		$stale = Fotonic_Record_Rev::conflict( $id, (array) $body );
+		if ( $stale ) {
+			return $stale;
+		}
+
 		$locked = self::locked_write_response( (array) $body );
 		if ( $locked ) {
 			return $locked;
@@ -2693,6 +2712,8 @@ class Fotonic_REST_API {
 		 * @param array $body Decoded request body array.
 		 */
 		do_action( 'ftnc_after_save_work', $id, array_merge( $body, [ '_prev_memory_cards' => $prev_memory_cards, '_prev_flags' => $prev_card_flags ] ) );
+
+		Fotonic_Record_Rev::bump( $id );
 
 		return new \WP_REST_Response( self::format_work( get_post( $id ), true ), 200 );
 	}
@@ -3550,6 +3571,7 @@ class Fotonic_REST_API {
 
 		return [
 			'id'                 => $post->ID,
+			'_rev'               => Fotonic_Record_Rev::get( $post->ID ),
 			'title'              => Fotonic_Titles::read( $post, Fotonic_Vault::get_session_key() ), // Null when it cannot be read (a reset Vault), never ciphertext.
 			'people'             => $people,
 			'lead_source'        => $lead,
@@ -3571,6 +3593,7 @@ class Fotonic_REST_API {
 		$data = [
 			'id'         => $post->ID,
 			'title'      => self::field_for_screen( (string) $post->post_title, $key ),
+			'_rev'       => Fotonic_Record_Rev::get( $post->ID ),
 			'base_price' => null === $price ? null : (float) $price,
 			'notes'      => self::field_for_screen( (string) get_post_meta( $post->ID, '_ftnc_notes', true ), $key ),
 		];
@@ -3845,6 +3868,7 @@ class Fotonic_REST_API {
 
 		$data = [
 			'id'              => $post->ID,
+			'_rev'            => Fotonic_Record_Rev::get( $post->ID ),
 			'title'           => Fotonic_Titles::read( $post, $title_key ),
 			'event_date'      => (string) get_post_meta( $post->ID, '_ftnc_event_date', true ),
 			'event_time_from' => (string) get_post_meta( $post->ID, '_ftnc_event_time_from', true ),

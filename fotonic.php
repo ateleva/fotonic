@@ -29,6 +29,7 @@ require_once FOTONIC_DIR . 'includes/class-memory-card-sync.php';
 require_once FOTONIC_DIR . 'includes/class-backup-loc-cpt.php';
 require_once FOTONIC_DIR . 'includes/class-uploads.php';
 require_once FOTONIC_DIR . 'includes/class-record-uid.php';
+require_once FOTONIC_DIR . 'includes/class-record-rev.php';
 require_once FOTONIC_DIR . 'includes/class-backup-registry.php';
 require_once FOTONIC_DIR . 'includes/class-crypto.php';
 require_once FOTONIC_DIR . 'includes/class-totp.php';
@@ -116,6 +117,7 @@ add_action( 'save_post_ftnc_work',     [ 'Fotonic_Meta_Boxes', 'auto_assign_paym
 add_action( 'ftnc_after_save_work',    [ 'Fotonic_Meta_Boxes', 'sync_memory_card_statuses' ], 10, 2 );
 // The link of a memory card to its active work is rebuilt on demand: it is not part of a backup.
 add_filter( 'ftnc_backup_derived_meta', [ 'Fotonic_Memory_Card_Sync', 'derived_meta' ] );
+add_filter( 'ftnc_backup_derived_meta', [ 'Fotonic_Record_Rev', 'derived_meta' ] );
 // (The customer search filters on posts_search/posts_join/posts_distinct are gone: titles may be encrypted, so Fotonic_Titles searches in PHP.)
 
 // Force a vault re-unlock on each WP login session change: clear the session

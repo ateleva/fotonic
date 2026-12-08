@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
 import useRecordSync from '../../hooks/useRecordSync'
+import { stoppedSave } from '../../utils/recordSync'
 import { useForm, Controller } from 'react-hook-form'
 import { useWork, useCreateWork, useUpdateWork, useDeleteWork } from '../../api/works'
 import { useCustomer } from '../../api/customers'
@@ -152,7 +153,7 @@ export default function WorkForm() {
   const [checkingDelete, setCheckingDelete] = useState(false)
   const [remindersBlocked, setRemindersBlocked] = useState(false)
 
-  const { data: work, isLoading: workLoading } = useWork(id)
+  const { data: work, isLoading: workLoading, refetch } = useWork(id)
   const { data: servicesData } = useServices()
   const createWork = useCreateWork()
   const updateWork = useUpdateWork()
@@ -218,6 +219,7 @@ export default function WorkForm() {
 
   const sync = useRecordSync({
     record: work,
+    refetch,
     reset,
     getValues,
     isDirty,
@@ -388,13 +390,17 @@ export default function WorkForm() {
     }
 
     try {
+      const done = () => {
+        guard.allowLeave()
+        navigate('/works')
+      }
       if (isEdit) {
-        await updateWork.mutateAsync({ id, ...payload })
+        // `_rev`: the counter of the copy this form holds (save check).
+        await sync.save((_rev) => updateWork.mutateAsync({ id, ...payload, _rev }), done)
       } else {
         await createWork.mutateAsync(payload)
+        done()
       }
-      guard.allowLeave()
-      navigate('/works')
     } catch {
       // Error displayed below
     }
@@ -786,7 +792,7 @@ export default function WorkForm() {
           <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{textsBlock}</p>
         )}
 
-        {mutation.error && (
+        {mutation.error && !stoppedSave(mutation.error) && (
           <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
             {mutation.error.message ?? __('An error occurred. Please try again.', 'eleva-crm-for-photographers')}
           </p>

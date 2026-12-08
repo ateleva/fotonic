@@ -135,6 +135,10 @@ class Fotonic_Backup_Loc_REST_API {
 		}
 
 		$body    = (array) $request->get_json_params();
+		$stale   = Fotonic_Record_Rev::conflict( $id, $body );
+		if ( $stale ) {
+			return $stale;
+		}
 		$blocked = self::blocked_response( $body );
 		if ( $blocked ) {
 			return $blocked;
@@ -154,6 +158,7 @@ class Fotonic_Backup_Loc_REST_API {
 			return new \WP_REST_Response( [ 'message' => $e->getMessage() ], 500 );
 		}
 		Fotonic_Backup_Loc_CPT::flush_states();
+		Fotonic_Record_Rev::bump( $id );
 
 		return new \WP_REST_Response( self::format_location( get_post( $id ), self::build_location_to_works_map(), true ), 200 );
 	}
@@ -349,6 +354,7 @@ class Fotonic_Backup_Loc_REST_API {
 
 		$out = [
 			'id'           => $post->ID,
+			'_rev'         => Fotonic_Record_Rev::get( $post->ID ),
 			'title'        => $post->post_title,
 			'type'         => (string) get_post_meta( $post->ID, '_ftnc_loc_type', true ),
 			'capacity'     => (string) get_post_meta( $post->ID, '_ftnc_loc_capacity', true ),

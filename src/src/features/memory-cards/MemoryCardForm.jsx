@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
 import useRecordSync from '../../hooks/useRecordSync'
+import { stoppedSave } from '../../utils/recordSync'
 import { useForm, useWatch } from 'react-hook-form'
 import { useMemoryCard, useCreateMemoryCard, useUpdateMemoryCard, useDeleteMemoryCard } from '../../api/memory-cards'
 import PageHeader from '../../components/PageHeader'
@@ -28,7 +29,7 @@ export default function MemoryCardForm() {
   const [showConfirm, setShowConfirm] = useState(false)
   const [blockReason, setBlockReason] = useState(null)
 
-  const { data: card, isLoading } = useMemoryCard(id)
+  const { data: card, isLoading, refetch } = useMemoryCard(id)
   const createCard  = useCreateMemoryCard()
   const updateCard  = useUpdateMemoryCard()
   const deleteCard  = useDeleteMemoryCard()
@@ -51,6 +52,7 @@ export default function MemoryCardForm() {
 
   const sync = useRecordSync({
     record: card,
+    refetch,
     reset,
     getValues,
     isDirty,
@@ -69,13 +71,17 @@ export default function MemoryCardForm() {
 
   async function onSubmit(data) {
     try {
+      const done = () => {
+        guard.allowLeave()
+        navigate('/storage/cards')
+      }
       if (isEdit) {
-        await updateCard.mutateAsync({ id, ...data })
+        // `_rev`: the counter of the copy this form holds (save check).
+        await sync.save((_rev) => updateCard.mutateAsync({ id, ...data, _rev }), done)
       } else {
         await createCard.mutateAsync(data)
+        done()
       }
-      guard.allowLeave()
-      navigate('/storage/cards')
     } catch {
       // Error shown below
     }
@@ -131,7 +137,7 @@ export default function MemoryCardForm() {
           </select>
         </FormField>
 
-        {mutation.error && (
+        {mutation.error && !stoppedSave(mutation.error) && (
           <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
             {mutation.error.message ?? __('An error occurred. Please try again.', 'eleva-crm-for-photographers')}
           </p>

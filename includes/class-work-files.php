@@ -642,6 +642,7 @@ class Fotonic_Work_Files {
 			}
 		}
 		update_post_meta( $work_id, '_ftnc_work_files', wp_slash( wp_json_encode( array_values( $rows ) ) ) );
+		Fotonic_Record_Rev::bump( $work_id ); // A work form holding the old file id must not save it back.
 	}
 
 	/** Delete the library originals whose private copy exists and that no work lists any more. */

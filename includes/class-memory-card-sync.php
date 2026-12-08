@@ -149,6 +149,9 @@ final class Fotonic_Memory_Card_Sync {
 	}
 
 	private static function apply( int $card_id, array $new ): void {
+		if ( Fotonic_Memory_Card_CPT::get_card_status( $card_id ) !== $new['status'] ) {
+			Fotonic_Record_Rev::bump( $card_id ); // The card form sends its status back.
+		}
 		Fotonic_Memory_Card_CPT::set_card_status( $card_id, $new['status'] );
 		if ( (int) $new['active'] > 0 ) {
 			update_post_meta( $card_id, self::META_ACTIVE, (int) $new['active'] );
@@ -232,9 +235,11 @@ final class Fotonic_Memory_Card_Sync {
 		$now = self::flags_of_work( $work_id );
 		if ( $now['backup'] !== $flags['backup'] ) {
 			update_post_meta( $work_id, '_ftnc_backup_done', $flags['backup'] ? '1' : '0' );
+			Fotonic_Record_Rev::bump( $work_id );
 		}
 		if ( $now['format'] !== $flags['format'] ) {
 			update_post_meta( $work_id, '_ftnc_formatting_done', $flags['format'] ? '1' : '0' );
+			Fotonic_Record_Rev::bump( $work_id );
 		}
 	}
 

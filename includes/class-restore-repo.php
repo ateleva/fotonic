@@ -274,6 +274,9 @@ class Fotonic_Restore_Repo {
 		if ( 'ftnc_work' === $post_type && class_exists( 'Fotonic_Meta_Boxes' ) ) {
 			Fotonic_Meta_Boxes::auto_assign_payment_status( $id );
 		}
+		if ( class_exists( 'Fotonic_Record_Rev' ) ) {
+			Fotonic_Record_Rev::bump( $id ); // Forms still open on the record as it was must not save over it.
+		}
 		clean_post_cache( $id );
 	}
 }

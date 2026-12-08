@@ -141,6 +141,11 @@ class Fotonic_Memory_Card_REST_API {
 
 		$body = $request->get_json_params();
 
+		$stale = Fotonic_Record_Rev::conflict( $id, (array) $body );
+		if ( $stale ) {
+			return $stale;
+		}
+
 		if ( isset( $body['title'] ) ) {
 			$title = sanitize_text_field( $body['title'] );
 			if ( empty( $title ) ) {
@@ -154,6 +159,8 @@ class Fotonic_Memory_Card_REST_API {
 			// A status set by hand updates only the work this card is active in (its flags follow all its cards).
 			Fotonic_Memory_Card_Sync::on_card_status_set( $id );
 		}
+
+		Fotonic_Record_Rev::bump( $id );
 
 		return new \WP_REST_Response( self::format_card( get_post( $id ) ), 200 );
 	}
@@ -243,6 +250,7 @@ class Fotonic_Memory_Card_REST_API {
 
 		return [
 			'id'           => $post->ID,
+			'_rev'         => Fotonic_Record_Rev::get( $post->ID ),
 			'title'        => $post->post_title,
 			'status'       => $status,
 			'status_label' => $labels[ $status ] ?? $status,

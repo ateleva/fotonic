@@ -11,8 +11,9 @@ import { VaultProvider } from './context/VaultContext'
 import './index.css'
 import useLeaveGuard from './hooks/useLeaveGuard'
 import useRecordSync from './hooks/useRecordSync'
+import RecordSaveDialog from './components/RecordSaveDialog'
 import RecordSyncBar from './components/RecordSyncBar'
-import { recordAction } from './utils/recordSync'
+import { recordAction, stoppedSave } from './utils/recordSync'
 import { fingerprint } from './utils/leaveGuard'
 import { startCrossWindow } from './utils/crossWindow'
 import { authHeaders } from './utils/authHeaders'
@@ -28,7 +29,7 @@ window.FotonicVendors = { ReactQuery, ReactRouter, createRoot }
 // Shared with Eleva CRM Pro: the "unsaved changes" guard of the record forms (one bar, one set of strings),
 // the guard against a newer copy of the record,
 // the PDF preview window, and the fingerprint request that also signs in to the web app.
-window.FotonicShared = { useLeaveGuard, useRecordSync, RecordSyncBar, recordAction, fingerprint, authHeaders, PdfPreviewModal, unlockCredential }
+window.FotonicShared = { useLeaveGuard, useRecordSync, RecordSyncBar, RecordSaveDialog, recordAction, stoppedSave, fingerprint, authHeaders, PdfPreviewModal, unlockCredential }
 
 // Any write may have put something in the Bin (a delete) or taken it out: the small Bin buttons of the lists read
 // ['trash-summary'], so it is refreshed after every successful write. Only mounted observers refetch, so it costs

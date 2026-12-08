@@ -37,3 +37,13 @@ test('a form that keeps no dirty flag is compared with what it was loaded with',
   assert.equal(action({ dirty: undefined }), 'update')
   assert.equal(action({ dirty: undefined, current: { ...base, title: 'Mario' } }), 'ask')
 })
+
+test('a copy is the same only when its content is, not when the Vault hides it', async () => {
+  const { sameCopy, stoppedSave } = await import('../../src/src/utils/recordSync.js')
+  assert.equal(sameCopy({ a: 'x', _key: 1 }, { a: 'x', _key: 2 }), true)
+  assert.equal(sameCopy({ a: 'x' }, { a: null }), false)
+  assert.equal(stoppedSave({ status: 409, code: 'ftnc_changed' }), true)
+  assert.equal(stoppedSave({ status: 409 }), false)
+  assert.equal(stoppedSave({ status: 404 }), true)
+  assert.equal(stoppedSave(null), false)
+})

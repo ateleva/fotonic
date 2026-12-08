@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
 import useRecordSync from '../../hooks/useRecordSync'
+import { stoppedSave } from '../../utils/recordSync'
 import { useForm, useWatch, Controller } from 'react-hook-form'
 import {
   useBackupLocation, useCreateBackupLocation, useUpdateBackupLocation, useDeleteBackupLocation,
@@ -70,7 +71,7 @@ export default function BackupLocationForm() {
   const navigate = useNavigate()
   const [showConfirm, setShowConfirm] = useState(false)
 
-  const { data: location, isLoading } = useBackupLocation(id)
+  const { data: location, isLoading, refetch } = useBackupLocation(id)
   const createLocation = useCreateBackupLocation()
   const updateLocation = useUpdateBackupLocation()
   const deleteLocation = useDeleteBackupLocation()
@@ -86,6 +87,7 @@ export default function BackupLocationForm() {
 
   const sync = useRecordSync({
     record: location,
+    refetch,
     reset,
     getValues,
     isDirty,
@@ -103,13 +105,17 @@ export default function BackupLocationForm() {
 
   async function onSubmit(data) {
     try {
+      const done = () => {
+        guard.allowLeave()
+        navigate('/storage/backups')
+      }
       if (isEdit) {
-        await updateLocation.mutateAsync({ id, ...data })
+        // `_rev`: the counter of the copy this form holds (save check).
+        await sync.save((_rev) => updateLocation.mutateAsync({ id, ...data, _rev }), done)
       } else {
         await createLocation.mutateAsync(data)
+        done()
       }
-      guard.allowLeave()
-      navigate('/storage/backups')
     } catch {
       // Error shown below
     }
@@ -189,7 +195,7 @@ export default function BackupLocationForm() {
             />
           </FormField>
 
-          {mutation.error && (
+          {mutation.error && !stoppedSave(mutation.error) && (
             <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
               {mutation.error.message ?? __('An error occurred. Please try again.', 'eleva-crm-for-photographers')}
             </p>

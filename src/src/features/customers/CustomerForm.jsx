@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import useLeaveGuard from '../../hooks/useLeaveGuard'
 import useRecordSync from '../../hooks/useRecordSync'
+import { stoppedSave } from '../../utils/recordSync'
 import { useForm, useWatch, Controller } from 'react-hook-form'
 import { useCustomer, useCreateCustomer, useUpdateCustomer, useDeleteCustomer } from '../../api/customers'
 import { useWorks } from '../../api/works'
@@ -140,7 +141,7 @@ export default function CustomerForm() {
   // Red outlines on the email fields appear after a failed save and follow the typing.
   const [showEmailErrors, setShowEmailErrors] = useState(false)
 
-  const { data: customer, isLoading } = useCustomer(id)
+  const { data: customer, isLoading, refetch } = useCustomer(id)
   const createCustomer = useCreateCustomer()
   const updateCustomer = useUpdateCustomer()
   const deleteCustomer = useDeleteCustomer()
@@ -202,6 +203,7 @@ export default function CustomerForm() {
 
   const sync = useRecordSync({
     record: customer,
+    refetch,
     reset,
     getValues,
     isDirty,
@@ -258,13 +260,17 @@ export default function CustomerForm() {
     const keepUnreadable = isEdit && customer?.lead_source_detail === null && data.lead_source === customer.lead_source && typed === ''
     const payload = { ...data, lead_source_detail: takesLeadDetail(data.lead_source) ? (keepUnreadable ? null : typed) : '' }
     try {
+      const done = () => {
+        guard.allowLeave()
+        navigate('/customers')
+      }
       if (isEdit) {
-        await updateCustomer.mutateAsync({ id, ...payload })
+        // `_rev`: the counter of the copy this form holds (save check).
+        await sync.save((_rev) => updateCustomer.mutateAsync({ id, ...payload, _rev }), done)
       } else {
         await createCustomer.mutateAsync(payload)
+        done()
       }
-      guard.allowLeave()
-      navigate('/customers')
     } catch {
       // Error displayed from mutation.error
     }
@@ -343,7 +349,7 @@ export default function CustomerForm() {
           </p>
         )}
 
-        {mutationError && (
+        {mutationError && !stoppedSave(mutationError) && (
           <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
             {mutationError.message ?? __('An error occurred. Please try again.', 'eleva-crm-for-photographers')}
           </p>

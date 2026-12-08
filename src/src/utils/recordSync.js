@@ -4,10 +4,10 @@ import { fingerprint } from './leaveGuard.js'
 
 // `_key` is the row key a form makes for itself (delivery rows): new at every reading, never saved.
 const saved = (value) => JSON.parse(JSON.stringify(value ?? null, (key, v) => (key === '_key' ? undefined : v)))
-const same = (a, b) => fingerprint(saved(a)) === fingerprint(saved(b))
+export const sameCopy = (a, b) => fingerprint(saved(a)) === fingerprint(saved(b))
 
 // The server returns null for a text it cannot read (Vault locked, or a key that does not match).
-function losesText(had, now) {
+export function losesText(had, now) {
   if (now === null) return typeof had === 'string' && had !== ''
   if (!had || typeof had !== 'object' || !now || typeof now !== 'object') return false
   return Object.keys(had).some((key) => losesText(had[key], now[key]))
@@ -20,7 +20,10 @@ function losesText(had, now) {
  */
 export function recordAction({ sameRecord, base, next, current, dirty }) {
   if (!sameRecord) return 'load'
-  if (same(base, next) || losesText(base, next)) return 'none'
-  if (same(current, next)) return 'load'
-  return (dirty ?? !same(current, base)) ? 'ask' : 'update'
+  if (sameCopy(base, next) || losesText(base, next)) return 'none'
+  if (sameCopy(current, next)) return 'load'
+  return (dirty ?? !sameCopy(current, base)) ? 'ask' : 'update'
 }
+
+/** A save the site refused without writing: the record changed elsewhere, or is gone. The dialog says it, not the form. */
+export const stoppedSave = (error) => error?.code === 'ftnc_changed' || error?.status === 404
