@@ -168,7 +168,13 @@ export function VaultProvider({ children }) {
       if (isEnabled()) lockSeqRef.current += 1 // Before the first await: a late status must not undo this.
       return end(reason)
     }
-    window.FotonicShared = { ...window.FotonicShared, endSession }
+    // For an add-on whose request just locked the Vault on the site: the lock screen at once, in the dashboard too.
+    const showLocked = async () => {
+      lockSeqRef.current += 1
+      await showLockedStatus(queryClient)
+      lockScreen()
+    }
+    window.FotonicShared = { ...window.FotonicShared, endSession, showLocked }
   }, [queryClient, lockScreen])
 
   // ---------------------------------------------------------------------------

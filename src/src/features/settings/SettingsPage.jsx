@@ -43,13 +43,14 @@ function SectionCard({ id, title, icon: Icon, children, danger = false, help }) 
 }
 
 // `danger`: the "danger zone" look (red border and red title) for an action that cannot be undone.
-function Accordion({ label, children, danger = false }) {
+function Accordion({ id, label, children, danger = false }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className={['border rounded-md overflow-hidden bg-white', danger ? 'border-red-300' : 'border-gray-200'].join(' ')}>
+    <div id={id} className={['border rounded-md overflow-hidden bg-white', danger ? 'border-red-300' : 'border-gray-200'].join(' ')}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
         className={[
           'flex items-center justify-between w-full px-4 py-3 text-sm transition-colors cursor-pointer',
           danger ? 'font-semibold text-red-700 hover:bg-red-50' : 'font-medium text-gray-700 hover:bg-gray-50',
@@ -509,7 +510,7 @@ export default function SettingsPage() {
                   <Accordion label={__('Recovery kit', 'eleva-crm-for-photographers')}>
                     <NewRecoveryKitAction />
                   </Accordion>
-                  <Accordion label={__('Unlock with fingerprint', 'eleva-crm-for-photographers')}>
+                  <Accordion id="ftnc-acc-fingerprint" label={__('Unlock with fingerprint', 'eleva-crm-for-photographers')}>
                     <FingerprintPanel supported={fingerprintSupport.supported} reason={fingerprintSupport.reason} />
                   </Accordion>
                   <Accordion danger label={__('Reset Vault', 'eleva-crm-for-photographers')}>
