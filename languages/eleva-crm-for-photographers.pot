@@ -5887,3 +5887,7 @@ msgstr ""
 #: src/src/components/RecordSaveDialog.jsx:26
 msgid "The other version could not be read. Check the connection and try again."
 msgstr ""
+
+#: src/src/features/changelog/ChangelogPage.jsx:77
+msgid "Update on the site"
+msgstr ""

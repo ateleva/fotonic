@@ -4,6 +4,7 @@ import PageHeader from '../../components/PageHeader'
 import Spinner from '../../components/Spinner'
 import { useChangelog } from '../../api/whatsNew'
 import { __, sprintf } from '../../utils/i18n'
+import { siteUpdatesUrl } from '../../utils/appAuth'
 
 const FIRST = 8
 
@@ -40,6 +41,7 @@ export default function ChangelogPage() {
   const current = data?.[active]
   const releases = current?.releases ?? []
   const shown = showAll ? releases : releases.slice(0, FIRST)
+  const onSite = siteUpdatesUrl()
 
   return (
     <div className="p-6">
@@ -67,10 +69,12 @@ export default function ChangelogPage() {
           <span className="rounded px-2 py-0.5 text-xs font-medium text-fotonic-primary" style={{ background: TINT }}>{__('New version available', 'eleva-crm-for-photographers')}</span>
           <span className="flex-1 text-sm text-gray-800">{sprintf(__('Version %s is available.', 'eleva-crm-for-photographers'), current.update.latest)}</span>
           <a
-            href={current.update.update_url}
+            href={onSite || current.update.update_url}
+            // Outside the dashboard: a new window, the dashboard must not load inside this one.
+            {...(onSite && { target: '_blank', rel: 'noopener noreferrer' })}
             className="inline-flex items-center justify-center gap-2 rounded-md font-medium bg-fotonic-primary text-white px-3 py-1.5 text-xs hover:opacity-90"
           >
-            {__('Update now', 'eleva-crm-for-photographers')}
+            {onSite ? __('Update on the site', 'eleva-crm-for-photographers') : __('Update now', 'eleva-crm-for-photographers')}
           </a>
         </div>
       )}

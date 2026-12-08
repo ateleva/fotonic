@@ -2,7 +2,7 @@
 // window.FotonicAuth may take over. Without it, everything behaves as in the WordPress dashboard.
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { whenReady, lockRequest, sessionScope, isHeldLocked, mayReopen, afterLock, extraActions, canRecoverVault, canRestore, dashboardUrl } from '../../src/src/utils/appAuth.js'
+import { whenReady, lockRequest, sessionScope, isHeldLocked, mayReopen, afterLock, extraActions, canRecoverVault, canRestore, dashboardUrl, siteUpdatesUrl } from '../../src/src/utils/appAuth.js'
 
 let sent
 globalThis.window = { FotonicApp: { nonce: 'abc', restUrl: 'https://example.test/api/' } }
@@ -134,4 +134,11 @@ test('the dashboard address exists only where it is given', () => {
   window.FotonicApp = { dashboardUrl: 'https://x.test/wp-admin/admin.php?page=fotonic' }
   assert.equal(dashboardUrl(), 'https://x.test/wp-admin/admin.php?page=fotonic')
   assert.equal(dashboardUrl('restore'), 'https://x.test/wp-admin/admin.php?page=fotonic#/restore')
+})
+
+test('outside the dashboard an update is made on the site', () => {
+  window.FotonicApp = { updates: { url: 'https://x.test/wp-admin/update-core.php' } }
+  assert.equal(siteUpdatesUrl(), '') // In the dashboard nothing changes.
+  window.FotonicApp = { dashboardUrl: 'https://x.test/wp-admin/admin.php?page=fotonic', updates: { url: 'https://x.test/wp-admin/plugins.php' } }
+  assert.equal(siteUpdatesUrl(), 'https://x.test/wp-admin/plugins.php')
 })

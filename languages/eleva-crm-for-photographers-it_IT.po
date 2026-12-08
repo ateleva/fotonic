@@ -4760,3 +4760,6 @@ msgstr "L’altra versione non si può leggere con il Vault bloccato. Chiudi que
 
 msgid "The other version could not be read. Check the connection and try again."
 msgstr "Non è stato possibile leggere l’altra versione. Controlla la connessione e riprova."
+
+msgid "Update on the site"
+msgstr "Aggiorna sul sito"

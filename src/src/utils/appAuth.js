@@ -56,3 +56,6 @@ export function dashboardUrl(route = '') {
   const url = window.FotonicApp?.dashboardUrl
   return url ? url + (route && `#/${route}`) : ''
 }
+
+/** Where the plugins are updated, for an interface that runs outside of the dashboard: empty inside it. */
+export const siteUpdatesUrl = () => (dashboardUrl() && window.FotonicApp.updates?.url) || ''
