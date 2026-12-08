@@ -80,6 +80,7 @@ $ftnc_meta_prefixes = array(
 	'_ftnc_loc_notes',
 	'_ftnc_notifications',
 	'_ftnc_uid',
+	'_ftnc_rev',
 );
 
 foreach ( $ftnc_meta_prefixes as $ftnc_key ) {
