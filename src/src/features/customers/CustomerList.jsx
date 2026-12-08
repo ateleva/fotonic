@@ -62,7 +62,7 @@ export default function CustomerList() {
   const debouncedSearch = useDebounce(search)
   const [page, setPage] = useState(1)
 
-  const { data, isLoading } = useCustomers({
+  const { data, isLoading, isError, refetch } = useCustomers({
     page,
     per_page: PAGE_SIZE,
     ...(debouncedSearch ? { search: debouncedSearch } : {}),
@@ -175,6 +175,12 @@ export default function CustomerList() {
       {isLoading ? (
         <div className="flex justify-center py-12">
           <Spinner />
+        </div>
+      ) : isError && window.FotonicApp?.app ? (
+        // A refused request must not read as "you have no customers".
+        <div role="alert" className="py-12 text-center text-sm text-gray-600">
+          <p className="mb-3">{__('Could not load the customers.', 'eleva-crm-for-photographers')}</p>
+          <Button onClick={() => refetch()}>{__('Try again', 'eleva-crm-for-photographers')}</Button>
         </div>
       ) : (
         <Table
