@@ -20,6 +20,9 @@ export default function useRecordSync({ record, toValues, reset, getValues, isDi
   const [version, setVersion] = useState(0)
   const [stopped, setStopped] = useState(null) // a refused save: { id, gone } or { id, overwrite, reload, problem }
 
+  // Grows when the dialog is closed or a new save starts: a Reload still waiting then must not replace anything.
+  const asked = useRef(0)
+
   const take = useCallback((values, record) => {
     loaded.current = { id: String(record.id), values, rev: record._rev, record }
     form.current.reset(values)
@@ -53,9 +56,13 @@ export default function useRecordSync({ record, toValues, reset, getValues, isDi
   const close = useCallback(() => setNotice(null), [])
 
   const reloadStopped = useCallback(async () => {
+    const turn = ++asked.current
+    const failed = (problem) => setStopped((state) => state && { ...state, problem }) // The dialog stays and says why.
+    // Offline the request would wait for the connection and replace the form much later: say so now.
+    if (!navigator.onLine) return failed('unread')
     // A failed refetch still resolves, with the last copy read as `data`: that one must not be taken.
     const { data, isError } = (await form.current.refetch?.()) ?? {}
-    const failed = (problem) => setStopped((state) => state && { ...state, problem }) // The dialog stays and says why.
+    if (turn !== asked.current) return
     if (isError || !data) return failed('unread')
     const next = form.current.toValues(data)
     if (losesText(loaded.current?.record, data)) return failed('locked') // Never in place of what was read.
@@ -66,6 +73,7 @@ export default function useRecordSync({ record, toValues, reset, getValues, isDi
 
   const save = useCallback(async function attempt(send, done, rev = loaded.current?.rev) {
     const id = loaded.current?.id
+    asked.current++
     setStopped(null)
     let answer
     try {
@@ -87,7 +95,7 @@ export default function useRecordSync({ record, toValues, reset, getValues, isDi
   const here = (state) => state && record && state.id === String(record.id)
   let bar = null
   if (here(stopped)) {
-    bar = createElement(RecordSaveDialog, { gone: stopped.gone, problem: stopped.problem, onOverwrite: stopped.overwrite, onReload: stopped.reload, onClose: () => setStopped(null) })
+    bar = createElement(RecordSaveDialog, { gone: stopped.gone, problem: stopped.problem, onOverwrite: stopped.overwrite, onReload: stopped.reload, onClose: () => { asked.current++; setStopped(null) } })
   } else if (here(notice)) {
     bar = createElement(RecordSyncBar, { ask: !!notice.reload, onReload: notice.reload, onClose: close })
   }
