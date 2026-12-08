@@ -11,6 +11,7 @@ import { VaultProvider } from './context/VaultContext'
 import './index.css'
 import useLeaveGuard from './hooks/useLeaveGuard'
 import { fingerprint } from './utils/leaveGuard'
+import { startCrossWindow } from './utils/crossWindow'
 import { authHeaders } from './utils/authHeaders'
 import { whenReady } from './utils/appAuth'
 import { unlockCredential } from './lib/prf'
@@ -31,9 +32,13 @@ window.FotonicShared = { useLeaveGuard, fingerprint, authHeaders, PdfPreviewModa
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
   mutationCache: new MutationCache({
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['trash-summary'] }) },
+    onSuccess: (data, variables, context, mutation) => {
+      queryClient.invalidateQueries({ queryKey: ['trash-summary'] })
+      crossWindow.afterMutation(mutation)
+    },
   }),
 })
+const crossWindow = startCrossWindow(queryClient)
 
 // Defer mount to next macrotask so all sibling module scripts (fotonic-pro.js) run first
 // and register window.FotonicProComponents before the router is created.

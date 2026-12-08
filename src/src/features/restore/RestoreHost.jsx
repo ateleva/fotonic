@@ -9,6 +9,7 @@ import { __ } from '../../utils/i18n'
 import {
   JOB_KEY, JOB_ERROR_KEY, JOB_FINISHED_KEY, useRestoreJob, useRestoreActions, useRestoreCell,
 } from './restoreJob'
+import { notifyChanged } from '../../utils/crossWindow'
 import { sleep } from './restoreUtils'
 
 /**
@@ -70,6 +71,7 @@ export default function RestoreHost() {
         resetIdle()
         if (res.status === 'done' || res.status === 'undone') {
           queryClient.setQueryData(JOB_FINISHED_KEY, true)
+          notifyChanged()
         }
       }
     }

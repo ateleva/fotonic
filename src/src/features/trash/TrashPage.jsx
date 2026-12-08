@@ -4,6 +4,7 @@ import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-quer
 import { Trash2, RotateCcw, ArrowLeft } from 'lucide-react'
 import { __, sprintf } from '../../utils/i18n'
 import { fetchTrashSummary, fetchTrash, restoreTrash, deleteTrash, TRASH_LIST_ROUTES } from '../../api/trash'
+import { notifyChanged } from '../../utils/crossWindow'
 import PageHeader from '../../components/PageHeader'
 import Modal from '../../components/Modal'
 import Button from '../../components/Button'
@@ -111,6 +112,7 @@ function TrashBody({ type }) {
     clearSelection()
     setPage(1)
     refresh()
+    notifyChanged()
   }
 
   function toggleOne(id) {

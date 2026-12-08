@@ -17,6 +17,7 @@ export function useWhatsNew() {
 export function useDismissWhatsNew() {
   const qc = useQueryClient()
   return useMutation({
+    meta: { broadcast: false },
     mutationFn: (ids) => apiFetch('whats-new/dismiss', { method: 'POST', body: JSON.stringify({ ids }) }),
     onMutate: (ids) => {
       qc.setQueryData(KEY, (old) => {
