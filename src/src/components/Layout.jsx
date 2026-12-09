@@ -129,10 +129,10 @@ export default function Layout() {
     { to: '/products',      label: __('Products', 'eleva-crm-for-photographers'),       icon: Package,      feature: 'products' },
     { to: '/suppliers',     label: __('Suppliers', 'eleva-crm-for-photographers'),      icon: Store,        feature: 'suppliers' },
     { to: '/expenses',      label: __('Expenses', 'eleva-crm-for-photographers'),       icon: Receipt,      feature: 'expenses' },
-    { to: '/updates',       label: __('Updates', 'eleva-crm-for-photographers'),        icon: ArrowUpCircle, feature: 'updates' },
   ]
 
   const settingsLabel = __('Settings', 'eleva-crm-for-photographers')
+  const updatesLabel = __('Updates', 'eleva-crm-for-photographers')
   const helpLabel = __('Help', 'eleva-crm-for-photographers')
   const lockLabel = __('Lock Vault', 'eleva-crm-for-photographers')
 
@@ -213,6 +213,12 @@ export default function Layout() {
             </NavLink>
             {bySection.settings && <WhatsNewIcon section="settings" onOpen={setOpenSection} />}
           </div>
+          {features.updates && (
+            <NavLink to="/updates" className={navLinkClass('text-gray-500')} {...tipProps(updatesLabel)}>
+              <ArrowUpCircle size={16} />
+              <span>{updatesLabel}</span>
+            </NavLink>
+          )}
           <NavLink to="/help" className={navLinkClass('text-gray-500')} {...tipProps(helpLabel)}>
             <LifeBuoy size={16} />
             <span>{helpLabel}</span>
