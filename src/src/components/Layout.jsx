@@ -70,7 +70,12 @@ export default function Layout() {
   const { data: updatesData } = useQuery({ queryKey: ['app-updates'], queryFn: () => apiFetch(window.FotonicApp?.app ? 'app/updates' : 'updates'), enabled: Boolean(features.updates), staleTime: 60000, retry: false })
   const updatesCount = features.updates ? (updatesData?.items ?? []).filter((item) => item.verified && item.can).length : pendingUpdates().length
   const hasUpdate = updatesCount > 0
-  const goToUpdates = () => (features.updates ? navigate('/updates') : setUpdateOpen(true))
+  const goToUpdates = () => {
+    if (!features.updates) { setUpdateOpen(true); return }
+    navigate('/updates')
+    // If the router did not move (a page busy rendering), set the address by hand: the hash router follows it.
+    setTimeout(() => { if (!window.location.hash.startsWith('#/updates')) window.location.hash = '#/updates' }, 400)
+  }
   // The section of the page being visited ('/services/12' is still Services).
   const currentSection = SECTION_OF[`/${pathname.split('/')[1]}`] ?? null
 

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { ArrowUpCircle } from 'lucide-react'
 import Modal from './Modal'
 import Button from './Button'
@@ -9,10 +10,24 @@ import { pendingUpdates } from '../utils/updates'
 // only adds the moving glow that makes it hard to miss.
 export function UpdateButton({ className, count = 1, onOpen, tipProps }) {
   const label = count > 1 ? __('Updates available', 'eleva-crm-for-photographers') : __('Update available', 'eleva-crm-for-photographers')
+  // A mouse or finger press opens it on release (pointer up), a keyboard press through the click it makes. A press on a
+  // page that repaints a lot (charts) could lose the click event, never the pointer one; the click that follows a
+  // pointer press is ignored, so it never opens twice.
+  const lastPointer = useRef(0)
+  const press = (event) => {
+    if (event.button !== 0) return
+    lastPointer.current = Date.now()
+    onOpen()
+  }
+  const click = (event) => {
+    if (event.detail !== 0 && Date.now() - lastPointer.current < 800) return
+    onOpen()
+  }
   return (
     <button
       type="button"
-      onClick={onOpen}
+      onPointerUp={press}
+      onClick={click}
       className={`${className} ftnc-update-btn cursor-pointer w-full text-left`}
       aria-label={label}
       {...tipProps(label)}
