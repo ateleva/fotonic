@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import VaultUsernameHint from './VaultUsernameHint'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Fingerprint, Trash2 } from 'lucide-react'
 import { __, sprintf } from '../../utils/i18n'
@@ -210,6 +211,7 @@ export default function FingerprintPanel({ supported = true, reason = '' }) {
         <p className="text-xs text-gray-400">{__('Unlock the vault to turn this on.', 'eleva-crm-for-photographers')}</p>
       ) : (
         <form onSubmit={needsConfirm ? (e) => e.preventDefault() : handleSubmit} className="space-y-3">
+          <VaultUsernameHint />
           <div className="ftnc-grid-2">
             <Field label={__('Vault Password', 'eleva-crm-for-photographers')}>
               <PasswordInput value={form.password} onChange={set('password')} autoComplete="current-password" className={inputCls} />

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import VaultUsernameHint from '../vault/VaultUsernameHint'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Shield, Key, Archive, UploadCloud, ChevronDown, ChevronUp, CheckCircle, XCircle, RefreshCw, Trash2, Building2 } from 'lucide-react'
@@ -157,6 +158,7 @@ function ChangePasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3 pt-1">
+      <VaultUsernameHint />
       <p className="text-xs text-gray-500">
         {__('Vault auto-locks after 15 minutes of inactivity.', 'eleva-crm-for-photographers')}
       </p>
@@ -242,6 +244,7 @@ function ResetTotpForm() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3">
+          <VaultUsernameHint />
           <div className="ftnc-grid-2">
             <FieldRow label={__('Vault Password', 'eleva-crm-for-photographers')} required>
               <PasswordInput value={form.password} onChange={f('password')} autoComplete="current-password" className={inputCls} />
