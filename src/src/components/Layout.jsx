@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useMatches, Link } from 'react-router-dom'
-import { LayoutDashboard, Users, Briefcase, Camera, Lock, Kanban, BarChart2, UserCheck, Package, Store, Settings, CalendarDays, Receipt, HardDrive, PanelLeftClose, PanelLeftOpen, FileText, LifeBuoy, ChevronDown, LogOut } from 'lucide-react'
+import { LayoutDashboard, Users, Briefcase, Camera, Lock, Kanban, BarChart2, UserCheck, Package, Store, Settings, CalendarDays, Receipt, HardDrive, PanelLeftClose, PanelLeftOpen, FileText, ArrowUpCircle, LifeBuoy, ChevronDown, LogOut } from 'lucide-react'
 import logoPng from '../assets/icon-256x256.png'
 import { useVault } from '../context/VaultContext'
 import useSidebarCollapse from '../hooks/useSidebarCollapse'
@@ -129,6 +129,7 @@ export default function Layout() {
     { to: '/products',      label: __('Products', 'eleva-crm-for-photographers'),       icon: Package,      feature: 'products' },
     { to: '/suppliers',     label: __('Suppliers', 'eleva-crm-for-photographers'),      icon: Store,        feature: 'suppliers' },
     { to: '/expenses',      label: __('Expenses', 'eleva-crm-for-photographers'),       icon: Receipt,      feature: 'expenses' },
+    { to: '/updates',       label: __('Updates', 'eleva-crm-for-photographers'),        icon: ArrowUpCircle, feature: 'updates' },
   ]
 
   const settingsLabel = __('Settings', 'eleva-crm-for-photographers')

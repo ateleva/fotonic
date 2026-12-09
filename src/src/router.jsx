@@ -167,6 +167,14 @@ function appRoutes() { return [
           </Suspense>
         )
       }] : []),
+      ...(window.FotonicApp?.features?.updates && window.FotonicProComponents?.UpdatesPage ? [{
+        path: 'updates',
+        element: (
+          <Suspense fallback={<Fallback />}>
+            <window.FotonicProComponents.UpdatesPage />
+          </Suspense>
+        )
+      }] : []),
       ...(window.FotonicApp?.features?.analytics && window.FotonicProComponents?.Analytics ? [{
         path: 'analytics',
         element: (

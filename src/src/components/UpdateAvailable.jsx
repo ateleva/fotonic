@@ -26,6 +26,8 @@ export function UpdateButton({ className, onOpen, tipProps }) {
 export function UpdateModal({ open, onClose }) {
   const items = pendingUpdates()
   const url = window.FotonicApp?.updates?.url ?? ''
+  // The installed web app points at its own Updates page (a hash route), not at wp-admin.
+  const inApp = url.startsWith('#')
   const notes = items.map((i) => i.note).filter(Boolean)
   return (
     <Modal open={open} onClose={onClose} title={__('A gestionale update is available', 'eleva-crm-for-photographers')} size="md" closeProminent>
@@ -38,14 +40,16 @@ export function UpdateModal({ open, onClose }) {
         ))}
       </ul>
       <p className="text-sm text-gray-700 mb-2">
-        {__('Updating is quick: in the page that opens, find the plugin in the list and press Update now.', 'eleva-crm-for-photographers')}
+        {inApp
+          ? __('Updating is quick: press Go to updates and follow the steps.', 'eleva-crm-for-photographers')
+          : __('Updating is quick: in the page that opens, find the plugin in the list and press Update now.', 'eleva-crm-for-photographers')}
       </p>
       {notes.map((n) => (
         <p key={n} className="text-sm text-gray-700 mb-2">{n}</p>
       ))}
       <div className="flex justify-end gap-2 mt-5">
         <Button variant="secondary" onClick={onClose}>{__('Not now', 'eleva-crm-for-photographers')}</Button>
-        <Button variant="primary" onClick={() => { window.location.href = url }}>{__('Go to updates', 'eleva-crm-for-photographers')}</Button>
+        <Button variant="primary" onClick={() => { if (inApp) onClose(); window.location.href = url }}>{__('Go to updates', 'eleva-crm-for-photographers')}</Button>
       </div>
     </Modal>
   )

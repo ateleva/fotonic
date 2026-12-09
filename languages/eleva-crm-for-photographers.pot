@@ -5895,3 +5895,11 @@ msgstr ""
 #: src/src/features/customers/CustomerList.jsx:182
 msgid "Could not load the customers."
 msgstr ""
+
+#: src/src/components/Layout.jsx:132
+msgid "Updates"
+msgstr ""
+
+#: src/src/components/UpdateAvailable.jsx:44
+msgid "Updating is quick: press Go to updates and follow the steps."
+msgstr ""

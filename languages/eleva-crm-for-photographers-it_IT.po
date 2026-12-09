@@ -4766,3 +4766,9 @@ msgstr "Aggiorna sul sito"
 
 msgid "Could not load the customers."
 msgstr "Impossibile caricare i clienti."
+
+msgid "Updates"
+msgstr "Aggiornamenti"
+
+msgid "Updating is quick: press Go to updates and follow the steps."
+msgstr "Aggiornare è semplice: premi Vai agli aggiornamenti e segui i passaggi."
