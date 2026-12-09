@@ -749,6 +749,20 @@ class Fotonic_Vault {
 	}
 
 	/**
+	 * Is this the Vault password? Password only, no OTP, no cookie, no side effect: for a confirmation asked while the
+	 * Vault is already unlocked in the session (the OTP was given to unlock it).
+	 *
+	 * @param string $password Vault password, exactly as typed.
+	 * @return bool
+	 */
+	public static function verify_password( string $password ): bool {
+		if ( ! self::is_setup() || '' === $password ) {
+			return false;
+		}
+		return false !== self::get_mk_via_password( $password );
+	}
+
+	/**
 	 * Keyed hash of a reset code.
 	 *
 	 * @param string $code Plain code.
