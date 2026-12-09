@@ -86,10 +86,13 @@ export default function VaultGate({ router }) {
   // "Cancel and continue later" on a failed encryption hides its screen until the page is reloaded.
   const [encryptDismissed, setEncryptDismissed] = useState(readDismissed)
 
-  const { data, isLoading, isError } = useQuery({
+  // A failure right after a sign in has been seen now and then: three more tries, a little apart, before the screen gives up.
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['vault-status'],
     queryFn: fetchVaultStatus,
     refetchOnWindowFocus: true,
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 4000),
   })
 
   // Once we have status and vault is set-up-but-locked, attempt silent reopen
@@ -131,10 +134,15 @@ export default function VaultGate({ router }) {
   // otherwise an open wizard would be torn down and its in-state secrets lost.
   if (isError && !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-gray-50">
         <p className="text-sm text-red-600">
           {__('Could not reach the vault. Please reload the page.', 'eleva-crm-for-photographers')}
         </p>
+        <Button variant="secondary" onClick={() => refetch()}>
+          {__('Try again', 'eleva-crm-for-photographers')}
+        </Button>
+        {/* What the site answered, so that a report says more than "it did not work". */}
+        <p className="text-xs text-gray-400">{error?.code ?? error?.status ?? 'network'}</p>
       </div>
     )
   }
