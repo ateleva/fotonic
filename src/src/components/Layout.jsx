@@ -220,18 +220,19 @@ export default function Layout() {
           </div>
           {features.updates && (
             <NavLink to="/updates" className={navLinkClass('text-gray-500')} {...tipProps(updatesLabel)}>
-              <span className="relative inline-flex">
+              {/* A div, not a span: the rail clips and hides every direct span of a link (its label). */}
+              <div className="relative inline-flex">
                 <ArrowUpCircle size={16} />
                 {updatesCount > 0 && (
                   <span
-                    className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-[3px] rounded-full text-white text-[9px] font-semibold leading-[14px] text-center"
+                    className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-[3px] rounded-full ring-1 ring-white text-white text-[9px] font-semibold leading-[14px] text-center"
                     style={{ background: 'var(--fotonic-primary, #4f46e5)' }}
                     aria-label={sprintf(__('Updates to check: %s', 'eleva-crm-for-photographers'), updatesCount)}
                   >
                     {updatesCount}
                   </span>
                 )}
-              </span>
+              </div>
               <span>{updatesLabel}</span>
             </NavLink>
           )}
