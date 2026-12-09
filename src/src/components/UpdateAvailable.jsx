@@ -7,8 +7,8 @@ import { pendingUpdates } from '../utils/updates'
 // The button of the rail. It is a `.ftnc-navlink` like Settings and Help, so it sits in the same column and has the
 // same height with the rail open or collapsed (the label folds away with the others); `.ftnc-update-btn` in index.css
 // only adds the moving glow that makes it hard to miss.
-export function UpdateButton({ className, onOpen, tipProps }) {
-  const label = __('Update available', 'eleva-crm-for-photographers')
+export function UpdateButton({ className, count = 1, onOpen, tipProps }) {
+  const label = count > 1 ? __('Updates available', 'eleva-crm-for-photographers') : __('Update available', 'eleva-crm-for-photographers')
   return (
     <button
       type="button"

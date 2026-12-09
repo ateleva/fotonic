@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation, useMatches, Link } from 'react-router-dom'
-import { LayoutDashboard, Users, Briefcase, Camera, Lock, Kanban, BarChart2, UserCheck, Package, Store, Settings, CalendarDays, Receipt, HardDrive, PanelLeftClose, PanelLeftOpen, FileText, ArrowUpCircle, LifeBuoy, ChevronDown, LogOut } from 'lucide-react'
+import { NavLink, Outlet, useLocation, useMatches, useNavigate, Link } from 'react-router-dom'
+import { LayoutDashboard, Users, Briefcase, Camera, Lock, Kanban, BarChart2, UserCheck, Package, Store, Settings, CalendarDays, Receipt, HardDrive, PanelLeftClose, PanelLeftOpen, FileText, LifeBuoy, ChevronDown, LogOut } from 'lucide-react'
 import logoPng from '../assets/icon-256x256.png'
 import { useVault } from '../context/VaultContext'
 import useSidebarCollapse from '../hooks/useSidebarCollapse'
 import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '../api/client'
-import { __, sprintf } from '../utils/i18n'
+import { __ } from '../utils/i18n'
 import { useWhatsNew } from '../api/whatsNew'
 import { WhatsNewIcon, WhatsNewSectionBanner } from './WhatsNew'
 import WhatsNewHost from './WhatsNewHost'
@@ -39,6 +39,7 @@ const navLinkClass = (inactiveColor, forceActive = false) => ({ isActive }) =>
 
 export default function Layout() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
 
   // Name the browser tab after the page ("Edit Work · Eleva CRM"), so several tabs of the app can be told apart.
   // The title comes from the route (see ROUTE_TITLES in router.jsx). Leaving the app (the lock screen unmounts this
@@ -63,10 +64,12 @@ export default function Layout() {
   const [openSection, setOpenSection] = useState(null)
   // A newer version of one of our plugins is waiting: an animated button in the rail and a window that explains.
   const [updateOpen, setUpdateOpen] = useState(false)
-  const hasUpdate = pendingUpdates().length > 0
-  // How many updates wait in the Updates page (WordPress, plugins, theme; the automatic translations do not count).
-  const { data: updatesData } = useQuery({ queryKey: ['app-updates'], queryFn: () => apiFetch('app/updates'), enabled: Boolean(features.updates), staleTime: 60000, retry: false })
-  const updatesCount = (updatesData?.items ?? []).filter((item) => item.kind !== 'translations').length
+  // With Pro, one button leads to the Updates page, which lists everything that waits (WordPress, plugins, themes and
+  // Eleva CRM itself; the automatic translations do not count). Without it the button opens the window for Eleva CRM.
+  const { data: updatesData } = useQuery({ queryKey: ['app-updates'], queryFn: () => apiFetch(window.FotonicApp?.app ? 'app/updates' : 'updates'), enabled: Boolean(features.updates), staleTime: 60000, retry: false })
+  const updatesCount = features.updates ? (updatesData?.items ?? []).filter((item) => item.kind !== 'translations').length : pendingUpdates().length
+  const hasUpdate = updatesCount > 0
+  const goToUpdates = () => (features.updates ? navigate('/updates') : setUpdateOpen(true))
   // The section of the page being visited ('/services/12' is still Services).
   const currentSection = SECTION_OF[`/${pathname.split('/')[1]}`] ?? null
 
@@ -137,7 +140,6 @@ export default function Layout() {
   ]
 
   const settingsLabel = __('Settings', 'eleva-crm-for-photographers')
-  const updatesLabel = __('Updates', 'eleva-crm-for-photographers')
   const helpLabel = __('Help', 'eleva-crm-for-photographers')
   const lockLabel = __('Lock Vault', 'eleva-crm-for-photographers')
 
@@ -218,24 +220,6 @@ export default function Layout() {
             </NavLink>
             {bySection.settings && <WhatsNewIcon section="settings" onOpen={setOpenSection} />}
           </div>
-          {features.updates && (
-            <NavLink to="/updates" className={navLinkClass('text-gray-500')} {...tipProps(updatesLabel)}>
-              {/* A div, not a span: the rail clips and hides every direct span of a link (its label). */}
-              <div className="relative inline-flex">
-                <ArrowUpCircle size={16} />
-                {updatesCount > 0 && (
-                  <span
-                    className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-[3px] rounded-full ring-1 ring-white text-white text-[9px] font-semibold leading-[14px] text-center"
-                    style={{ background: 'var(--fotonic-primary, #4f46e5)' }}
-                    aria-label={sprintf(__('Updates to check: %s', 'eleva-crm-for-photographers'), updatesCount)}
-                  >
-                    {updatesCount}
-                  </span>
-                )}
-              </div>
-              <span>{updatesLabel}</span>
-            </NavLink>
-          )}
           <NavLink to="/help" className={navLinkClass('text-gray-500')} {...tipProps(helpLabel)}>
             <LifeBuoy size={16} />
             <span>{helpLabel}</span>
@@ -266,7 +250,7 @@ export default function Layout() {
           {/* Right under Lock Vault and above the versions (which fold away when collapsed), so it stays at the same
               height with the rail open or collapsed. */}
           {hasUpdate && (
-            <UpdateButton className={NAV_LINK_BASE} onOpen={() => setUpdateOpen(true)} tipProps={tipProps} />
+            <UpdateButton className={NAV_LINK_BASE} count={updatesCount} onOpen={goToUpdates} tipProps={tipProps} />
           )}
           <div className="ftnc-sidebar__meta px-3 pt-1.5 mt-0.5 border-t border-gray-100 flex items-center gap-2 flex-wrap">
             <Link to="/changelog?tab=free" className="text-xs text-gray-400 hover:text-gray-600 hover:underline" title={__('See what changed in each version', 'eleva-crm-for-photographers')}>CRM v{window.FotonicApp?.version ?? '–'}</Link>
@@ -317,7 +301,7 @@ export default function Layout() {
       )}
 
       {/* What's new: the overview once after an update, and the window of one section. */}
-      {hasUpdate && <UpdateModal open={updateOpen} onClose={() => setUpdateOpen(false)} />}
+      {hasUpdate && !features.updates && <UpdateModal open={updateOpen} onClose={() => setUpdateOpen(false)} />}
 
       <WhatsNewHost openSection={openSection} setOpenSection={setOpenSection} />
 

@@ -4775,3 +4775,6 @@ msgstr "Aggiornare è semplice: premi Vai agli aggiornamenti e segui i passaggi.
 
 msgid "Updates to check: %s"
 msgstr "Aggiornamenti da controllare: %s"
+
+msgid "Updates available"
+msgstr "Aggiornamenti disponibili"

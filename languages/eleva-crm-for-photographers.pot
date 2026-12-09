@@ -5907,3 +5907,7 @@ msgstr ""
 #: src/src/components/Layout.jsx:229
 msgid "Updates to check: %s"
 msgstr ""
+
+#: src/src/components/UpdateAvailable.jsx:11
+msgid "Updates available"
+msgstr ""
