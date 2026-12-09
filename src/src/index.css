@@ -1031,14 +1031,24 @@
    out: it breathes. A thin ring and a soft glow of the same colour swell a few pixels and settle back, slowly, on an
    ease-in-out curve, so the movement is calm and still noticed. Only the theme colour. People who ask for less motion
    get the same ring, steady. */
+/* The button itself holds still: no animation and no filter on it, so a click (mouse down, then up, a few frames later)
+   always lands on the same box. The moving glow lives on a pseudo-element that never takes the pointer. */
 #fotonic-app-root .ftnc-update-btn {
   position: relative;
   color: #fff;
   background-color: var(--fotonic-primary);
+  touch-action: manipulation;
+}
+#fotonic-app-root .ftnc-update-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
   animation: ftnc-update-breathe 2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 #fotonic-app-root .ftnc-update-btn:hover {
-  filter: brightness(1.1);
+  background-color: color-mix(in srgb, var(--fotonic-primary) 88%, #000);
   color: #fff;
 }
 @keyframes ftnc-update-breathe {
@@ -1052,7 +1062,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #fotonic-app-root .ftnc-update-btn {
+  #fotonic-app-root .ftnc-update-btn::after {
     animation: none;
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--fotonic-primary) 35%, transparent);
   }
