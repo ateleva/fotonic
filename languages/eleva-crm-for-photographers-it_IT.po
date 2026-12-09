@@ -4772,3 +4772,6 @@ msgstr "Aggiornamenti"
 
 msgid "Updating is quick: press Go to updates and follow the steps."
 msgstr "Aggiornare è semplice: premi Vai agli aggiornamenti e segui i passaggi."
+
+msgid "Updates to check: %s"
+msgstr "Aggiornamenti da controllare: %s"

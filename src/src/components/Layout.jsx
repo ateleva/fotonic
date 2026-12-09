@@ -4,7 +4,9 @@ import { LayoutDashboard, Users, Briefcase, Camera, Lock, Kanban, BarChart2, Use
 import logoPng from '../assets/icon-256x256.png'
 import { useVault } from '../context/VaultContext'
 import useSidebarCollapse from '../hooks/useSidebarCollapse'
-import { __ } from '../utils/i18n'
+import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '../api/client'
+import { __, sprintf } from '../utils/i18n'
 import { useWhatsNew } from '../api/whatsNew'
 import { WhatsNewIcon, WhatsNewSectionBanner } from './WhatsNew'
 import WhatsNewHost from './WhatsNewHost'
@@ -62,6 +64,9 @@ export default function Layout() {
   // A newer version of one of our plugins is waiting: an animated button in the rail and a window that explains.
   const [updateOpen, setUpdateOpen] = useState(false)
   const hasUpdate = pendingUpdates().length > 0
+  // How many updates wait in the Updates page (WordPress, plugins, theme; the automatic translations do not count).
+  const { data: updatesData } = useQuery({ queryKey: ['app-updates'], queryFn: () => apiFetch('app/updates'), enabled: Boolean(features.updates), staleTime: 60000, retry: false })
+  const updatesCount = (updatesData?.items ?? []).filter((item) => item.kind !== 'translations').length
   // The section of the page being visited ('/services/12' is still Services).
   const currentSection = SECTION_OF[`/${pathname.split('/')[1]}`] ?? null
 
@@ -215,7 +220,18 @@ export default function Layout() {
           </div>
           {features.updates && (
             <NavLink to="/updates" className={navLinkClass('text-gray-500')} {...tipProps(updatesLabel)}>
-              <ArrowUpCircle size={16} />
+              <span className="relative inline-flex">
+                <ArrowUpCircle size={16} />
+                {updatesCount > 0 && (
+                  <span
+                    className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-[3px] rounded-full text-white text-[9px] font-semibold leading-[14px] text-center"
+                    style={{ background: 'var(--fotonic-primary, #4f46e5)' }}
+                    aria-label={sprintf(__('Updates to check: %s', 'eleva-crm-for-photographers'), updatesCount)}
+                  >
+                    {updatesCount}
+                  </span>
+                )}
+              </span>
               <span>{updatesLabel}</span>
             </NavLink>
           )}

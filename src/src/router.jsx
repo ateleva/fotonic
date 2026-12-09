@@ -299,7 +299,9 @@ function appRoutes() { return [
   },
 ] }
 
-export function createRouter() { return createHashRouter(appRoutes()) }
+// A path nothing matches (an old bookmark, or a Pro page while Pro is not ready) goes to the dashboard, never to the
+// router's own "404 Not Found" screen. routeExists() reads appRoutes() alone, so it still says no for such a path.
+export function createRouter() { return createHashRouter([...appRoutes(), { path: '*', element: <Navigate to="/dashboard" replace /> }]) }
 
 // Is this route registered right now (a Pro route is only there when Pro is on)? The Help uses it so a link to a
 // page that does not exist here is plain text. The answer comes from the real route list, never a second copy.
