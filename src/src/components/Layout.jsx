@@ -64,10 +64,11 @@ export default function Layout() {
   const [openSection, setOpenSection] = useState(null)
   // A newer version of one of our plugins is waiting: an animated button in the rail and a window that explains.
   const [updateOpen, setUpdateOpen] = useState(false)
-  // With Pro, one button leads to the Updates page, which lists everything that waits (WordPress, plugins, themes and
-  // Eleva CRM itself; the automatic translations do not count). Without it the button opens the window for Eleva CRM.
+  // With Pro, one button leads to the Updates page. It shows (and glows) only when something that is checked and can be
+  // done from here waits: Eleva CRM itself, WordPress when checked, themes, translations. A plugin of someone else or a
+  // WordPress version nobody checked yet never lights it. Without Pro the button opens the window for Eleva CRM.
   const { data: updatesData } = useQuery({ queryKey: ['app-updates'], queryFn: () => apiFetch(window.FotonicApp?.app ? 'app/updates' : 'updates'), enabled: Boolean(features.updates), staleTime: 60000, retry: false })
-  const updatesCount = features.updates ? (updatesData?.items ?? []).filter((item) => item.kind !== 'translations').length : pendingUpdates().length
+  const updatesCount = features.updates ? (updatesData?.items ?? []).filter((item) => item.verified && item.can).length : pendingUpdates().length
   const hasUpdate = updatesCount > 0
   const goToUpdates = () => (features.updates ? navigate('/updates') : setUpdateOpen(true))
   // The section of the page being visited ('/services/12' is still Services).
